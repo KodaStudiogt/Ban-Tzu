@@ -6,7 +6,6 @@ const WOODS=[['Nogal','#6e4034'],['Cedro','#a8703f'],['Arena','#c9ae80'],['Marfi
 const FABS=[['Marfil','#e6dccb'],['Cacao','#8b6a4f'],['Chocolate','#4a2c24'],['Oliva','#5d6b4a']];
 const CATS={sala:'Sala',comedor:'Comedor',recamara:'Recámara',oficina:'Oficina'};
 const STEPS=['Recibido','En fabricación','Listo para entrega','Entregado'];
-const TEAM_CODE='BANTZU-2026';
 
 const P=[
  {id:'aldea',sz:[180,210,300,'Largo',[['Estándar',210],['Grande',250],['Extra grande',300]]],n:'Sala Aldea',c:'sala',m:'sofa',p:7850,dim:'Sofá de 3 plazas · 210 × 90 × 85 cm',seal:'Nuevo',w:2,f:0,stock:6},
@@ -55,15 +54,24 @@ const Store=(()=>{
   }
   const users=()=>get('bt_users',[]);
   const user=()=>{const s=get('bt_session',null);return s?users().find(u=>u.email===s)||null:null};
-  async function register({name,email,phone,pass,team,code}){
+  async function register({name,email,phone,pass}){
     name=(name||'').trim();email=(email||'').trim().toLowerCase();
     if(name.length<3)return{error:'Escribe tu nombre completo.'};
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return{error:'Escribe un correo válido, por ejemplo nombre@correo.com.'};
     if((pass||'').length<6)return{error:'La contraseña necesita al menos 6 caracteres.'};
     if(users().some(u=>u.email===email))return{error:'Ese correo ya tiene cuenta. Prueba con Ingresar.'};
-    if(team&&(code||'').trim().toUpperCase()!==TEAM_CODE)return{error:'El código del equipo no es correcto.'};
-    const u={name,email,phone:(phone||'').trim(),role:team?'admin':'cliente',hash:await hash(pass),created:new Date().toISOString()};
+    const u={name,email,phone:(phone||'').trim(),role:'cliente',hash:await hash(pass),created:new Date().toISOString()};
     set('bt_users',[...users(),u]);set('bt_session',email);return{user:u};
+  }
+  /* Cuentas del equipo: solo las crea un administrador desde su panel (en producción, el equipo de IT). */
+  async function createTeam({name,email,pass}){
+    name=(name||'').trim();email=(email||'').trim().toLowerCase();
+    if(name.length<3)return{error:'Escribe el nombre completo.'};
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return{error:'Escribe un correo válido.'};
+    if((pass||'').length<6)return{error:'La contraseña temporal necesita al menos 6 caracteres.'};
+    if(users().some(u=>u.email===email))return{error:'Ese correo ya tiene cuenta.'};
+    const u={name,email,phone:'',role:'admin',hash:await hash(pass),created:new Date().toISOString()};
+    set('bt_users',[...users(),u]);return{user:u};
   }
   async function login(email,pass){
     email=(email||'').trim().toLowerCase();const u=users().find(x=>x.email===email);
@@ -85,5 +93,5 @@ const Store=(()=>{
   const favs=email=>get('bt_fav_'+email,[]);
   const toggleFav=(email,id)=>{const f=favs(email);const n=f.includes(id)?f.filter(x=>x!==id):[...f,id];set('bt_fav_'+email,n);return n.includes(id)};
   const cart=()=>get('bt_cart',[]);const setCart=c=>set('bt_cart',c);
-  return{init,users,user,register,login,logout,orders,mine,place,setStatus,stock,setStock,favs,toggleFav,cart,setCart};
+  return{init,users,user,register,createTeam,login,logout,orders,mine,place,setStatus,stock,setStock,favs,toggleFav,cart,setCart};
 })();

@@ -199,7 +199,7 @@ $('#cClose').onclick=()=>cartD.close();
 function hydrateThumbs(root){(root||document).querySelectorAll('.th[data-pid]').forEach(s=>{const p=prod(s.dataset.pid);mount(s,p.m,{...matOf(p,{wood:s.dataset.wood||undefined,fab:s.dataset.fab||undefined}),static:true,k:.74,ry:35,rx:-22})})}
 
 /* ---------- ojito de contraseña ---------- */
-$$('.eye').forEach(b=>b.onclick=()=>{const i=b.parentElement.querySelector('input'),show=i.type==='password';
+document.addEventListener('click',e=>{const b=e.target.closest('.eye');if(!b)return;const i=b.parentElement.querySelector('input'),show=i.type==='password';
   i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');i.focus()});
 
 /* ---------- cuenta: ingresar / crear ---------- */
@@ -214,7 +214,6 @@ function setTab(t){
   $('#fIn').hidden=t!=='in';$('#fReg').hidden=t!=='reg';
 }
 $('#tabIn').onclick=()=>setTab('in');$('#tabReg').onclick=()=>setTab('reg');$('#aClose').onclick=()=>authD.close();
-$('#rTeam').onchange=e=>{$('#rCodeW').hidden=!e.target.checked};
 function afterAuth(u,created){
   user=u;authD.close();renderBar();renderDrawer();
   toast(created?`Cuenta creada. ¡Bienvenido, ${first(u.name)}!`:`Hola de nuevo, ${first(u.name)}`);
@@ -226,7 +225,7 @@ function afterAuth(u,created){
 $('#fIn').onsubmit=async e=>{e.preventDefault();const r=await Store.login($('#inE').value,$('#inP').value);
   if(r.error){$('#eIn').textContent=r.error;return}afterAuth(r.user,false)};
 $('#fReg').onsubmit=async e=>{e.preventDefault();
-  const r=await Store.register({name:$('#rN').value,email:$('#rE').value,phone:$('#rT').value,pass:$('#rP').value,team:$('#rTeam').checked,code:$('#rC').value});
+  const r=await Store.register({name:$('#rN').value,email:$('#rE').value,phone:$('#rT').value,pass:$('#rP').value});
   if(r.error){$('#eReg').textContent=r.error;return}afterAuth(r.user,true)};
 function logout(){Store.logout();user=null;renderBar();renderDrawer();nav('inicio');toast('Cerraste sesión')}
 
@@ -256,7 +255,7 @@ function renderAccount(){
 }
 
 /* ---------- panel del administrador ---------- */
-const MODS=[['resumen','Resumen'],['pedidos','Pedidos'],['inventario','Inventario'],['clientes','Clientes'],['erp','ERP y punto de venta']];
+const MODS=[['resumen','Resumen'],['pedidos','Pedidos'],['inventario','Inventario'],['clientes','Clientes'],['equipo','Equipo'],['erp','ERP y punto de venta']];
 function renderAdmin(){
   const v=$('#v-admin');
   v.innerHTML=`<div class="adm"><aside class="aside"><div class="lg"><img src="assets/logo.png" alt="Bán-Tzu"></div><h4>Módulos</h4>
@@ -267,6 +266,8 @@ function renderAdmin(){
   $('#amain').innerHTML=ADM[admMod]();
   hydrateThumbs($('#amain'));
   if(admMod==='pedidos')$$('.sel').forEach(s=>s.onchange=()=>{Store.setStatus(s.dataset.id,+s.value);toast(`Pedido ${s.dataset.id}: ${STEPS[+s.value]}`);renderAdmin()});
+  if(admMod==='equipo'){const f=$('#fTeam');f.onsubmit=async e=>{e.preventDefault();const r=await Store.createTeam({name:$('#tN').value,email:$('#tE').value,pass:$('#tP').value});
+    if(r.error){$('#eTeam').textContent=r.error;return}toast('Cuenta del equipo creada: '+r.user.email);renderAdmin()}}
   if(admMod==='inventario')$$('.num').forEach(n=>n.onchange=()=>{Store.setStock(n.dataset.id,+n.value);toast('Inventario actualizado');renderAdmin();renderRailStock()});
 }
 function renderRailStock(){/* refresca etiquetas de stock del inventario público */ $$('.cardp').forEach(c=>{const[t]=stockTag(c.dataset.id);const g=c.querySelector('.go,.out');if(g){g.className=t==='bad'?'out':'go';g.textContent=t==='bad'?'Agotado':'Ver en 3D'}})}
@@ -293,6 +294,12 @@ const ADM={
   const cs=Store.users().filter(u=>u.role==='cliente'),os=Store.orders();
   return ab('Clientes','Personas que se registraron en la app.')+`<div class="pan tw"><table class="tbl"><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Pedidos</th><th>Total comprado</th><th>Registro</th></tr>
    ${cs.map(c=>{const m=os.filter(o=>o.email===c.email);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email)}</td><td>${esc(c.phone||'—')}</td><td>${m.length}</td><td>${Q(m.reduce((s,o)=>s+o.total,0))}</td><td>${fdate(c.created)}</td></tr>`}).join('')}</table></div>`},
+ equipo(){
+  const t=Store.users().filter(u=>u.role==='admin');
+  return ab('Equipo','Las cuentas del equipo se crean aquí, no desde el registro público.')+`<div class="two"><div class="pan tw"><h2>Cuentas del equipo</h2><table class="tbl"><tr><th>Nombre</th><th>Correo</th><th>Desde</th></tr>${t.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${fdate(u.created)}</td></tr>`).join('')}</table></div>
+  <form class="pan" id="fTeam"><h2>Nueva cuenta</h2><label for="tN">Nombre completo</label><input class="in" id="tN" required><label for="tE">Correo</label><input class="in" id="tE" type="email" required>
+  <label for="tP">Contraseña temporal</label><div class="pw"><input class="in" id="tP" type="password" required><button type="button" class="eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
+  <p class="err" id="eTeam" role="alert"></p><button class="btn deep" type="submit">Crear cuenta del equipo</button></form></div>`},
  erp(){
   return ab('ERP y punto de venta','Aquí se conectará el sistema completo.')+`<div class="note"><h2>Pendiente de integrar</h2><p>El ERP se enchufa a este panel más adelante. El punto de venta se integrará después, con las máquinas, para que cada venta descuente solo del inventario.</p></div>
   <div class="erp">${[['Inventario y bodegas','Entradas, salidas y traslados entre bodegas.'],['Compras y proveedores','Órdenes de compra y cuentas por pagar.'],['Contabilidad','Facturación, ingresos y gastos.'],['Punto de venta','Cajas y máquinas que descuentan del inventario.']].map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p><span class="tag warn">Pendiente</span></div>`).join('')}</div>`},
