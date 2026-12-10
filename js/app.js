@@ -86,7 +86,7 @@ function renderRail(){
   let moved=0;
   $$('.cardp').forEach(card=>{
     const p=prod(card.dataset.id),st=card.querySelector('.stage');
-    const m=mount(st,p.m,{...matOf(p),k:.95});follow(card,m,240);
+    const m=mount(st,p.m,{...matOf(p),k:.95,relief:true,ry:36,rx:-20});follow(card,m,70);
     card.onclick=()=>{if(moved>6){moved=0;return}openP(p)};
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(p)}};
   });
@@ -95,23 +95,14 @@ function renderRail(){
   rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dn=true;sx=e.clientX;sl=rail.scrollLeft;moved=0});
   addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientX-sx;moved=Math.max(moved,Math.abs(d));if(moved>6)rail.classList.add('drag');rail.scrollLeft=sl-d});
   addEventListener('pointerup',()=>{if(dn){dn=false;rail.classList.remove('drag')}});
-  /* los modelos giran según su posición al deslizar */
-  let raf=0;rail.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;updateOffsets()})},{passive:true});
-  addEventListener('resize',updateOffsets);
   const step=()=>($('.cardp:not([hidden])')?.offsetWidth||320)*1.2;
   $('#rPrev').onclick=()=>rail.scrollBy({left:-step(),behavior:'smooth'});
   $('#rNext').onclick=()=>rail.scrollBy({left:step(),behavior:'smooth'});
   rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')rail.scrollBy({left:step(),behavior:'smooth'});if(e.key==='ArrowLeft')rail.scrollBy({left:-step(),behavior:'smooth'})});
-  updateOffsets();
-}
-function updateOffsets(){
-  const vw=innerWidth;
-  $$('.cardp').forEach(c=>{if(c.hidden)return;const m=c.querySelector('.stage').__m;if(!m)return;const r=c.getBoundingClientRect();
-    m.off=Math.max(-130,Math.min(130,((r.left+r.width/2-vw/2)/vw)*110))});
 }
 function applyFilter(){
   $$('.cardp').forEach(c=>c.hidden=filter!=='todos'&&prod(c.dataset.id).c!==filter);
-  $('#rail').scrollLeft=0;requestAnimationFrame(()=>{M.forEach(m=>{m.sc=null});updateOffsets()});
+  $('#rail').scrollLeft=0;requestAnimationFrame(()=>{M.forEach(m=>{m.sc=null;m.applied=false})});
 }
 
 /* ---------- hoja de producto ---------- */
@@ -122,15 +113,14 @@ function swatches(id,list,key){
   $$(id+' button').forEach(b=>b.onclick=()=>{cur[key]=b.dataset.c;setMat(vm.el,cur);$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 }
 function openP(p){
-  cur={p,...matOf(p)};qty=1;
+  const sz=sizeOf(p);cur={p,...matOf(p),cm:sz?sz.base:0};qty=1;
   $('#sName').textContent=p.n;$('#sDim').textContent=p.dim;
-  $('#sPrice').innerHTML=Q(p.p)+(p.old?` <span class="old">${Q(p.old)}</span>`:'');
   const[t,l]=stockTag(p.id);$('#sStock').className='stk '+t;$('#sStock').textContent=l;
   $('#sAdd').disabled=t==='bad';$('#sAdd').textContent=t==='bad'?'Agotado por ahora':'Agregar al carrito';
   $('#qN').textContent=1;
   vm=mount($('#sStage'),p.m,{...matOf(p),k:.76,speed:.5,ry:30,build:true});vm.vis=true;
   $('#fsF').hidden=!vm.uses.includes('f');
-  swatches('#swW',WOODS,'wood');swatches('#swF',FABS,'fab');
+  swatches('#swW',WOODS,'wood');swatches('#swF',FABS,'fab');setupSize(p,sz);refreshPrice();
   $('#sFav').setAttribute('aria-pressed',!!(user&&Store.favs(user.email).includes(p.id)));
   sheet.showModal();vm.sc=null;
 }
@@ -139,7 +129,7 @@ $('#sClose').onclick=()=>sheet.close();
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 $('#qM').onclick=()=>{qty=Math.max(1,qty-1);$('#qN').textContent=qty};
 $('#qP').onclick=()=>{qty=Math.min(Math.max(1,Store.stock(cur.p.id)),qty+1);$('#qN').textContent=qty};
-$('#sAdd').onclick=()=>{addToCart(cur.p,cur.wood,cur.fab,qty);sheet.close()};
+$('#sAdd').onclick=()=>{addToCart(cur.p,cur.wood,cur.fab,qty,cur.cm);sheet.close()};
 $('#sFav').onclick=()=>{
   if(!user){sheet.close();return openAuth('in','Ingresa para guardar tus favoritos')}
   const on=Store.toggleFav(user.email,cur.p.id);$('#sFav').setAttribute('aria-pressed',on);toast(on?'Guardado en tus favoritos':'Quitado de tus favoritos');
@@ -150,13 +140,33 @@ $('#sFav').onclick=()=>{
   dv.addEventListener('pointerup',()=>{if(vm)vm.drag=false});
 })();
 
+/* ---------- medidas ---------- */
+const cp=c=>c.price??unitPrice(prod(c.pid),c.cm);
+function refreshPrice(){
+  const p=cur.p,u=unitPrice(p,cur.cm),o=oldPrice(p,cur.cm);
+  $('#sPrice').innerHTML=Q(u)+(o?` <span class="old">${Q(o)}</span>`:'');
+  const sz=sizeOf(p);if(!sz)return;
+  $('#szO').textContent=cur.cm+' cm';$('#szR').value=cur.cm;
+  $$('#swS button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cm===cur.cm));
+  if(vm)vm.sx=cur.cm/sz.base;
+}
+function setupSize(p,sz){
+  $('#fsS').hidden=!sz;if(!sz)return;
+  $('#szL').textContent=sz.label;
+  $('#swS').innerHTML=sz.presets.map(([n,cm])=>`<button data-cm="${cm}" aria-pressed="false">${n}<small>&nbsp;${cm} cm</small></button>`).join('');
+  $$('#swS button').forEach(b=>b.onclick=()=>{cur.cm=+b.dataset.cm;refreshPrice()});
+  const r=$('#szR');r.min=sz.min;r.max=sz.max;r.value=cur.cm;
+  r.oninput=()=>{cur.cm=+r.value;refreshPrice()};
+  $('#szN').textContent=`Medidas de ${sz.min} a ${sz.max} cm. El precio cambia según la medida; lo confirmamos contigo al cotizar.`;
+}
+
 /* ---------- carrito ---------- */
-function addToCart(p,wood,fab,n){
+function addToCart(p,wood,fab,n,cm){
   const max=Store.stock(p.id);
-  const ex=cart.find(c=>c.pid===p.id&&c.wood===wood&&c.fab===fab);
+  const ex=cart.find(c=>c.pid===p.id&&c.wood===wood&&c.fab===fab&&(c.cm||0)===(cm||0));
   const have=cart.filter(c=>c.pid===p.id).reduce((s,c)=>s+c.qty,0);
   if(have+n>max){toast(`Solo hay ${max} disponibles de ${p.n}`);return}
-  if(ex)ex.qty+=n;else cart.push({pid:p.id,qty:n,wood,fab});
+  if(ex)ex.qty+=n;else cart.push({pid:p.id,qty:n,wood,fab,cm:cm||0,price:unitPrice(p,cm)});
   Store.setCart(cart);renderBar();toast(`Agregado: ${p.n} × ${n}`);
 }
 const cartD=$('#cartD');
@@ -165,12 +175,12 @@ function renderCart(){
   const body=$('#cartBody');
   if(!cart.length){body.innerHTML=`<div class="empty"><h3>Tu carrito está vacío</h3><p>Elige un mueble del inventario y agrégalo aquí.</p><button class="btn deep" id="cEmpty">Ver el inventario</button></div>`;
     $('#cEmpty').onclick=()=>{cartD.close();scrollToSec('inventario')};return}
-  const total=cart.reduce((s,c)=>s+prod(c.pid).p*c.qty,0);
+  const total=cart.reduce((s,c)=>s+cp(c)*c.qty,0);
   body.innerHTML=cart.map((c,i)=>{const p=prod(c.pid),w=WOODS.find(x=>x[1]===c.wood),f=FABS.find(x=>x[1]===c.fab);
     return `<div class="ci"><span class="th" data-pid="${p.id}" data-wood="${c.wood}" data-fab="${c.fab}"></span>
-    <div><b>${esc(p.n)}</b><small>${w?w[0]:''}${p.m!=='centro'&&p.m!=='ropero'&&p.m!=='escr'&&f?' · tela '+f[0]:''}</small>
+    <div><b>${esc(p.n)}</b><small>${c.cm?c.cm+' cm · ':''}${w?w[0]:''}${p.m!=='centro'&&p.m!=='ropero'&&p.m!=='escr'&&f?' · tela '+f[0]:''}</small>
     <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Menos">−</button><b>${c.qty}</b><button data-i="${i}" data-d="1" aria-label="Más">+</button></div></div>
-    <div><div class="pr">${Q(p.p*c.qty)}</div><button class="rm" data-i="${i}" data-rm="1">Quitar</button></div></div>`}).join('')+
+    <div><div class="pr">${Q(cp(c)*c.qty)}</div><button class="rm" data-i="${i}" data-rm="1">Quitar</button></div></div>`}).join('')+
     `<div class="tot"><span>Total</span><b>${Q(total)}</b></div>
      <button class="btn deep" id="cGo">${user?'Confirmar pedido':'Crea tu cuenta para pedir'}</button>
      <p class="demo-hint">${user?'Te contactaremos para coordinar pago y entrega.':'Con tu cuenta puedes seguir tu pedido paso a paso.'}</p>`;
@@ -187,6 +197,10 @@ function renderCart(){
 }
 $('#cClose').onclick=()=>cartD.close();
 function hydrateThumbs(root){(root||document).querySelectorAll('.th[data-pid]').forEach(s=>{const p=prod(s.dataset.pid);mount(s,p.m,{...matOf(p,{wood:s.dataset.wood||undefined,fab:s.dataset.fab||undefined}),static:true,k:.74,ry:35,rx:-22})})}
+
+/* ---------- ojito de contraseña ---------- */
+$$('.eye').forEach(b=>b.onclick=()=>{const i=b.parentElement.querySelector('input'),show=i.type==='password';
+  i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');i.focus()});
 
 /* ---------- cuenta: ingresar / crear ---------- */
 const authD=$('#authD');
@@ -218,7 +232,7 @@ function logout(){Store.logout();user=null;renderBar();renderDrawer();nav('inici
 
 /* ---------- panel del comprador ---------- */
 function track(status){return `<div class="track">${STEPS.map((s,i)=>`<div class="${i<=status?'done':''} ${i===status?'now':''}"><i>${i<status?'✓':i+1}</i>${s}</div>`).join('')}</div>`}
-const itemsHTML=o=>o.items.map(i=>{const p=prod(i.pid);return `<div class="oi"><span class="th" data-pid="${p.id}" data-wood="${i.wood}" data-fab="${i.fab}"></span><div><b>${esc(p.n)}</b><small>Cantidad ${i.qty} · ${Q(i.price*i.qty)}</small></div></div>`}).join('');
+const itemsHTML=o=>o.items.map(i=>{const p=prod(i.pid);return `<div class="oi"><span class="th" data-pid="${p.id}" data-wood="${i.wood}" data-fab="${i.fab}"></span><div><b>${esc(p.n)}</b><small>${i.cm?i.cm+' cm · ':''}Cantidad ${i.qty} · ${Q(i.price*i.qty)}</small></div></div>`}).join('');
 function renderAccount(){
   const os=Store.mine(user.email),last=os[0],spent=os.reduce((s,o)=>s+o.total,0),open=os.filter(o=>o.status<3).length;
   const fv=Store.favs(user.email).map(prod).filter(Boolean);
@@ -269,7 +283,7 @@ const ADM={
  pedidos(){
   const os=Store.orders().slice().sort((a,b)=>b.date.localeCompare(a.date));
   return ab('Pedidos','Lo que piden los compradores. Si cambias el estado, ellos lo ven en su panel.')+`<div class="pan tw"><table class="tbl"><tr><th>Pedido</th><th>Cliente</th><th>Muebles</th><th>Total</th><th>Fecha</th><th>Estado</th></tr>
-   ${os.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}<br><small>${esc(o.phone||o.email)}</small></td><td>${o.items.map(i=>esc(prod(i.pid).n)+' ×'+i.qty).join('<br>')}</td><td>${Q(o.total)}</td><td>${fdate(o.date)}</td>
+   ${os.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}<br><small>${esc(o.phone||o.email)}</small></td><td>${o.items.map(i=>esc(prod(i.pid).n)+(i.cm?' ('+i.cm+' cm)':'')+' ×'+i.qty).join('<br>')}</td><td>${Q(o.total)}</td><td>${fdate(o.date)}</td>
    <td><select class="sel" data-id="${o.id}" aria-label="Estado de ${o.id}">${STEPS.map((s,i)=>`<option value="${i}" ${i===o.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`},
  inventario(){
   return ab('Inventario','Existencias de cada mueble. Lo conectaremos al ERP más adelante.')+`<div class="pan tw"><table class="tbl"><tr><th>Mueble</th><th>Sección</th><th>Precio</th><th>Existencias</th><th>Estado</th></tr>

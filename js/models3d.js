@@ -58,13 +58,14 @@ function mount(stage,key,o={}){
   const def=MODELS[key](o);
   const el=document.createElement('div');el.className='mdl'+(o.build?' build':'');el.innerHTML=def.html;setMat(el,o);
   stage.appendChild(el);
-  const m={el,stage,R:def.R,uses:def.uses,k:o.k||.62,ry:o.ry??(20+Math.random()*60),rx:o.rx??-20,rxT:-20,tx:0,off:0,speed:o.speed??.35,hover:false,drag:false,vis:false,static:!!o.static,done:false,sc:null};
+  const ry0=o.ry??(20+Math.random()*60);
+  const m={el,stage,R:def.R,uses:def.uses,k:o.k||.62,ry:ry0,rest:ry0,rx:o.rx??-20,rxT:-20,tx:ry0,pop:0,sx:o.sx||1,relief:!!o.relief,speed:o.speed??.35,hover:false,drag:false,vis:false,static:!!o.static,done:false,sc:null};
   stage.__m=m;M.add(m);io.observe(stage);return m;
 }
 function apply(m){
   if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=Math.min(w,h)*m.k/m.R;m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
-  const ry=m.ry+m.off;
-  m.el.style.transform=`scale(${m.sc}) rotateX(${m.rx}deg) rotateY(${ry}deg)`;
+  const ry=m.ry;
+  m.el.style.transform=`translate3d(0,${(-16*m.pop).toFixed(1)}px,${(110*m.pop).toFixed(1)}px) scale(${m.sc}) rotateX(${m.rx}deg) rotateY(${ry}deg) scale3d(${m.sx},1,1)`;
   const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(.46*(1-Math.min(1,Math.max(0,(lit+.2)/1.1)))).toFixed(3)};
   const s=m.el.style;s.setProperty('--pf',dk(0));s.setProperty('--pr',dk(90));s.setProperty('--pk',dk(180));s.setProperty('--pl',dk(270));
   if(m.static)m.done=true;
@@ -74,16 +75,23 @@ function apply(m){
     if(!m.el.isConnected){M.delete(m);continue}
     if(!m.vis)continue;
     if(m.static){if(!m.done)apply(m);continue}
+    if(m.relief){
+      const ty=m.hover?m.tx:m.rest,tx=m.hover?m.rxT:-20,tp=m.hover?1:0;
+      const d=Math.abs(ty-m.ry)+Math.abs(tx-m.rx)+Math.abs(tp-m.pop);
+      if(d<.02&&m.applied&&!m.hover)continue;
+      m.ry+=(ty-m.ry)*.13;m.rx+=(tx-m.rx)*.13;m.pop+=(tp-m.pop)*.13;m.applied=true;apply(m);continue;
+    }
     if(m.hover){m.ry+=(m.tx-m.ry)*.1;m.rx+=(m.rxT-m.rx)*.1}
     else if(!m.drag){if(!reduce)m.ry+=m.speed;m.rx+=(-20-m.rx)*.05}
     apply(m);
   }
   requestAnimationFrame(tick);
 })();
-addEventListener('resize',()=>M.forEach(m=>{m.sc=null;m.done=false}));
+addEventListener('resize',()=>M.forEach(m=>{m.sc=null;m.done=false;m.applied=false}));
 function follow(target,m,span){
-  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){m.hover=true;m.base=m.ry}});
+  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){m.hover=true;m.base=m.relief?m.rest:m.ry}});
   target.addEventListener('pointermove',e=>{if(!m.hover)return;const r=target.getBoundingClientRect();
     m.tx=m.base+((e.clientX-r.left)/r.width-.5)*span;m.rxT=-20+((e.clientY-r.top)/r.height-.5)*-20});
   target.addEventListener('pointerleave',()=>{m.hover=false});
+  if(m.relief){target.addEventListener('focus',()=>{m.hover=true;m.tx=m.rest;m.rxT=-26});target.addEventListener('blur',()=>{m.hover=false})}
 }
