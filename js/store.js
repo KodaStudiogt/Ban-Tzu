@@ -82,9 +82,12 @@ const Store=(()=>{
   const orders=()=>get('bt_orders',[]);
   const mine=email=>orders().filter(o=>o.email===email).sort((a,b)=>b.date.localeCompare(a.date));
   function place(u,cart){
+    /* Revisa existencias antes de crear el pedido y las descuenta al confirmarlo. */
+    const need={};cart.forEach(c=>need[c.pid]=(need[c.pid]||0)+c.qty);
+    for(const id in need){if(need[id]>stock(id))return{error:`Solo quedan ${stock(id)} de ${prod(id).n}. Ajusta tu carrito.`}}
     const all=orders();const items=cart.map(c=>({pid:c.pid,qty:c.qty,price:c.price??prod(c.pid).p,cm:c.cm,wood:c.wood,fab:c.fab}));
     const o={id:'BT-'+(1001+all.length),email:u.email,name:u.name,phone:u.phone,items,total:items.reduce((s,i)=>s+i.price*i.qty,0),status:0,date:new Date().toISOString()};
-    set('bt_orders',[...all,o]);return o;
+    set('bt_orders',[...all,o]);for(const id in need)setStock(id,stock(id)-need[id]);return o;
   }
   const setStatus=(id,s)=>set('bt_orders',orders().map(o=>o.id===id?{...o,status:s}:o));
   const stockMap=()=>get('bt_stock',{});

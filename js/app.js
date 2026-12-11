@@ -190,7 +190,8 @@ function renderCart(){
   $$('#cartBody [data-rm]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.i,1);Store.setCart(cart);renderBar();renderCart()});
   $('#cGo').onclick=()=>{
     if(!user){pendingCheckout=true;cartD.close();return openAuth('reg','Crea tu cuenta para confirmar tu pedido')}
-    const o=Store.place(user,cart);cart=[];Store.setCart([]);renderBar();
+    const o=Store.place(user,cart);if(o.error){toast(o.error);return}
+    cart=[];Store.setCart([]);renderBar();renderRailStock();
     body.innerHTML=`<div class="ok-box"><h3>¡Pedido recibido!</h3><p>Tu pedido <b>${o.id}</b> por ${Q(o.total)} ya está en nuestro sistema.<br>Síguelo desde tu panel.</p><br><button class="btn deep" id="cSee">Ver mis compras</button></div>`;
     $('#cSee').onclick=()=>{cartD.close();nav('cuenta')};
   };
