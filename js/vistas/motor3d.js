@@ -5,7 +5,8 @@ let _i=0,HH=0;
 function B(w,h,d,x,y,z,m){
   const F=[['f',w,h,`translateZ(${d/2}px)`],['k',w,h,`rotateY(180deg) translateZ(${d/2}px)`],
     ['r',d,h,`rotateY(90deg) translateZ(${w/2}px)`],['l',d,h,`rotateY(-90deg) translateZ(${w/2}px)`],
-    ['t',w,d,`rotateX(90deg) translateZ(${h/2}px)`],['u',w,d,`rotateX(-90deg) translateZ(${h/2}px)`]];
+    ['t',w,d,`rotateX(90deg) translateZ(${h/2}px)`]];
+  /* Sin cara de abajo: la cámara siempre mira desde arriba (rx entre -55 y -4), así que nunca se ve y son menos capas que pintar. */
   return `<div class="bx m-${m}" style="--i:${_i++};transform:translate3d(${x}px,${-(y-HH/2)}px,${z}px)">`+
     F.map(([c,fw,fh,t])=>`<i class="fc ${c}" style="width:${fw}px;height:${fh}px;margin:${-fh/2}px 0 0 ${-fw/2}px;transform:${t}"></i>`).join('')+`</div>`;
 }
@@ -66,8 +67,11 @@ function apply(m){
   if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=Math.min(w,h)*m.k/m.R;m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
   const ry=m.ry;
   m.el.style.transform=`translate3d(0,${(-16*m.pop).toFixed(1)}px,${(110*m.pop).toFixed(1)}px) scale(${m.sc}) rotateX(${m.rx}deg) rotateY(${ry}deg) scale3d(${m.sx},1,1)`;
-  const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(.46*(1-Math.min(1,Math.max(0,(lit+.2)/1.1)))).toFixed(3)};
-  const s=m.el.style;s.setProperty('--pf',dk(0));s.setProperty('--pr',dk(90));s.setProperty('--pk',dk(180));s.setProperty('--pl',dk(270));
+  /* Sombreado por cara. Se redondea a pasos de 0.04 y solo se escribe si cambió: cambiar estas variables obliga a repintar
+     todas las caras, así que hacerlo en cada cuadro era lo que más trababa la página. */
+  const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(Math.round(11.5*(1-Math.min(1,Math.max(0,(lit+.2)/1.1))))*.04).toFixed(2)};
+  const sh=[dk(0),dk(90),dk(180),dk(270)];
+  if(!m.sh||sh.some((v,i)=>v!==m.sh[i])){const s=m.el.style;['--pf','--pr','--pk','--pl'].forEach((k,i)=>s.setProperty(k,sh[i]));m.sh=sh}
   if(m.static)m.done=true;
 }
 (function tick(){
@@ -96,4 +100,11 @@ function follow(target,m,span){
   if(m.relief){target.addEventListener('focus',()=>{m.hover=true;m.tx=m.rest;m.rxT=-26});target.addEventListener('blur',()=>{m.hover=false})}
 }
 
-export {M,mount,follow,setMat};
+/* Llama fn una sola vez, cuando el elemento está por entrar a la pantalla. Así los muebles del catálogo
+   se arman al ir bajando, y no todos de golpe al abrir la página. */
+const pendientes=new Map();
+const ioLazy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const fn=pendientes.get(e.target);
+  pendientes.delete(e.target);ioLazy.unobserve(e.target);if(fn)fn()}),{rootMargin:'300px'});
+function alVer(el,fn){pendientes.set(el,fn);ioLazy.observe(el)}
+
+export {M,mount,follow,setMat,alVer};

@@ -18,7 +18,7 @@ export const CLAVES={
 };
 
 /* Rutas por hash. */
-export const RUTAS={inicio:'inicio',cuenta:'cuenta',admin:'admin'};
+export const RUTAS={inicio:'inicio',catalogo:'catalogo',cuenta:'cuenta',admin:'admin'};
 
 /* Reglas de negocio ajustables. */
 export const REGLAS={

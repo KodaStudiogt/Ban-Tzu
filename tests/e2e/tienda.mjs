@@ -21,6 +21,12 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
   const desborde=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
+  await paso('inicio sin muebles 3D (página ligera)',async()=>assert.equal(await p.locator('#v-home .fc').count(),0));
+  await paso('línea de muebles abre el catálogo filtrado',async()=>{
+    await p.click('[data-cat=oficina]');await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>location.hash),'#catalogo');
+    assert.equal(await p.locator('.cardp:not([hidden])').count(),2);assert.equal(await p.getAttribute('#chips [data-k=oficina]','aria-pressed'),'true');
+  });
+  await paso('catálogo sin desborde horizontal',async()=>assert.equal(await desborde(),0));
   await paso('filtro por sección',async()=>{await p.click('#chips [data-k=comedor]');assert.equal(await p.locator('.cardp:not([hidden])').count(),2);await p.click('#chips [data-k=todos]')});
   await paso('agregar al carrito con medida',async()=>{
     await p.locator('.cardp').first().click();await p.waitForTimeout(300);
@@ -39,7 +45,7 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     const stock=await p.evaluate(()=>JSON.parse(localStorage.bt_stock).aldea);assert.equal(stock,5);
   });
   await paso('panel del comprador',async()=>{await p.click('#cSee');await p.waitForTimeout(400);assert.match(await p.textContent('#v-account'),/BT-1004/)});
-  await paso('favorito',async()=>{await p.goto(URL_APP+'#inicio');await p.waitForTimeout(400);await p.locator('.cardp').nth(2).click();await p.click('#sFav');assert.match(await p.textContent('#toast'),/favoritos/);await p.click('#sClose')});
+  await paso('favorito',async()=>{await p.goto(URL_APP+'#catalogo');await p.waitForTimeout(400);await p.locator('.cardp').nth(2).click();await p.click('#sFav');assert.match(await p.textContent('#toast'),/favoritos/);await p.click('#sClose')});
   await paso('cerrar sesión',async()=>{await p.click('#burger');await p.waitForTimeout(250);await p.click('#dLogout');await p.waitForTimeout(300);assert.match(await p.textContent('#toast'),/Cerraste sesión/)});
   await paso('ingreso con contraseña incorrecta',async()=>{
     await p.goto(URL_APP+'#admin');await p.waitForTimeout(300);await p.fill('#inE','admin@ban-tzu.gt');await p.fill('#inP','mala');

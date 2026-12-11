@@ -10,7 +10,7 @@ export const dialogoCarrito=$('#cartD');
 const cuerpo=()=>$('#cartBody');
 
 export function pintarVacio(){
-  cuerpo().innerHTML=`<div class="empty"><h3>Tu carrito está vacío</h3><p>Elige un mueble del inventario y agrégalo aquí.</p><button class="btn deep" id="cEmpty">Ver el inventario</button></div>`;
+  cuerpo().innerHTML=`<div class="empty"><h3>Tu carrito está vacío</h3><p>Elige un mueble del catálogo y agrégalo aquí.</p><button class="btn deep" id="cEmpty">Ver el catálogo</button></div>`;
 }
 export function pintarCarrito(cart,user){
   const body=cuerpo();

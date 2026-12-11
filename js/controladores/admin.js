@@ -7,7 +7,7 @@ import {STEPS} from '../modelos/catalogo.js';
 import {Store} from '../modelos/almacen.js';
 import {nav} from './navegacion.js';
 import {cerrarSesion} from './autenticacion.js';
-import {actualizarStockCarrusel} from './inventario.js';
+import {actualizarStockCatalogo} from './catalogo.js';
 
 export function mostrarPanelAdmin(){
   const mod=estado.admMod;
@@ -17,5 +17,5 @@ export function mostrarPanelAdmin(){
   if(mod==='equipo')$('#fTeam').onsubmit=async e=>{e.preventDefault();const r=await Store.createTeam(leerEquipo());
     if(r.error){$('#eTeam').textContent=r.error;return}toast('Cuenta del equipo creada: '+r.user.email);mostrarPanelAdmin()};
   /* Al cambiar existencias solo se actualiza la fila: volver a pintar todo el panel durante el blur del campo rompía el DOM. */
-  if(mod==='inventario')$$('.num').forEach(n=>n.onchange=()=>{Store.setStock(n.dataset.id,+n.value);pintarEstadoFila(n,Store.stock(n.dataset.id));toast('Inventario actualizado');actualizarStockCarrusel()});
+  if(mod==='inventario')$$('.num').forEach(n=>n.onchange=()=>{Store.setStock(n.dataset.id,+n.value);pintarEstadoFila(n,Store.stock(n.dataset.id));toast('Inventario actualizado');actualizarStockCatalogo()});
 }

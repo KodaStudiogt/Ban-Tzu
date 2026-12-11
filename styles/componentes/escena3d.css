@@ -10,7 +10,6 @@
 .m-w .fc{background:linear-gradient(rgba(0,0,0,var(--o)),rgba(0,0,0,var(--o))),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),var(--c)}
 .fc.f{--o:var(--f)}.fc.k{--o:var(--k)}.fc.r{--o:var(--r)}.fc.l{--o:var(--l)}
 .fc.t{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),var(--c)}
-.fc.u{background:#000}
 .shd{position:absolute;left:0;top:0;display:block;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0));pointer-events:none}
 @keyframes drop{from{translate:0 -260px}to{translate:0 0}}
 .build .bx{animation:drop .8s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i)*20ms + .2s)}

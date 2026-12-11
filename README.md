@@ -30,10 +30,10 @@ npm install && npm test   # pruebas de punta a punta con Playwright
 index.html            Estructura de la página (barra, menú, vistas y diálogos)
 assets/img/           Imágenes (logo)
 styles/               Estilos
-  main.css              Importa los demás en orden
   base/                 variables.css (paleta, fuentes) y reset.css
   componentes/          botones, barra, menú, diálogos, escena 3D
-  vistas/               inicio, cuenta (comprador), admin
+  vistas/               inicio (la empresa), catalogo, cuenta (comprador), admin
+                        index.html las enlaza con <link> en orden de cascada
 js/
   principal.js          Punto de entrada: arranca los controladores
   config/               app.js (constantes y reglas ajustables) y entorno.js (local o Supabase; solo valores públicos)
