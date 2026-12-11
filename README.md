@@ -8,8 +8,11 @@ El **POS (punto de venta)** y el **ERP** se desarrollan por separado y se integr
 
 | Rama | Uso |
 |---|---|
-| `develop` | Rama de trabajo principal del equipo. |
-| `claude/beautiful-darwin-t8yq34` | Rama donde se construyó la primera versión (mismo contenido que `develop` al crearse). |
+| `main` | Versión publicada o lista para el cliente. |
+| `develop` | Rama de trabajo del equipo; aquí llegan los PR. |
+| `feature/`, `fix/`, `hotfix/`, `refactor/`, `style/`, `docs/`, `chore/`, `release/` | Una rama por cambio, según su tipo. |
+
+Detalle y pasos en [`docs/RAMAS.md`](docs/RAMAS.md).
 
 ## Cómo correrlo
 
@@ -17,7 +20,7 @@ Es un sitio estático, sin build ni dependencias:
 
 ```bash
 python3 -m http.server 8123
-# abrir http://localhost:8123
+# abrir http://localhost:8123 (usa ES modules: no funciona abriendo index.html directo con file://)
 ```
 
 ## Estructura
@@ -25,9 +28,20 @@ python3 -m http.server 8123
 ```
 index.html          Shell de la app (barra, menú hamburguesa, vistas, diálogos)
 css/styles.css      Estilos (paleta café claro de la marca)
-js/models3d.js      Motor 3D de muebles en CSS puro
-js/store.js         Catálogo + "base de datos" (hoy localStorage)
-js/app.js           Lógica de UI: rutas, catálogo, carrito, cuentas, panel admin
+js/principal.js     Punto de entrada (ES module): arranca los controladores
+js/modelos/         Modelo: datos y reglas de negocio, sin tocar el DOM
+  catalogo.js         Muebles, maderas, telas, estados de pedido y precio por medida
+  almacen.js          Store: usuarios, sesión, pedidos, existencias, favoritos (hoy localStorage)
+  carrito.js          Reglas del carrito (agregar, cantidades, totales)
+js/vistas/          Vista: todo lo que pinta en pantalla
+  motor3d.js          Motor 3D de muebles en CSS puro
+  barra.js, inicio.js, inventario.js, producto.js, carrito.js,
+  autenticacion.js, cuenta.js, admin.js   Una vista por pantalla o diálogo
+  dom.js, formato.js, miniaturas.js        Utilidades de pantalla
+js/controladores/   Controlador: escucha al usuario, usa el modelo y le dice a la vista qué pintar
+  estado.js           Estado compartido (usuario, carrito, producto abierto…)
+  navegacion.js, inicio.js, inventario.js, producto.js, carrito.js,
+  autenticacion.js, cuenta.js, admin.js
 assets/logo.png     Logo real de Bán-Tzu (fondo transparente)
 docs/               Documentación (ver abajo)
 ```
@@ -37,6 +51,7 @@ docs/               Documentación (ver abajo)
 - [`docs/DECISIONES.md`](docs/DECISIONES.md): todo lo acordado con el cliente/equipo y por qué.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está construida la app hoy.
 - [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md): cómo migrar de localStorage a una base de datos real (Supabase u otra).
+- [`docs/RAMAS.md`](docs/RAMAS.md): ramas por tipo y flujo de trabajo.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): pendientes y siguientes pasos.
 
 ## Cuentas de demostración (solo localStorage)

@@ -1,12 +1,21 @@
 # Arquitectura actual
 
-Sitio **estático** sin build: HTML + CSS + JavaScript plano. Orden de carga: `models3d.js` → `store.js` → `app.js`.
+Sitio **estático** sin build: HTML + CSS + JavaScript con **ES modules** (`<script type="module" src="js/principal.js">`). Necesita un servidor (local o Vercel); no abre con `file://`.
 
-## Capas
+## Capas (MVC)
 
-- **`js/models3d.js`** — motor 3D en CSS. Cada mueble se arma con cajas de 6 caras (`transform-style: preserve-3d`); JS rota por frame y sombrea caras con variables CSS (`--pf/--pk/--pr/--pl`). Un `IntersectionObserver` anima solo los modelos visibles. Modo `relief:true`: estático en reposo; al hover `pop` va de 0→1 (`translate3d(0,-16px,110px)`) y sigue al cursor. Nunca animar `opacity` en elementos 3D (aplana el 3D).
-- **`js/store.js`** — catálogo (`WOODS`, `FABS`, `CATS`, `STEPS`, `P`) y objeto `Store` (API de datos). **Es la frontera de datos:** la UI solo habla con `Store`.
-- **`js/app.js`** — router por hash (`#inicio`, `#cuenta`, `#admin`; nombres planos), hero, carrusel de inventario, hoja de producto, carrito, auth, cuenta del comprador, panel admin.
+| Capa | Carpeta | Regla |
+|---|---|---|
+| **Modelo** | `js/modelos/` | Datos y reglas de negocio. No toca el DOM ni muestra mensajes. |
+| **Vista** | `js/vistas/` | Pinta HTML, maneja el motor 3D y da formato (dinero, fechas). No guarda datos ni decide reglas; recibe lo que debe mostrar. |
+| **Controlador** | `js/controladores/` | Pone los eventos, pide datos al modelo y le dice a la vista qué pintar. Comparte el estado de pantalla en `estado.js`. |
+
+- **`modelos/catalogo.js`** — `WOODS`, `FABS`, `CATS`, `STEPS`, `P` y reglas de precio por medida.
+- **`modelos/almacen.js`** — objeto `Store` (API de datos). **Es la frontera de datos:** al migrar a una base de datos real solo cambia este archivo.
+- **`modelos/carrito.js`** — agregar respetando existencias, cambiar cantidad, quitar, totales.
+- **`vistas/motor3d.js`** — motor 3D en CSS. Cada mueble se arma con cajas de 6 caras (`transform-style: preserve-3d`); JS rota por frame y sombrea caras con variables CSS (`--pf/--pk/--pr/--pl`). Un `IntersectionObserver` anima solo los modelos visibles. Modo `relief:true`: estático en reposo; al hover `pop` va de 0→1 (`translate3d(0,-16px,110px)`) y sigue al cursor. Nunca animar `opacity` en elementos 3D (aplana el 3D).
+- **`controladores/navegacion.js`** — router por hash (`#inicio`, `#cuenta`, `#admin`; nombres planos), barra y menú.
+- Una vista y un controlador por pantalla: portada (`inicio`), `inventario`, `producto`, `carrito`, `autenticacion`, `cuenta` (comprador) y `admin`.
 
 ## API de `Store` (contrato a respetar al migrar)
 
