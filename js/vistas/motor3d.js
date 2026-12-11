@@ -1,4 +1,4 @@
-/* Motor 3D con CSS puro: cajas, modelos de muebles, rotación y sombreado. Sin librerías. */
+/* Vista: motor 3D de muebles con CSS puro (cajas, modelos, rotación y sombreado). Sin librerías. */
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 
 let _i=0,HH=0;
@@ -95,3 +95,5 @@ function follow(target,m,span){
   target.addEventListener('pointerleave',()=>{m.hover=false});
   if(m.relief){target.addEventListener('focus',()=>{m.hover=true;m.tx=m.rest;m.rxT=-26});target.addEventListener('blur',()=>{m.hover=false})}
 }
+
+export {M,mount,follow,setMat};
