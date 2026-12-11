@@ -1,0 +1,13 @@
+/* Reinicio y reglas globales (tipografía base, foco visible, vistas ocultas). */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-variant-numeric:lining-nums;font-family:var(--body);background:var(--ivory);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1;letter-spacing:-.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--tan);outline-offset:3px}
+.view{display:none}.view.on{display:block}
+.script{font-family:var(--script);font-weight:400}
+[hidden]{display:none!important}

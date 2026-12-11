@@ -1,0 +1,14 @@
+{
+  "name": "ban-tzu",
+  "private": true,
+  "description": "App del consumidor y panel base de Muebles Bán-Tzu (KodaStudio). Sitio estático sin build.",
+  "type": "module",
+  "scripts": {
+    "dev": "node tests/servidor.mjs",
+    "check": "node tests/revisar-sintaxis.mjs",
+    "test": "node tests/revisar-sintaxis.mjs && node tests/e2e/tienda.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

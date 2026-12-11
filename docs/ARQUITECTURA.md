@@ -10,6 +10,8 @@ Sitio **estático** sin build: HTML + CSS + JavaScript con **ES modules** (`<scr
 | **Vista** | `js/vistas/` | Pinta HTML, maneja el motor 3D y da formato (dinero, fechas). No guarda datos ni decide reglas; recibe lo que debe mostrar. |
 | **Controlador** | `js/controladores/` | Pone los eventos, pide datos al modelo y le dice a la vista qué pintar. Comparte el estado de pantalla en `estado.js`. |
 
+Carpetas de apoyo: `js/config/` (constantes en `app.js`, conexión en `entorno.js`), `js/datos/` (datos de demo), `styles/` (base, componentes y vistas, importados desde `main.css`), `database/` (esquema SQL listo para Supabase) y `tests/` (pruebas con Playwright).
+
 - **`modelos/catalogo.js`** — `WOODS`, `FABS`, `CATS`, `STEPS`, `P` y reglas de precio por medida.
 - **`modelos/almacen.js`** — objeto `Store` (API de datos). **Es la frontera de datos:** al migrar a una base de datos real solo cambia este archivo.
 - **`modelos/carrito.js`** — agregar respetando existencias, cambiar cantidad, quitar, totales.

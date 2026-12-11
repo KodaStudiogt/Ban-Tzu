@@ -1,0 +1,8 @@
+/* Variables de diseño: paleta de la marca (café claro), tipografías y medidas. Todo color nuevo se agrega aquí. */
+:root{color-scheme:light;
+  --ivory:#f6efe6; --sand:#e9dfcf; --sand-2:#dccfba; --tan:#c9ae80; --cacao:#8b6a4f; --choc:#6e4034;
+  --deep:#84634a; --cafe-d:#6b4d37; --soft-txt:#f0dfc3; --ink:#2a1c18; --soft:#7b6a5c; --line:#dccfba;
+  --ok:#3f7a4a; --warn:#b9892a; --bad:#a8432f;
+  --disp:'Cormorant Garamond',Georgia,serif; --body:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif; --script:'Kaushan Script','Brush Script MT',cursive;
+  --bar:64px;
+}

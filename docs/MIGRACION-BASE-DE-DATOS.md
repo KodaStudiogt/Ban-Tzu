@@ -11,6 +11,8 @@
 
 ## Esquema propuesto
 
+Ya está escrito y probado en `database/migraciones/` (ver `database/README.md`). Resumen:
+
 - `profiles` (id → `auth.users`, `name`, `phone`, `role` `cliente|admin` [futuro: `cajero|bodeguero`], `created_at`).
 - `products` (id, nombre, categoría, precio base, medidas `min/base/max/etiqueta/presets`, modelo 3D) — hoy en `P` dentro de `js/modelos/catalogo.js`.
 - `stock` (product_id, qty).
@@ -30,7 +32,8 @@
 ## Pasos
 
 1. Crear el proyecto (decidir org, región y costo; no reutilizar proyectos de otros usos).
-2. Aplicar migraciones con el esquema y RLS.
+2. Aplicar `database/migraciones/` (esquema y RLS) y `database/semillas/`.
+   Poner la URL y la clave pública en `js/config/entorno.js`.
 3. Sembrar `products` y `stock` con datos reales de Bán-Tzu.
 4. Crear el primer admin manualmente (IT).
 5. Reescribir `js/modelos/almacen.js` con `@supabase/supabase-js` (Auth + tablas) y volver `async` las llamadas en `js/controladores/`.
