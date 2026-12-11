@@ -16,34 +16,36 @@ Detalle y pasos en [`docs/RAMAS.md`](docs/RAMAS.md).
 
 ## Cómo correrlo
 
-Es un sitio estático, sin build ni dependencias:
+Es un sitio estático, sin build:
 
 ```bash
-python3 -m http.server 8123
-# abrir http://localhost:8123 (usa ES modules: no funciona abriendo index.html directo con file://)
+npm run dev        # o: python3 -m http.server 8123
+# abrir http://localhost:8123 (usa ES modules: no funciona abriendo index.html con file://)
+npm install && npm test   # pruebas de punta a punta con Playwright
 ```
 
 ## Estructura
 
 ```
-index.html          Shell de la app (barra, menú hamburguesa, vistas, diálogos)
-css/styles.css      Estilos (paleta café claro de la marca)
-js/principal.js     Punto de entrada (ES module): arranca los controladores
-js/modelos/         Modelo: datos y reglas de negocio, sin tocar el DOM
-  catalogo.js         Muebles, maderas, telas, estados de pedido y precio por medida
-  almacen.js          Store: usuarios, sesión, pedidos, existencias, favoritos (hoy localStorage)
-  carrito.js          Reglas del carrito (agregar, cantidades, totales)
-js/vistas/          Vista: todo lo que pinta en pantalla
-  motor3d.js          Motor 3D de muebles en CSS puro
-  barra.js, inicio.js, inventario.js, producto.js, carrito.js,
-  autenticacion.js, cuenta.js, admin.js   Una vista por pantalla o diálogo
-  dom.js, formato.js, miniaturas.js        Utilidades de pantalla
-js/controladores/   Controlador: escucha al usuario, usa el modelo y le dice a la vista qué pintar
-  estado.js           Estado compartido (usuario, carrito, producto abierto…)
-  navegacion.js, inicio.js, inventario.js, producto.js, carrito.js,
-  autenticacion.js, cuenta.js, admin.js
-assets/logo.png     Logo real de Bán-Tzu (fondo transparente)
-docs/               Documentación (ver abajo)
+index.html            Estructura de la página (barra, menú, vistas y diálogos)
+assets/img/           Imágenes (logo)
+styles/               Estilos
+  main.css              Importa los demás en orden
+  base/                 variables.css (paleta, fuentes) y reset.css
+  componentes/          botones, barra, menú, diálogos, escena 3D
+  vistas/               inicio, cuenta (comprador), admin
+js/
+  principal.js          Punto de entrada: arranca los controladores
+  config/               app.js (constantes y reglas ajustables) y entorno.js (local o Supabase; solo valores públicos)
+  datos/                demo.js: usuarios y pedidos de demostración
+  modelos/              Modelo: catalogo.js, almacen.js (Store), carrito.js. No tocan el DOM
+  vistas/               Vista: una por pantalla o diálogo + motor3d.js y utilidades de pantalla
+  controladores/        Controlador: eventos, navegación y estado compartido
+database/             Esquema SQL para Supabase: migraciones/, semillas/, pruebas/ (aún no aplicado)
+tests/                servidor.mjs, revisar-sintaxis.mjs y e2e/tienda.mjs
+docs/                 Documentación
+.github/              Pruebas automáticas en cada PR y plantilla de PR
+vercel.json           Cabeceras y URLs limpias para Vercel
 ```
 
 ## Documentación
@@ -51,6 +53,7 @@ docs/               Documentación (ver abajo)
 - [`docs/DECISIONES.md`](docs/DECISIONES.md): todo lo acordado con el cliente/equipo y por qué.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está construida la app hoy.
 - [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md): cómo migrar de localStorage a una base de datos real (Supabase u otra).
+- [`database/README.md`](database/README.md): tablas, seguridad y cómo aplicar el esquema.
 - [`docs/RAMAS.md`](docs/RAMAS.md): ramas por tipo y flujo de trabajo.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): pendientes y siguientes pasos.
 

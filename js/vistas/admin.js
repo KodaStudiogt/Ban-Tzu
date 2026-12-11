@@ -5,12 +5,13 @@ import {$} from './dom.js';
 import {esc,fdate,Q,etiquetaStock} from './formato.js';
 import {P,CATS,STEPS,prod} from '../modelos/catalogo.js';
 import {hydrateThumbs} from './miniaturas.js';
+import {REGLAS} from '../config/app.js';
 
 export const MODS=[['resumen','Resumen'],['pedidos','Pedidos'],['inventario','Inventario'],['clientes','Clientes'],['equipo','Equipo'],['erp','ERP y punto de venta']];
 
 export function pintarAdmin(user,mod,d){
   const v=$('#v-admin');
-  v.innerHTML=`<div class="adm"><aside class="aside"><div class="lg"><img src="assets/logo.png" alt="Bán-Tzu"></div><h4>Módulos</h4>
+  v.innerHTML=`<div class="adm"><aside class="aside"><div class="lg"><img src="assets/img/logo.png" alt="Bán-Tzu"></div><h4>Módulos</h4>
    ${MODS.map(([k,l])=>`<button class="${k===mod?'on':''}" data-m="${k}">${l}${k==='erp'?'<small>pronto</small>':''}</button>`).join('')}
    <h4>Cuenta</h4><button data-m="_store">Ver la tienda</button><button data-m="_out">Cerrar sesión</button>
    <div class="me"><b>${esc(user.name)}</b>Administrador</div></aside><main class="amain" id="amain"></main></div>`;
@@ -25,7 +26,7 @@ const ADM={
   const os=d.orders,sales=os.reduce((s,o)=>s+o.total,0),clients=d.users.filter(u=>u.role==='cliente');
   const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);const k=d.toDateString();return{l:'DLMMJVS'[d.getDay()],v:os.filter(o=>new Date(o.date).toDateString()===k).reduce((s,o)=>s+o.total,0)}});
   const mx=Math.max(1,...days.map(d=>d.v));
-  const low=P.filter(p=>d.stock(p.id)<=3);
+  const low=P.filter(p=>d.stock(p.id)<=REGLAS.stockBajo);
   return ab('Resumen','Así va el negocio hoy.')+`<div class="akpi"><div class="kpi d"><small>Ventas registradas</small><strong>${Q(sales)}</strong></div><div class="kpi c"><small>Pedidos nuevos</small><strong>${os.filter(o=>o.status===0).length}</strong></div><div class="kpi"><small>Pedidos en total</small><strong>${os.length}</strong></div><div class="kpi"><small>Clientes registrados</small><strong>${clients.length}</strong></div></div>
   <div class="two"><div class="pan"><h2>Ventas de los últimos 7 días</h2><div class="bars">${days.map(d=>`<div><span style="height:${d.v/mx*100}%"></span>${d.l}</div>`).join('')}</div></div>
   <div class="pan"><h2>Por reponer</h2>${low.length?`<table class="tbl">${low.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td>${esc(p.n)}</td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table>`:'<p class="empty">Todo con buen stock.</p>'}</div></div>`},

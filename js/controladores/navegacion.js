@@ -1,6 +1,7 @@
 /* Controlador: rutas por hash (#inicio, #cuenta, #admin), barra superior y menú hamburguesa. */
 
 import {estado} from './estado.js';
+import {RUTAS} from '../config/app.js';
 import {$,$$} from '../vistas/dom.js';
 import {pintarBarra,pintarMenu,mostrarMenu,mostrarVista} from '../vistas/barra.js';
 import {piezas} from '../modelos/carrito.js';
@@ -15,8 +16,8 @@ const esAdmin=()=>estado.user&&estado.user.role==='admin';
 export function nav(name){if(location.hash==='#'+name)route();else location.hash=name}
 export function route(){
   const h=location.hash.slice(1),{user}=estado;let v='home';
-  if(h==='cuenta'){if(user)v=esAdmin()?'admin':'account';else{estado.pendingNav='cuenta';abrirCuenta('in','Ingresa para ver tus compras')}}
-  if(h==='admin'){if(esAdmin())v='admin';else{estado.pendingNav='admin';abrirCuenta('in','Ingresa como administrador')}}
+  if(h===RUTAS.cuenta){if(user)v=esAdmin()?'admin':'account';else{estado.pendingNav=RUTAS.cuenta;abrirCuenta('in','Ingresa para ver tus compras')}}
+  if(h===RUTAS.admin){if(esAdmin())v='admin';else{estado.pendingNav=RUTAS.admin;abrirCuenta('in','Ingresa como administrador')}}
   mostrarVista(v);
   if(v==='account')mostrarPanelComprador();
   if(v==='admin')mostrarPanelAdmin();
@@ -25,7 +26,7 @@ export function irASeccion(k){
   const go=()=>{const el=$(TARGETS[k]);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
   if(!$('#v-home').classList.contains('on')){nav('inicio');setTimeout(go,60)}else go();
 }
-const irAMiPanel=()=>nav(esAdmin()?'admin':'cuenta');
+const irAMiPanel=()=>nav(esAdmin()?RUTAS.admin:RUTAS.cuenta);
 
 export function actualizarBarra(){pintarBarra(estado.user,piezas(estado.cart))}
 export function actualizarMenu(){
