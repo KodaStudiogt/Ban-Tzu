@@ -6,8 +6,8 @@
 
 import {ENTORNO} from '../config/entorno.js';
 import {CLAVES,REGLAS} from '../config/app.js';
-import {prod} from './catalogo.js';
-import {validarRegistro,validarGasto,validarMovimiento} from './validaciones.js';
+import {prod,aplicarPrecio} from './catalogo.js';
+import {validarRegistro,validarGasto,validarMovimiento,validarPrecio} from './validaciones.js';
 
 const ESTADOS=['recibido','en_fabricacion','listo_para_entrega','entregado'];
 
@@ -28,8 +28,10 @@ const leerLocal=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JS
 const guardarLocal=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 export const StoreSupabase=(()=>{
-  let sb=null;
-  const c={perfil:null,stock:{},orders:[],users:[],favs:[],gastos:[],movs:[]};
+  let sb=null,pronto=null;
+  /* pronto: la conexión inicial. La página se pinta sin esperarla; lo que escribe en la base la espera primero. */
+  const listo=()=>pronto||Promise.reject(new Error('Sin conexión con el servidor'));
+  const c={perfil:null,stock:{},stockListo:false,orders:[],users:[],favs:[],gastos:[],movs:[],cambiosPrecio:[]};
 
   const aPedido=(o,correoDe)=>({
     id:REGLAS.prefijoPedido+o.id,dbId:o.id,uid:o.usuario_id,
@@ -41,8 +43,15 @@ export const StoreSupabase=(()=>{
 
   async function cargarStock(){
     const {data,error}=await sb.from('bt_existencias').select('producto_id,cantidad');
-    if(!error)c.stock=Object.fromEntries(data.map(e=>[e.producto_id,e.cantidad]));
+    if(!error){c.stock=Object.fromEntries(data.map(e=>[e.producto_id,e.cantidad]));c.stockListo=true}
   }
+  /* Precios vigentes (los cambia el admin desde Inventario). Se aplican sobre el catálogo de js/modelos/catalogo.js. */
+  async function cargarPrecios(){
+    const {data,error}=await sb.from('bt_productos').select('id,precio_base,precio_anterior,sello');
+    if(error)return;
+    for(const r of data){const p=prod(r.id);if(p)aplicarPrecio(p,{precio:Number(r.precio_base),anterior:r.precio_anterior?Number(r.precio_anterior):null,sello:r.sello})}
+  }
+  const cargarPublico=()=>Promise.all([cargarStock(),cargarPrecios()]);
   async function cargarSesion(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session){c.perfil=null;return}
@@ -62,11 +71,13 @@ export const StoreSupabase=(()=>{
     c.orders=data.map(o=>aPedido(o,correoDe)).filter(o=>o.items.every(i=>prod(i.pid)));
   }
   async function cargarAdmin(){
-    const [us,gs,ms]=await Promise.all([
+    const [us,gs,ms,cp]=await Promise.all([
       sb.rpc('bt_listar_usuarios'),
       sb.from('bt_gastos').select('id,fecha,categoria,descripcion,proveedor,monto,creado_en').order('fecha',{ascending:false}).order('id',{ascending:false}),
       sb.from('bt_movimientos_inventario').select('id,producto_id,tipo,cantidad,existencia_final,nota,pedido_id,creado_en').order('creado_en',{ascending:false}).limit(200),
+      sb.from('bt_cambios_precio').select('id,producto_id,precio_antes,precio_nuevo,precio_normal,descuento,creado_en').order('creado_en',{ascending:false}).limit(30),
     ]);
+    c.cambiosPrecio=cp.error?[]:cp.data.map(h=>({id:h.id,pid:h.producto_id,antes:Number(h.precio_antes),nuevo:Number(h.precio_nuevo),normal:Number(h.precio_normal),descuento:h.descuento,fecha:h.creado_en}));
     c.users=us.error?[]:us.data.map(aUsuario);
     c.gastos=gs.error?[]:gs.data.map(g=>({id:g.id,fecha:g.fecha,categoria:g.categoria,descripcion:g.descripcion,proveedor:g.proveedor||'',monto:Number(g.monto),creado:g.creado_en}));
     c.movs=ms.error?[]:ms.data.map(m=>({id:m.id,pid:m.producto_id,tipo:m.tipo,cantidad:m.cantidad,final:m.existencia_final,nota:m.nota||'',pedido:m.pedido_id?REGLAS.prefijoPedido+m.pedido_id:null,fecha:m.creado_en}));
@@ -76,40 +87,44 @@ export const StoreSupabase=(()=>{
     c.favs=error?[]:data.map(f=>f.producto_id);
   }
   /* Vuelve a leer lo que le toca al usuario con sesión (todo si es admin). */
-  async function refresh(){
-    c.orders=[];c.users=[];c.favs=[];c.gastos=[];c.movs=[];
-    const tareas=[cargarStock()];
-    if(c.perfil){
-      if(c.perfil.role==='admin')await cargarAdmin();
-      tareas.push(cargarPedidos(),cargarFavs());
-    }
-    await Promise.all(tareas);
+  async function cargarPrivado(){
+    c.orders=[];c.users=[];c.favs=[];c.gastos=[];c.movs=[];c.cambiosPrecio=[];
+    if(!c.perfil)return;
+    if(c.perfil.role==='admin')await cargarAdmin();
+    await Promise.all([cargarPedidos(),cargarFavs()]);
   }
-  async function init(){
-    const {createClient}=await import(ENTORNO.supabaseJs);
-    sb=createClient(ENTORNO.supabaseUrl,ENTORNO.supabaseClavePublica,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bt_auth'}});
-    await cargarSesion();await refresh();
+  const refresh=()=>Promise.all([cargarPublico(),cargarPrivado()]);
+  /* Lo público (existencias y precios) se pide a la vez que la sesión, para no sumar esperas. */
+  function init(){
+    pronto=pronto||(async()=>{
+      const {createClient}=await import(ENTORNO.supabaseJs);
+      sb=createClient(ENTORNO.supabaseUrl,ENTORNO.supabaseClavePublica,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bt_auth'}});
+      await Promise.all([cargarSesion(),cargarPublico()]);await cargarPrivado();
+    })();
+    return pronto;
   }
 
   async function register(datos){
     const v=validarRegistro(datos);if(v.error)return v;
+    try{await listo()}catch(e){return{error:mensaje(e)}}
     const {data,error}=await sb.auth.signUp({email:v.email,password:v.pass,options:{data:{app:'ban-tzu',nombre:v.name,telefono:v.phone},emailRedirectTo:location.origin+location.pathname}});
     if(error)return{error:mensaje(error)};
     /* Supabase no avisa si el correo ya existía cuando pide confirmación: devuelve un usuario sin identidades. */
     if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return{error:'Ese correo ya tiene cuenta. Prueba con Ingresar.'};
     if(!data.session)return{pendiente:true,mensaje:`Te enviamos un correo a ${v.email}. Abre el enlace para activar tu cuenta y luego ingresa.`};
-    await cargarSesion();await refresh();
+    await cargarSesion();await cargarPrivado();
     return c.perfil?{user:c.perfil}:{error:'No pudimos crear tu perfil. Intenta de nuevo.'};
   }
   async function login(email,pass){
     email=(email||'').trim().toLowerCase();
+    try{await listo()}catch(e){return{error:mensaje(e)}}
     const {error}=await sb.auth.signInWithPassword({email,password:pass||''});
     if(error)return{error:mensaje(error)};
     await cargarSesion();
     if(!c.perfil)return{error:'Ese correo no tiene cuenta en Bán-Tzu. Crea una con "Crear cuenta".'};
-    await refresh();return{user:c.perfil};
+    await cargarPrivado();return{user:c.perfil};
   }
-  async function logout(){await sb.auth.signOut();c.perfil=null;await refresh()}
+  async function logout(){await listo();await sb.auth.signOut();c.perfil=null;await cargarPrivado()}
   async function setRole(email,rol){
     const {data,error}=await sb.rpc('bt_cambiar_rol',{p_correo:email,p_rol:rol});
     if(error)return{error:mensaje(error)};
@@ -117,6 +132,7 @@ export const StoreSupabase=(()=>{
   }
 
   async function place(u,cart){
+    try{await listo()}catch(e){return{error:mensaje(e)}}
     const items=cart.map(l=>({producto_id:l.pid,cantidad:l.qty,madera:l.wood,tela:l.fab,medida_cm:l.cm||null}));
     const {data,error}=await sb.rpc('bt_crear_pedido',{items});
     if(error){await cargarStock();return{error:mensaje(error)}}
@@ -130,7 +146,9 @@ export const StoreSupabase=(()=>{
     o.status=s;return{ok:true};
   }
 
-  const stock=id=>id in c.stock?c.stock[id]:0;
+  /* Mientras llegan las existencias reales se usa la del catálogo, para no pintar todo como agotado.
+     El servidor revisa las existencias de verdad al confirmar el pedido. */
+  const stock=id=>id in c.stock?c.stock[id]:(c.stockListo?0:(prod(id)?.stock??0));
   async function moverStock(pid,tipo,cantidad,nota){
     const v=validarMovimiento(tipo,cantidad);if(v.error)return v;
     const {data,error}=await sb.rpc('bt_mover_existencias',{p_producto:pid,p_tipo:tipo,p_cantidad:v.cantidad,p_nota:(nota||'').trim()||null});
@@ -138,6 +156,14 @@ export const StoreSupabase=(()=>{
     c.stock[pid]=data.existencia_final;await cargarAdmin();return{ok:true,final:data.existencia_final};
   }
   const setStock=(pid,n)=>moverStock(pid,'ajuste',n,'Ajuste desde la tabla de inventario');
+
+  async function cambiarPrecio(pid,precio,descuento){
+    const v=validarPrecio(precio,descuento);if(v.error)return v;
+    const {data,error}=await sb.rpc('bt_cambiar_precio',{p_producto:pid,p_precio:v.precio,p_descuento:v.descuento});
+    if(error)return{error:mensaje(error)};
+    const p=prod(pid);if(p)aplicarPrecio(p,{precio:Number(data.precio_base),anterior:data.precio_anterior?Number(data.precio_anterior):null,sello:data.sello});
+    await cargarAdmin();return{ok:true,precio:Number(data.precio_base)};
+  }
 
   async function addGasto(g){
     const v=validarGasto(g);if(v.error)return v;
@@ -152,6 +178,7 @@ export const StoreSupabase=(()=>{
   }
 
   async function toggleFav(email,id){
+    await listo();
     const on=!c.favs.includes(id);
     const q=on?sb.from('bt_favoritos').insert({usuario_id:c.perfil.id,producto_id:id}):sb.from('bt_favoritos').delete().eq('producto_id',id).eq('usuario_id',c.perfil.id);
     const {error}=await q;if(error)return !on;
@@ -159,10 +186,10 @@ export const StoreSupabase=(()=>{
   }
 
   return{
-    modo:'supabase',init,refresh,register,login,logout,setRole,place,setStatus,setStock,moverStock,addGasto,delGasto,toggleFav,stock,
+    modo:'supabase',init,refresh,register,login,logout,setRole,place,setStatus,setStock,moverStock,cambiarPrecio,addGasto,delGasto,toggleFav,stock,
     user:()=>c.perfil,users:()=>c.users,orders:()=>c.orders,
     mine:email=>c.orders.filter(o=>o.email===email),
-    favs:()=>c.favs,gastos:()=>c.gastos,movimientos:()=>c.movs,
+    favs:()=>c.favs,gastos:()=>c.gastos,movimientos:()=>c.movs,cambiosPrecio:()=>c.cambiosPrecio,
     /* El carrito se queda en el navegador: se manda al servidor solo al confirmar. */
     cart:()=>leerLocal(CLAVES.carrito,[]),setCart:v=>guardarLocal(CLAVES.carrito,v),
   };

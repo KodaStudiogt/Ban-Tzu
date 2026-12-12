@@ -89,6 +89,28 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.selectOption('#mP','ceiba');await p.selectOption('#mT','salida');await p.fill('#mC','50');await p.click('#fMov button[type=submit]');
     assert.match(await p.textContent('#eMov'),/Solo hay 2/);
   });
+  await paso('descuento de más se rechaza',async()=>{
+    await p.selectOption('#pP','cedro');await p.fill('#pN','4500');await p.fill('#pD','95');await p.click('#fPrecio button[type=submit]');
+    assert.match(await p.textContent('#ePrecio'),/0 a 90/);
+  });
+  await paso('precio con descuento llega a la tienda',async()=>{
+    await p.fill('#pD','20');assert.match(await p.textContent('#pVista'),/Q 3,600/);
+    await p.click('#fPrecio button[type=submit]');await p.waitForTimeout(300);
+    assert.match(await p.textContent('#toast'),/ahora cuesta Q 3,600/);assert.match(await p.textContent('#amain'),/−20% sobre Q 4,500/);
+    await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(400);
+    const c='.cardp[data-id=cedro]';
+    assert.equal(await p.textContent(c+' .price'),'Q 3,600');assert.equal(await p.textContent(c+' .old'),'Q 4,500');assert.equal(await p.textContent(c+' .stamp'),'−20%');
+    await p.evaluate(()=>location.hash='admin');await p.waitForTimeout(300);
+  });
+  await paso('quitar el descuento',async()=>{
+    await p.click('[data-m=inventario]');await p.selectOption('#pP','ceiba');
+    assert.equal(await p.inputValue('#pN'),'10700');assert.equal(await p.inputValue('#pD'),'15');
+    await p.fill('#pD','0');await p.click('#fPrecio button[type=submit]');await p.waitForTimeout(300);
+    await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(400);
+    const c='.cardp[data-id=ceiba]';
+    assert.equal(await p.textContent(c+' .price'),'Q 10,700');assert.equal(await p.locator(c+' .old').count(),0);assert.equal(await p.locator(c+' .stamp').count(),0);
+    await p.evaluate(()=>location.hash='admin');await p.waitForTimeout(300);
+  });
   await paso('dar acceso de administrador',async()=>{
     await p.click('[data-m=equipo]');await p.fill('#tE','lucia@correo.com');await p.click('#fTeam button[type=submit]');await p.waitForTimeout(300);
     assert.match(await p.textContent('#toast'),/ya puede entrar al ERP/);assert.match(await p.textContent('#amain'),/lucia@correo.com/);

@@ -1,10 +1,10 @@
 /* Vista: panel del administrador (ERP). Módulos: resumen, inventario, gastos, pedidos, clientes y equipo.
    Recibe los datos ya leídos por el controlador:
-   d = {orders, users, stock(id), gastos, movimientos, mes} (mes = 'AAAA-MM' elegido en Gastos). */
+   d = {orders, users, stock(id), gastos, movimientos, cambiosPrecio, mes} (mes = 'AAAA-MM' elegido en Gastos). */
 
 import {$} from './dom.js';
 import {esc,fdate,Q,etiquetaStock} from './formato.js';
-import {P,CATS,STEPS,prod} from '../modelos/catalogo.js';
+import {P,CATS,STEPS,prod,precioNormal,descuentoDe,conDescuento} from '../modelos/catalogo.js';
 import {hydrateThumbs} from './miniaturas.js';
 import {REGLAS,CATEGORIAS_GASTO,TIPOS_MOVIMIENTO,APP} from '../config/app.js';
 import {hoyISO} from '../modelos/validaciones.js';
@@ -26,6 +26,15 @@ export function pintarAdmin(user,mod,d){
 }
 export const leerEquipo=()=>({email:$('#tE').value,rol:$('#tR').value});
 export const leerGasto=()=>({fecha:$('#gF').value,categoria:$('#gC').value,descripcion:$('#gD').value,proveedor:$('#gP').value,monto:$('#gM').value});
+export const leerPrecio=()=>({pid:$('#pP').value,precio:$('#pN').value,descuento:$('#pD').value});
+/* Pone en el formulario de precio el precio normal y el descuento vigentes del mueble elegido. */
+export function llenarPrecio(pid){const p=prod(pid);$('#pN').value=precioNormal(p);$('#pD').value=descuentoDe(p);pintarVistaPrecio()}
+/* Muestra cómo quedará el precio antes de guardar. */
+export function pintarVistaPrecio(){
+  const n=Number($('#pN').value),d=Number($('#pD').value||0),out=$('#pVista');
+  if(!(n>0)||!Number.isInteger(d)||d<0||d>90){out.textContent='';return}
+  out.innerHTML=d?`Precio en la tienda: <b>${Q(conDescuento(n,d))}</b> <s>${Q(n)}</s> · sello −${d}%`:`Precio en la tienda: <b>${Q(n)}</b> · sin descuento`;
+}
 export const leerMovimiento=()=>({pid:$('#mP').value,tipo:$('#mT').value,cantidad:$('#mC').value,nota:$('#mN').value});
 
 /* ---------- ayudas ---------- */
@@ -68,18 +77,27 @@ const ADM={
 
  inventario(d){
   const movs=d.movimientos.slice(0,30);
-  return ab('Inventario','Existencias de cada mueble. Cada entrada, salida o ajuste queda registrado; las ventas se descuentan solas.')+`
+  const cps=(d.cambiosPrecio||[]).slice(0,10);
+  return ab('Inventario','Existencias y precios de cada mueble. Cada movimiento y cada cambio de precio queda registrado; las ventas se descuentan solas.')+`
   <div class="two"><div class="pan tw"><table class="tbl"><tr><th>Mueble</th><th>Sección</th><th>Precio</th><th>Existencias</th><th>Estado</th></tr>
-   ${P.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td><div class="pn"><span class="th" data-pid="${p.id}"></span><div><b>${esc(p.n)}</b><small>BT-${1000+P.indexOf(p)}</small></div></div></td><td>${CATS[p.c]}</td><td>${Q(p.p)}</td>
+   ${P.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td><div class="pn"><span class="th" data-pid="${p.id}"></span><div><b>${esc(p.n)}</b><small>BT-${1000+P.indexOf(p)}</small></div></div></td><td>${CATS[p.c]}</td><td class="pr"><b>${Q(p.p)}</b>${p.old?`<s>${Q(p.old)}</s><span class="tag mv-entrada">−${descuentoDe(p)}%</span>`:''}</td>
    <td><input class="num" type="number" min="0" step="1" value="${d.stock(p.id)}" data-id="${p.id}" aria-label="Existencias de ${esc(p.n)}"></td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table></div>
-  <form class="pan" id="fMov"><h2>Registrar movimiento</h2>
+  <div><form class="pan" id="fMov"><h2>Registrar movimiento</h2>
    <label for="mP">Mueble</label><select class="in" id="mP" required>${P.map(p=>`<option value="${p.id}">${esc(p.n)} (hay ${d.stock(p.id)})</option>`).join('')}</select>
    <label for="mT">Tipo</label><select class="in" id="mT">${opciones(TIPOS_MOVIMIENTO,'entrada',['venta'])}</select>
    <label for="mC">Cantidad</label><input class="in" id="mC" type="number" min="0" step="1" inputmode="numeric" required>
    <label for="mN">Nota (opcional)</label><input class="in" id="mN" maxlength="200" placeholder="Ej.: lote del taller, mueble dañado…">
-   <p class="err" id="eMov" role="alert"></p><button class="btn deep" type="submit">Guardar movimiento</button></form></div>
+   <p class="err" id="eMov" role="alert"></p><button class="btn deep" type="submit">Guardar movimiento</button></form>
+  <form class="pan" id="fPrecio"><h2>Precio y descuento</h2>
+   <label for="pP">Mueble</label><select class="in" id="pP" required>${P.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select>
+   <label for="pN">Precio normal (Q)</label><input class="in" id="pN" type="number" min="1" step="1" inputmode="decimal" required value="${precioNormal(P[0])}">
+   <label for="pD">Descuento (%)</label><input class="in" id="pD" type="number" min="0" step="1" inputmode="numeric" value="${descuentoDe(P[0])}">
+   <p class="vista" id="pVista" aria-live="polite"></p>
+   <p class="err" id="ePrecio" role="alert"></p><button class="btn deep" type="submit">Guardar precio</button></form></div></div>
   <div class="pan tw"><h2>Últimos movimientos</h2>${movs.length?`<table class="tbl"><tr><th>Fecha</th><th>Mueble</th><th>Tipo</th><th class="r">Cantidad</th><th class="r">Queda</th><th>Nota</th></tr>
-   ${movs.map(x=>`<tr><td>${fdate(x.fecha)}</td><td>${esc(prod(x.pid)?.n||x.pid)}</td><td><span class="tag mv-${x.tipo}">${TIPOS_MOVIMIENTO[x.tipo]||x.tipo}</span></td><td class="r">${x.cantidad>0?'+':''}${x.cantidad}</td><td class="r">${x.final}</td><td>${esc(x.nota||(x.pedido?'Pedido '+x.pedido:''))}</td></tr>`).join('')}</table>`:vacio('Todavía no hay movimientos. Registra una entrada o confirma una venta.')}</div>`},
+   ${movs.map(x=>`<tr><td>${fdate(x.fecha)}</td><td>${esc(prod(x.pid)?.n||x.pid)}</td><td><span class="tag mv-${x.tipo}">${TIPOS_MOVIMIENTO[x.tipo]||x.tipo}</span></td><td class="r">${x.cantidad>0?'+':''}${x.cantidad}</td><td class="r">${x.final}</td><td>${esc(x.nota||(x.pedido?'Pedido '+x.pedido:''))}</td></tr>`).join('')}</table>`:vacio('Todavía no hay movimientos. Registra una entrada o confirma una venta.')}</div>
+  <div class="pan tw"><h2>Últimos cambios de precio</h2>${cps.length?`<table class="tbl"><tr><th>Fecha</th><th>Mueble</th><th class="r">Antes</th><th class="r">Ahora</th><th>Descuento</th></tr>
+   ${cps.map(x=>`<tr><td>${fdate(x.fecha)}</td><td>${esc(prod(x.pid)?.n||x.pid)}</td><td class="r">${Q(x.antes)}</td><td class="r"><b>${Q(x.nuevo)}</b></td><td>${x.descuento?`−${x.descuento}% sobre ${Q(x.normal)}`:'Sin descuento'}</td></tr>`).join('')}</table>`:vacio('Todavía no se ha cambiado ningún precio.')}</div>`},
 
  gastos(d){
   const m=d.mes||mesActual();

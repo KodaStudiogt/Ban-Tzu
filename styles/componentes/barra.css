@@ -13,3 +13,6 @@
 .burger:hover{background:rgba(42,24,20,.07)}
 .burger i{display:block;width:22px;height:2px;border-radius:2px;background:var(--deep)}
 
+
+/* En modo liviano la barra es sólida: el desenfoque de fondo se recalcula en cada cuadro al desplazarse. */
+.lite .bar{background:rgb(246,239,230);backdrop-filter:none}

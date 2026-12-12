@@ -31,6 +31,9 @@
 .bars span{width:100%;background:var(--cacao);border-radius:8px 8px 0 0;min-height:3px}
 .bars div:last-child span{background:var(--deep)}
 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem}
+/* precio en la tabla de inventario: el que se cobra, el normal tachado y el descuento */
+.tbl .pr b{display:block;white-space:nowrap}.tbl .pr s{white-space:nowrap;font-size:.82rem;color:var(--soft);margin-right:.35rem}
+.vista{min-height:1.3em;margin:.6rem 0 0;font-size:.92rem}.vista s{opacity:.6;margin:0 .2rem}
 /* ERP: ventas contra gastos por mes */
 .bars2{display:flex;align-items:flex-end;gap:.9rem;height:190px}
 .bars2 div{flex:1;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:end;gap:0 3px}
