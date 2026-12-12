@@ -11,5 +11,5 @@ export const estado={
   pendingCheckout:false, // confirmar pedido después de crear cuenta
   pendingNav:null,    // ruta a abrir después de ingresar
   admMod:'resumen',   // módulo abierto del panel admin
-  admMes:null,        // mes elegido en Gastos (AAAA-MM); null = mes actual
+  admMes:null,admPrecio:null,        // mes elegido en Gastos (AAAA-MM); null = mes actual
 };

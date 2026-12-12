@@ -3,10 +3,10 @@
    Las contraseñas NO están protegidas como en un sistema real. Misma API que almacen-supabase.js:
    las lecturas son síncronas y las escrituras devuelven promesas ({error} si algo falla). */
 
-import {prod,matOf} from './catalogo.js';
+import {prod,matOf,aplicarPrecio,conDescuento,selloCon} from './catalogo.js';
 import {CLAVES,REGLAS} from '../config/app.js';
 import {USUARIOS_DEMO,PEDIDOS_DEMO,GASTOS_DEMO} from '../datos/demo.js';
-import {validarRegistro,validarGasto,validarMovimiento} from './validaciones.js';
+import {validarRegistro,validarGasto,validarMovimiento,validarPrecio} from './validaciones.js';
 
 export const StoreLocal=(()=>{
   const mem={};
@@ -18,6 +18,7 @@ export const StoreLocal=(()=>{
   }
   const day=n=>new Date(Date.now()-n*864e5).toISOString();
   async function init(){
+    for(const [id,v] of Object.entries(get(CLAVES.precios,{}))){const p=prod(id);if(p)aplicarPrecio(p,v)}
     if(!get(CLAVES.usuarios)){
       const us=[];for(const {pass,dias,...u} of USUARIOS_DEMO)us.push({...u,hash:pass?await hash(pass):null,created:day(dias)});
       set(CLAVES.usuarios,us);
@@ -83,6 +84,19 @@ export const StoreLocal=(()=>{
   }
   const setStock=(pid,n)=>moverStock(pid,'ajuste',n,'Ajuste desde la tabla de inventario');
 
+  /* Precio normal y descuento: guarda el precio final, el normal tachado y el sello, y deja el cambio en el historial. */
+  async function cambiarPrecio(pid,precio,descuento){
+    const v=validarPrecio(precio,descuento);if(v.error)return v;
+    const p=prod(pid);if(!p)return{error:'Ese mueble no existe.'};
+    const final=conDescuento(v.precio,v.descuento);if(!(final>0))return{error:'Con ese descuento el precio queda en cero.'};
+    const antes=p.p,nuevo={precio:final,anterior:v.descuento?v.precio:null,sello:selloCon(p.seal,v.descuento)};
+    aplicarPrecio(p,nuevo);set(CLAVES.precios,{...get(CLAVES.precios,{}),[pid]:nuevo});
+    const hs=get(CLAVES.cambiosPrecio,[]);
+    set(CLAVES.cambiosPrecio,[...hs,{id:hs.length+1,pid,antes,nuevo:final,normal:v.precio,descuento:v.descuento,fecha:new Date().toISOString()}]);
+    return{ok:true,precio:final};
+  }
+  const cambiosPrecio=()=>get(CLAVES.cambiosPrecio,[]).slice().reverse();
+
   const gastos=()=>get(CLAVES.gastos,[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id-a.id);
   async function addGasto(g){
     const v=validarGasto(g);if(v.error)return v;
@@ -95,5 +109,5 @@ export const StoreLocal=(()=>{
   async function toggleFav(email,id){const f=favs(email);const n=f.includes(id)?f.filter(x=>x!==id):[...f,id];set(CLAVES.favoritos+email,n);return n.includes(id)}
   const cart=()=>get(CLAVES.carrito,[]);const setCart=c=>set(CLAVES.carrito,c);
   async function refresh(){}
-  return{modo:'local',init,refresh,users,user,register,login,logout,setRole,orders,mine,place,setStatus,stock,setStock,moverStock,movimientos,gastos,addGasto,delGasto,favs,toggleFav,cart,setCart};
+  return{modo:'local',init,refresh,users,user,register,login,logout,setRole,orders,mine,place,setStatus,stock,setStock,moverStock,movimientos,cambiarPrecio,cambiosPrecio,gastos,addGasto,delGasto,favs,toggleFav,cart,setCart};
 })();

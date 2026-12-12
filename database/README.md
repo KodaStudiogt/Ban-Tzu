@@ -20,6 +20,7 @@
 - El comprador ve solo sus pedidos y favoritos; el admin ve todo y cambia estados.
 - Gastos, movimientos de inventario y la lista de usuarios: **solo admin**.
 - Las existencias se mueven solo con `bt_mover_existencias()` (entrada, salida o ajuste, con registro). Cada venta queda como movimiento por un trigger.
+- Los precios los cambia el admin con `bt_cambiar_precio(producto, precio_normal, descuento)`: calcula el precio final, guarda el normal como `precio_anterior`, pone el sello `−N%` y anota el cambio en `bt_cambios_precio` (solo lo ve el admin).
 - Acceso de administrador: `bt_cambiar_rol(correo, rol)`, solo admin y nunca para quitarse el propio.
 - El trigger de registro solo crea perfil para cuentas con `app = 'ban-tzu'` (el proyecto se comparte con KodaStudio).
 - La clave pública (anon/publishable) solo puede leer productos publicados y existencias.

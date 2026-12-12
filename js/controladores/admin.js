@@ -2,15 +2,16 @@
 
 import {estado} from './estado.js';
 import {$,$$,toast} from '../vistas/dom.js';
-import {pintarAdmin,leerEquipo,leerGasto,leerMovimiento,pintarEstadoFila} from '../vistas/admin.js';
+import {Q} from '../vistas/formato.js';
+import {pintarAdmin,leerEquipo,leerGasto,leerMovimiento,leerPrecio,llenarPrecio,pintarVistaPrecio,pintarEstadoFila} from '../vistas/admin.js';
 import {STEPS,prod} from '../modelos/catalogo.js';
 import {Store} from '../modelos/almacen.js';
 import {nav} from './navegacion.js';
 import {RUTAS} from '../config/app.js';
 import {cerrarSesion} from './autenticacion.js';
-import {actualizarStockCatalogo} from './catalogo.js';
+import {actualizarStockCatalogo,actualizarCatalogo} from './catalogo.js';
 
-const datos=()=>({orders:Store.orders(),users:Store.users(),stock:Store.stock,gastos:Store.gastos(),movimientos:Store.movimientos(),mes:estado.admMes});
+const datos=()=>({orders:Store.orders(),users:Store.users(),stock:Store.stock,gastos:Store.gastos(),movimientos:Store.movimientos(),cambiosPrecio:Store.cambiosPrecio(),mes:estado.admMes});
 
 /* Envía un formulario con el botón desactivado; si falla, muestra el error en el párrafo indicado. */
 async function enviar(form,idError,fn){
@@ -47,6 +48,17 @@ export function mostrarPanelAdmin(){
     $('#fMov').onsubmit=e=>{e.preventDefault();enviar(e.target,'#eMov',async()=>{
       const {pid,tipo,cantidad,nota}=leerMovimiento();const r=await Store.moverStock(pid,tipo,cantidad,nota);
       if(!r.error){toast(`${prod(pid).n}: quedan ${r.final}`);actualizarStockCatalogo();mostrarPanelAdmin()}
+      return r;
+    })};
+    /* Precio y descuento: al elegir un mueble se cargan sus valores; la vista previa cambia mientras se escribe. */
+    const pP=$('#pP');
+    if(estado.admPrecio&&prod(estado.admPrecio))pP.value=estado.admPrecio;
+    llenarPrecio(pP.value);
+    pP.onchange=()=>{estado.admPrecio=pP.value;$('#ePrecio').textContent='';llenarPrecio(pP.value)};
+    $('#pN').oninput=$('#pD').oninput=pintarVistaPrecio;
+    $('#fPrecio').onsubmit=e=>{e.preventDefault();$('#ePrecio').textContent='';enviar(e.target,'#ePrecio',async()=>{
+      const {pid,precio,descuento}=leerPrecio();const r=await Store.cambiarPrecio(pid,precio,descuento);
+      if(!r.error){estado.admPrecio=pid;toast(`${prod(pid).n}: ahora cuesta ${Q(r.precio)}`);actualizarCatalogo();mostrarPanelAdmin()}
       return r;
     })};
   }

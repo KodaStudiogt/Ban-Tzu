@@ -17,6 +17,8 @@ export const CLAVES={
   favoritos:'bt_fav_',     // + correo del usuario
   gastos:'bt_gastos',
   movimientos:'bt_movs',
+  precios:'bt_precios',     // precios cambiados desde el ERP (modo local)
+  cambiosPrecio:'bt_cambios_precio',
 };
 
 /* Rutas por hash. */

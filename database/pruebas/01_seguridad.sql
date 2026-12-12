@@ -1,6 +1,7 @@
 -- Prueba de seguridad (RLS) y de crear_pedido. Los errores marcados son los ESPERADOS:
 -- sin stock, agotado, medida mala, insert directo, subir rol, tocar stock, fav ajeno, anon crear, cliente gasto,
--- cliente mueve stock, cliente lista usuarios, cliente cambia rol, salida de más y quitarse el rol deben fallar (14).
+-- cliente mueve stock, cliente lista usuarios, cliente cambia rol, salida de más, quitarse el rol, descuento de más
+-- y cliente cambia precio deben fallar (16). "cliente cambia producto" no da error: RLS no deja tocar ninguna fila.
 \set ON_ERROR_STOP 0
 insert into auth.users(id,email,raw_user_meta_data) values
  ('00000000-0000-0000-0000-00000000000a','admin@ban-tzu.gt','{"nombre":"Admin","app":"ban-tzu"}'),
@@ -41,6 +42,10 @@ select 'movimientos', tipo, cantidad, existencia_final from public.bt_movimiento
 select 'usuarios', count(*) from public.bt_listar_usuarios();
 select 'nuevo admin', rol from public.bt_cambiar_rol('pedro@correo.com','admin');
 select 'quitarse el rol'; select public.bt_cambiar_rol('admin@ban-tzu.gt','cliente');
+select 'precio con descuento', precio_base, precio_anterior, sello from public.bt_cambiar_precio('cedro',4500,20);
+select 'precio sin descuento', precio_base, precio_anterior, sello from public.bt_cambiar_precio('ceiba',10000,0);
+select 'descuento de más'; select public.bt_cambiar_precio('cedro',4500,95);
+select 'historial precios', count(*) from public.bt_cambios_precio;
 -- un cliente no ve ni toca el ERP
 set request.jwt.claim.sub='00000000-0000-0000-0000-00000000000b';
 select 'cliente ve gastos', count(*) from public.bt_gastos; select 'cliente ve movimientos', count(*) from public.bt_movimientos_inventario;
@@ -48,3 +53,7 @@ select 'cliente gasto'; insert into public.bt_gastos(categoria,descripcion,monto
 select 'cliente mueve stock'; select public.bt_mover_existencias('koda','entrada',1);
 select 'cliente lista usuarios'; select * from public.bt_listar_usuarios();
 select 'cliente cambia rol'; select public.bt_cambiar_rol('lucia@correo.com','admin');
+select 'cliente cambia precio'; select public.bt_cambiar_precio('koda',1,0);
+select 'cliente cambia producto'; update public.bt_productos set precio_base=1 where id='koda' returning id;
+select 'cliente ve historial', count(*) from public.bt_cambios_precio;
+select 'precio koda', precio_base from public.bt_productos where id='koda';

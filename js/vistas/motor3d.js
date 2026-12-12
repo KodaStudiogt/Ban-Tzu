@@ -46,6 +46,10 @@ const MODELS={
 };
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Modo liviano para celulares modestos (pocos núcleos o poca memoria, ahorro de datos o menos movimiento):
+   la vitrina gira a 30 cuadros por segundo en vez de 60 y las caras se pintan sin texturas ni bordes (ver escena3d.css). */
+const nav=navigator,lite=reduce||(nav.hardwareConcurrency||8)<=4||(nav.deviceMemory||8)<=4||!!(nav.connection&&nav.connection.saveData);
+if(lite)document.documentElement.classList.add('lite');
 const M=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.__m)e.target.__m.vis=e.isIntersecting}),{rootMargin:'160px'});
 
@@ -74,7 +78,11 @@ function apply(m){
   if(!m.sh||sh.some((v,i)=>v!==m.sh[i])){const s=m.el.style;['--pf','--pr','--pk','--pl'].forEach((k,i)=>s.setProperty(k,sh[i]));m.sh=sh}
   if(m.static)m.done=true;
 }
+let impar=false;
 (function tick(){
+  impar=!impar;
+  if(lite&&impar){requestAnimationFrame(tick);return}
+  const paso=lite?2:1;
   for(const m of M){
     if(!m.el.isConnected){M.delete(m);continue}
     if(!m.vis)continue;
@@ -83,10 +91,10 @@ function apply(m){
       const ty=m.hover?m.tx:m.rest,tx=m.hover?m.rxT:-20,tp=m.hover?1:0;
       const d=Math.abs(ty-m.ry)+Math.abs(tx-m.rx)+Math.abs(tp-m.pop);
       if(d<.02&&m.applied&&!m.hover)continue;
-      m.ry+=(ty-m.ry)*.13;m.rx+=(tx-m.rx)*.13;m.pop+=(tp-m.pop)*.13;m.applied=true;apply(m);continue;
+      const a=.13*paso;m.ry+=(ty-m.ry)*a;m.rx+=(tx-m.rx)*a;m.pop+=(tp-m.pop)*a;m.applied=true;apply(m);continue;
     }
-    if(m.hover){m.ry+=(m.tx-m.ry)*.1;m.rx+=(m.rxT-m.rx)*.1}
-    else if(!m.drag){if(!reduce)m.ry+=m.speed;m.rx+=(-20-m.rx)*.05}
+    if(m.hover){m.ry+=(m.tx-m.ry)*.1*paso;m.rx+=(m.rxT-m.rx)*.1*paso}
+    else if(!m.drag){if(!reduce)m.ry+=m.speed*paso;m.rx+=(-20-m.rx)*.05*paso}
     apply(m);
   }
   requestAnimationFrame(tick);
@@ -107,4 +115,4 @@ const ioLazy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)re
   pendientes.delete(e.target);ioLazy.unobserve(e.target);if(fn)fn()}),{rootMargin:'300px'});
 function alVer(el,fn){pendientes.set(el,fn);ioLazy.observe(el)}
 
-export {M,mount,follow,setMat,alVer};
+export {M,mount,follow,setMat,alVer,lite};

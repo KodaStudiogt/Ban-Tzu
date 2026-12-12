@@ -31,5 +31,13 @@ export function validarMovimiento(tipo,cantidad){
   return{cantidad:n};
 }
 
+/* Cambio de precio desde Inventario: precio normal en quetzales y descuento entero de 0 a 90 %. */
+export function validarPrecio(precio,descuento){
+  const p=Math.round(Number(precio)*100)/100,d=Number(descuento||0);
+  if(!(p>0)||p>1e6)return{error:'Escribe un precio mayor que cero.'};
+  if(!Number.isInteger(d)||d<0||d>90)return{error:'El descuento va de 0 a 90 %, en números enteros.'};
+  return{precio:p,descuento:d};
+}
+
 /* Fecha de hoy en la zona del navegador, como AAAA-MM-DD. */
 export function hoyISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}

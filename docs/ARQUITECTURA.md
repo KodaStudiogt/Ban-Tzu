@@ -33,6 +33,7 @@ Las lecturas son síncronas (salen de una copia en memoria); las escrituras son 
 | `place(user,cart)` | Crea el pedido; el servidor calcula precio y descuenta existencias. |
 | `setStatus(id,status)` | `Recibido → En fabricación → Listo para entrega → Entregado`. |
 | `stock(id)` / `moverStock(id,tipo,cantidad,nota)` / `setStock(id,n)` | Existencias; cada entrada, salida o ajuste queda en `movimientos()`. Las ventas se registran solas. |
+| `cambiarPrecio(id,precio,descuento)` / `cambiosPrecio()` | Precio normal y descuento (0 a 90 %) desde Inventario. Actualiza el catálogo (`p.p`, `p.old`, sello `−N%`) y deja el cambio en el historial. |
 | `gastos()` / `addGasto(g)` / `delGasto(id)` | Gastos del negocio (admin). |
 | `favs()` / `toggleFav()` | Favoritos. |
 | `cart()` / `setCart()` | Carrito (siempre en el navegador hasta confirmar). |
@@ -60,3 +61,12 @@ Los muebles son cajas de CSS 3D (`js/vistas/motor3d.js`). Para que no se trabe:
 - El sombreado de las caras se redondea y solo se escribe cuando cambia. Antes se escribía en cada cuadro y obligaba a repintar todas las caras.
 - Las cajas no tienen cara de abajo, porque la cámara siempre mira desde arriba.
 - Los modelos fuera de pantalla no se animan.
+
+## Velocidad en celulares modestos
+
+- **La página no espera a la base de datos.** `js/principal.js` pinta el inicio o el catálogo de inmediato con el catálogo que viene en el código; la sesión, las existencias y los precios llegan después y solo se repintan las tarjetas (`actualizarCatalogo`). `#cuenta` y `#admin` sí esperan la sesión.
+- **Módulos en paralelo.** `index.html` tiene un `<link rel="modulepreload">` por cada módulo, para no bajar los imports uno tras otro. `npm run check` falla si falta o sobra alguno.
+- **Fuentes sin bloquear.** Se descargan con `preload` y `principal.js` las activa; mientras tanto se ve la letra del sistema.
+- **Modo liviano** (`motor3d.js`): con 4 núcleos o menos, 4 GB de memoria o menos, ahorro de datos o "reducir movimiento", la vitrina gira a 30 cuadros por segundo, las caras de los muebles van sin textura ni borde y la barra y los diálogos no usan desenfoque.
+
+Medición (Playwright, red 4G lenta con 150 ms de latencia, CPU 6 veces más lenta, Supabase simulado): el catálogo aparecía a los 3.5 s y ahora a los 1.7 s.

@@ -2,7 +2,7 @@
 
 import {estado} from './estado.js';
 import {$,$$} from '../vistas/dom.js';
-import {pintarFiltros,pintarCatalogo,aplicarFiltro,refrescarStock} from '../vistas/catalogo.js';
+import {pintarFiltros,pintarCatalogo,aplicarFiltro,refrescarTarjetas} from '../vistas/catalogo.js';
 import {mostrarVitrina} from '../vistas/vitrina.js';
 import {Store} from '../modelos/almacen.js';
 import {abrirProducto} from './producto.js';
@@ -16,7 +16,9 @@ function elegir(filtro){
   const s=filtro==='todos'?'sala':filtro;
   if(s!==vitrina){vitrina=s;estado.hm=mostrarVitrina(s)}
 }
-export const actualizarStockCatalogo=()=>{if(listo)refrescarStock(Store.stock)};
+/* Repinta precios, sellos y existencias de las tarjetas sin volver a armar los muebles 3D. */
+export const actualizarCatalogo=()=>{if(listo)refrescarTarjetas(Store.stock)};
+export const actualizarStockCatalogo=actualizarCatalogo;
 
 function armar(){
   pintarCatalogo(Store.stock).forEach(({card,p})=>{

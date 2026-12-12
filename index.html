@@ -7,7 +7,12 @@
 <meta name="claude:search" content="Aplicación web de Muebles Bán-Tzu, una mueblería. El comprador crea su cuenta, mira el inventario de muebles en 3D que giran, elige madera y tela, arma su carrito y sigue sus compras. El administrador entra a un panel con pedidos, inventario y clientes. Parecido a una tienda de muebles tipo app móvil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&family=Kaushan+Script&display=swap" rel="stylesheet">
+<!-- Las fuentes no frenan la primera pintura: se descargan desde ya (preload) y js/principal.js las activa.
+     Mientras tanto se ve la letra del sistema (display=swap). -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&family=Kaushan+Script&display=swap" id="fuentes">
+<!-- Conexiones que la tienda va a necesitar: base de datos y librería de Supabase. -->
+<link rel="preconnect" href="https://dglmtxbkfwjchxigmavc.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <!-- Hojas de estilo en orden de cascada: base, componentes y vistas. Van como <link> (y no con @import) para que el navegador las baje todas a la vez. -->
 <link rel="stylesheet" href="styles/base/variables.css">
 <link rel="stylesheet" href="styles/base/reset.css">
@@ -20,6 +25,37 @@
 <link rel="stylesheet" href="styles/componentes/dialogos.css">
 <link rel="stylesheet" href="styles/vistas/cuenta.css">
 <link rel="stylesheet" href="styles/vistas/admin.css">
+<!-- Todos los módulos de la app se piden a la vez, sin esperar a descubrir cada import (tests/revisar-sintaxis.mjs revisa que la lista esté completa).
+     Quedan fuera almacen-local.js y datos/demo.js, que solo usan las pruebas. -->
+<link rel="modulepreload" href="js/principal.js">
+<link rel="modulepreload" href="js/config/app.js">
+<link rel="modulepreload" href="js/config/entorno.js">
+<link rel="modulepreload" href="js/modelos/almacen-supabase.js">
+<link rel="modulepreload" href="js/modelos/almacen.js">
+<link rel="modulepreload" href="js/modelos/carrito.js">
+<link rel="modulepreload" href="js/modelos/catalogo.js">
+<link rel="modulepreload" href="js/modelos/validaciones.js">
+<link rel="modulepreload" href="js/vistas/admin.js">
+<link rel="modulepreload" href="js/vistas/autenticacion.js">
+<link rel="modulepreload" href="js/vistas/barra.js">
+<link rel="modulepreload" href="js/vistas/carrito.js">
+<link rel="modulepreload" href="js/vistas/catalogo.js">
+<link rel="modulepreload" href="js/vistas/cuenta.js">
+<link rel="modulepreload" href="js/vistas/dom.js">
+<link rel="modulepreload" href="js/vistas/formato.js">
+<link rel="modulepreload" href="js/vistas/miniaturas.js">
+<link rel="modulepreload" href="js/vistas/motor3d.js">
+<link rel="modulepreload" href="js/vistas/producto.js">
+<link rel="modulepreload" href="js/vistas/vitrina.js">
+<link rel="modulepreload" href="js/controladores/admin.js">
+<link rel="modulepreload" href="js/controladores/autenticacion.js">
+<link rel="modulepreload" href="js/controladores/carrito.js">
+<link rel="modulepreload" href="js/controladores/catalogo.js">
+<link rel="modulepreload" href="js/controladores/cuenta.js">
+<link rel="modulepreload" href="js/controladores/estado.js">
+<link rel="modulepreload" href="js/controladores/inicio.js">
+<link rel="modulepreload" href="js/controladores/navegacion.js">
+<link rel="modulepreload" href="js/controladores/producto.js">
 </head>
 <body>
 
