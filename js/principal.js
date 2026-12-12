@@ -7,6 +7,7 @@
 import {estado} from './controladores/estado.js';
 import {Store} from './modelos/almacen.js';
 import {cargar} from './modelos/carrito.js';
+import {toast} from './vistas/dom.js';
 import {iniciarNavegacion,actualizarBarra,actualizarMenu,route} from './controladores/navegacion.js';
 import {iniciarInicio} from './controladores/inicio.js';
 import {iniciarProducto} from './controladores/producto.js';
@@ -15,6 +16,7 @@ import {iniciarAutenticacion} from './controladores/autenticacion.js';
 
 (async()=>{
   iniciarNavegacion();iniciarProducto();iniciarCarrito();iniciarAutenticacion();
-  await Store.init();estado.user=Store.user();estado.cart=cargar();
+  try{await Store.init()}catch(e){console.warn('No se pudo conectar con la base de datos',e);toast('No pudimos conectar con el servidor. Revisa tu internet y recarga la página.')}
+  estado.user=Store.user();estado.cart=cargar();
   actualizarBarra();actualizarMenu();iniciarInicio();route();
 })();

@@ -1,8 +1,9 @@
-# Bán-Tzu — App del consumidor + dashboard base
+# Bán-Tzu — Tienda en línea + ERP
 
 Aplicación web para **Muebles Bán-Tzu** (Guatemala), desarrollada por **KodaStudio**.
-Es la parte visual que ve el comprador, más un dashboard base para el administrador.
-El **POS (punto de venta)** y el **ERP** se desarrollan por separado y se integrarán después; **no forman parte de este repositorio por ahora**.
+Al ingresar, el **cliente** ve la tienda en línea (catálogo 3D, carrito, sus pedidos) y el **administrador** entra al **ERP**
+(resumen de ventas y gastos, inventario con movimientos, gastos, pedidos, clientes y equipo).
+Usuarios y datos viven en **Supabase** (ver [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md)). El punto de venta se integrará después.
 
 ## Ramas
 
@@ -37,11 +38,12 @@ styles/               Estilos
 js/
   principal.js          Punto de entrada: arranca los controladores
   config/               app.js (constantes y reglas ajustables) y entorno.js (local o Supabase; solo valores públicos)
-  datos/                demo.js: usuarios y pedidos de demostración
-  modelos/              Modelo: catalogo.js, almacen.js (Store), carrito.js. No tocan el DOM
+  datos/                demo.js: usuarios, pedidos y gastos de demostración (solo modo local)
+  modelos/              Modelo: catalogo.js, carrito.js, validaciones.js y almacen.js, que elige
+                        almacen-supabase.js o almacen-local.js (misma API). No tocan el DOM
   vistas/               Vista: una por pantalla o diálogo + motor3d.js y utilidades de pantalla
   controladores/        Controlador: eventos, navegación y estado compartido
-database/             Esquema SQL para Supabase: migraciones/, semillas/, pruebas/ (aún no aplicado)
+database/             Esquema SQL de Supabase (tablas bt_*): migraciones/, semillas/, pruebas/ (aplicado)
 tests/                servidor.mjs, revisar-sintaxis.mjs y e2e/tienda.mjs
 docs/                 Documentación
 .github/              Pruebas automáticas en cada PR y plantilla de PR
@@ -52,15 +54,13 @@ vercel.json           Cabeceras y URLs limpias para Vercel
 
 - [`docs/DECISIONES.md`](docs/DECISIONES.md): todo lo acordado con el cliente/equipo y por qué.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está construida la app hoy.
-- [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md): cómo migrar de localStorage a una base de datos real (Supabase u otra).
+- [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md): dónde está la base en Supabase, roles y ajustes de Auth.
 - [`database/README.md`](database/README.md): tablas, seguridad y cómo aplicar el esquema.
 - [`docs/RAMAS.md`](docs/RAMAS.md): ramas por tipo y flujo de trabajo.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): pendientes y siguientes pasos.
 
-## Cuentas de demostración (solo localStorage)
+## Cuentas
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | `admin@ban-tzu.gt` | `Admin123` |
-
-Son datos de demo: **deben eliminarse antes de producción**.
+- **Publicado (Supabase):** cada quien crea su cuenta en la tienda. El primer administrador se marca a mano en `bt_perfiles`;
+  después los administradores dan acceso desde **Equipo**.
+- **Modo local (pruebas):** `admin@ban-tzu.gt` / `Admin123`. Solo existe en el navegador cuando `js/config/entorno.js` usa `modo:'local'`.

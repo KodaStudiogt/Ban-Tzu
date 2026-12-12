@@ -12,10 +12,11 @@ import {actualizarStockCatalogo} from './catalogo.js';
 
 export function abrirCarrito(){mostrarCarrito();if(!dialogoCarrito.open)dialogoCarrito.showModal()}
 
-function confirmarPedido(){
+async function confirmarPedido(){
   const {user,cart}=estado;
   if(!user){estado.pendingCheckout=true;dialogoCarrito.close();return abrirCuenta('reg','Crea tu cuenta para confirmar tu pedido')}
-  const o=Store.place(user,cart);if(o.error){toast(o.error);return}
+  const b=$('#cGo');b.disabled=true;b.textContent='Enviando pedido…';
+  const o=await Store.place(user,cart);if(o.error){b.disabled=false;b.textContent='Confirmar pedido';toast(o.error);actualizarStockCatalogo();return}
   vaciar(cart);actualizarBarra();actualizarStockCatalogo();
   pintarPedidoRecibido(o);
   $('#cSee').onclick=()=>{dialogoCarrito.close();nav('cuenta')};

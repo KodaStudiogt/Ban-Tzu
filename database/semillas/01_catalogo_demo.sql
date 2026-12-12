@@ -1,7 +1,7 @@
 -- Bán-Tzu · Catálogo de DEMOSTRACIÓN (mismos muebles que js/modelos/catalogo.js).
 -- Reemplazar por el catálogo real del cliente antes de producción.
 
-insert into public.productos
+insert into public.bt_productos
   (id, nombre, categoria, modelo_3d, precio_base, precio_anterior, dimensiones, sello, madera_def, tela_def, opciones_3d,
    medida_min, medida_base, medida_max, medida_etiqueta, medida_opciones)
 values
@@ -15,7 +15,7 @@ values
   ('ejecutivo', 'Escritorio Ejecutivo', 'oficina', 'escr', 2950, null, '190 × 84 × 78 cm con cajonera', null, 1, 0, '{}', 120, 190, 240, 'Largo', '[["Compacto",140],["Estándar",190],["Grande",240]]'),
   ('koda', 'Silla Ergonómica Koda', 'oficina', 'silla', 1250, null, 'Respaldo alto · brazos fijos', 'Nuevo', 1, 2, '{}', null, null, null, null, null);
 
-insert into public.existencias (producto_id, cantidad) values
+insert into public.bt_existencias (producto_id, cantidad) values
   ('aldea', 6),
   ('ceiba', 2),
   ('volcan', 14),
