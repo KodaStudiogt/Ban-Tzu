@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Muebles Bán-Tzu</title>
+<!-- Capa de seguridad en el propio documento. En el hosting se refuerza con cabeceras HTTP (vercel.json / _headers). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Muebles Bán-Tzu, Guatemala. Explora nuestros muebles en 3D, elige madera, tela y medida, y sigue tu pedido desde tu cuenta.">
+<meta name="theme-color" content="#f6efe6">
 <meta name="claude:search" content="Aplicación web de Muebles Bán-Tzu, una mueblería. El comprador crea su cuenta, mira el inventario de muebles en 3D que giran, elige madera y tela, arma su carrito y sigue sus compras. El administrador entra a un panel con pedidos, inventario y clientes. Parecido a una tienda de muebles tipo app móvil.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/logo.png" as="image" fetchpriority="high">
+<link rel="icon" href="assets/logo.png" type="image/png">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -25,7 +31,7 @@
 <!-- menú hamburguesa -->
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Menú principal" aria-hidden="true">
-  <div class="dr-top"><img src="assets/logo.png" alt="Muebles Bán-Tzu, Lujo y Comodidad"><button class="x" id="drClose" aria-label="Cerrar menú">✕</button></div>
+  <div class="dr-top"><img src="assets/logo.png" alt="Muebles Bán-Tzu, Lujo y Comodidad" width="720" height="411" loading="lazy" decoding="async"><button class="x" id="drClose" aria-label="Cerrar menú">✕</button></div>
   <div class="dr-user" id="drUser"></div>
   <div class="dr-links" id="drLinks"></div>
   <div class="dr-foot" id="drFoot"></div>
@@ -35,7 +41,7 @@
 <!-- ================= INICIO ================= -->
 <div class="view" id="v-home">
   <section class="hero">
-    <img class="hero-logo" src="assets/logo.png" alt="Muebles Bán-Tzu, Lujo y Comodidad" id="heroLogo">
+    <img class="hero-logo" src="assets/logo.png" alt="Muebles Bán-Tzu, Lujo y Comodidad" id="heroLogo" width="720" height="411" fetchpriority="high" decoding="async">
     <p class="hero-p">Conoce nuestros muebles en 3D, elige madera y tela, y pide desde tu celular.</p>
     <div class="hero-cta"><button class="btn deep" data-scroll="inventario">Ver el inventario</button><button class="btn line" id="heroReg">Crear mi cuenta</button></div>
   </section>
@@ -69,9 +75,10 @@
   </section>
 
   <footer class="foot">
-    <img src="assets/logo.png" alt="Muebles Bán-Tzu">
+    <img src="assets/logo.png" alt="Muebles Bán-Tzu" width="720" height="411" loading="lazy" decoding="async">
     <p>Muebles Bán-Tzu · Guatemala</p>
-    <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">facebook.com/mueblesbantzugt</a>
+    <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener noreferrer">facebook.com/mueblesbantzugt</a>
+    <nav class="legal" aria-label="Información legal"><a href="privacidad.html">Política de privacidad</a><a href="privacidad.html#almacenamiento">Almacenamiento y cookies</a></nav>
     <small>Maqueta: los productos, precios y sellos son de ejemplo.</small>
   </footer>
 </div>
@@ -111,26 +118,33 @@
   <div class="cd-head"><h2 id="aT">Tu cuenta</h2><button class="x" id="aClose" aria-label="Cerrar">✕</button></div>
   <div class="tabs" role="tablist"><button role="tab" id="tabIn" aria-selected="true">Ingresar</button><button role="tab" id="tabReg" aria-selected="false">Crear cuenta</button></div>
   <form id="fIn" class="auth">
-    <label for="inE">Correo</label><input class="in" id="inE" type="email" autocomplete="email" required>
-    <label for="inP">Contraseña</label><div class="pw"><input class="in" id="inP" type="password" autocomplete="current-password" required><button type="button" class="eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
+    <label for="inE">Correo</label><input class="in" id="inE" type="email" autocomplete="email" maxlength="254" required>
+    <label for="inP">Contraseña</label><div class="pw"><input class="in" id="inP" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
     <p class="err" id="eIn" role="alert"></p>
     <button class="btn deep" type="submit">Ingresar</button>
     <p class="demo-hint">Solo en la maqueta, para probar el panel del equipo: <b>admin@ban-tzu.gt</b> · <b>Admin123</b></p>
   </form>
   <form id="fReg" class="auth" hidden>
-    <label for="rN">Nombre completo</label><input class="in" id="rN" autocomplete="name" required>
-    <label for="rE">Correo</label><input class="in" id="rE" type="email" autocomplete="email" required>
-    <label for="rT">Teléfono o WhatsApp</label><input class="in" id="rT" type="tel" autocomplete="tel" placeholder="5555 0000">
-    <label for="rP">Contraseña (mínimo 6 caracteres)</label><div class="pw"><input class="in" id="rP" type="password" autocomplete="new-password" required><button type="button" class="eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
+    <label for="rN">Nombre completo</label><input class="in" id="rN" autocomplete="name" maxlength="80" required>
+    <label for="rE">Correo</label><input class="in" id="rE" type="email" autocomplete="email" maxlength="254" required>
+    <label for="rT">Teléfono o WhatsApp</label><input class="in" id="rT" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="5555 0000">
+    <label for="rP">Contraseña (mínimo 8 caracteres, con letras y números)</label><div class="pw"><input class="in" id="rP" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
+    <label class="chk"><input type="checkbox" id="rC" required><span>He leído y acepto la <a href="privacidad.html" target="_blank">Política de privacidad</a>.</span></label>
     <p class="err" id="eReg" role="alert"></p>
     <button class="btn deep" type="submit">Crear mi cuenta</button>
+    <p class="demo-hint">Usamos tus datos solo para gestionar tus pedidos. No los vendemos ni los compartimos con fines publicitarios.</p>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/models3d.js"></script>
-<script src="js/store.js"></script>
-<script src="js/app.js"></script>
+<div class="notice" id="notice" role="region" aria-label="Aviso de almacenamiento" hidden>
+  <p>Este sitio guarda en tu navegador solo lo necesario para funcionar (tu sesión, carrito y favoritos). <b>No usamos cookies de rastreo ni publicidad.</b> <a href="privacidad.html#almacenamiento">Más información</a></p>
+  <button class="btn sm deep" id="noticeOk">Entendido</button>
+</div>
+
+<script src="js/models3d.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/app.js" defer></script>
 </body>
 </html>

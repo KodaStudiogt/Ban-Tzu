@@ -46,7 +46,7 @@ const MODELS={
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const M=new Set();
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.__m)e.target.__m.vis=e.isIntersecting}),{rootMargin:'160px'});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.target.__m)e.target.__m.vis=e.isIntersecting});wake3d()},{rootMargin:'160px'});
 
 function setMat(el,o){
   const f=o.fab||'#e6dccb';
@@ -60,17 +60,26 @@ function mount(stage,key,o={}){
   stage.appendChild(el);
   const ry0=o.ry??(20+Math.random()*60);
   const m={el,stage,R:def.R,uses:def.uses,k:o.k||.62,ry:ry0,rest:ry0,rx:o.rx??-20,rxT:-20,tx:ry0,pop:0,sx:o.sx||1,relief:!!o.relief,speed:o.speed??.35,hover:false,drag:false,vis:false,static:!!o.static,done:false,sc:null};
-  stage.__m=m;M.add(m);io.observe(stage);return m;
+  stage.__m=m;M.add(m);io.observe(stage);wake3d();return m;
 }
 function apply(m){
   if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=Math.min(w,h)*m.k/m.R;m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
   const ry=m.ry;
   m.el.style.transform=`translate3d(0,${(-16*m.pop).toFixed(1)}px,${(110*m.pop).toFixed(1)}px) scale(${m.sc}) rotateX(${m.rx}deg) rotateY(${ry}deg) scale3d(${m.sx},1,1)`;
-  const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(.46*(1-Math.min(1,Math.max(0,(lit+.2)/1.1)))).toFixed(3)};
-  const s=m.el.style;s.setProperty('--pf',dk(0));s.setProperty('--pr',dk(90));s.setProperty('--pk',dk(180));s.setProperty('--pl',dk(270));
+  /* Sombreado por cara. Se redondea y solo se escribe si cambió: cada cambio de variable obliga
+     a recalcular el estilo de todas las caras del mueble, así que evitarlo ahorra mucho trabajo por frame. */
+  const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(.46*(1-Math.min(1,Math.max(0,(lit+.2)/1.1)))).toFixed(2)};
+  const sh=dk(0)+dk(90)+dk(180)+dk(270);
+  if(sh!==m.sh){m.sh=sh;const s=m.el.style;s.setProperty('--pf',sh.slice(0,4));s.setProperty('--pr',sh.slice(4,8));s.setProperty('--pk',sh.slice(8,12));s.setProperty('--pl',sh.slice(12,16))}
   if(m.static)m.done=true;
 }
-(function tick(){
+/* Bucle de animación bajo demanda: corre solo mientras algún mueble visible se mueve.
+   Cuando todo está quieto (o la pestaña está oculta) se detiene y no gasta CPU ni batería;
+   cualquier interacción lo despierta con wake3d(). */
+let raf=0;
+function wake3d(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
+function tick(){
+  raf=0;let busy=false;
   for(const m of M){
     if(!m.el.isConnected){M.delete(m);continue}
     if(!m.vis)continue;
@@ -78,20 +87,22 @@ function apply(m){
     if(m.relief){
       const ty=m.hover?m.tx:m.rest,tx=m.hover?m.rxT:-20,tp=m.hover?1:0;
       const d=Math.abs(ty-m.ry)+Math.abs(tx-m.rx)+Math.abs(tp-m.pop);
-      if(d<.02&&m.applied&&!m.hover)continue;
-      m.ry+=(ty-m.ry)*.13;m.rx+=(tx-m.rx)*.13;m.pop+=(tp-m.pop)*.13;m.applied=true;apply(m);continue;
+      if(d<.02&&m.applied)continue;
+      m.ry+=(ty-m.ry)*.13;m.rx+=(tx-m.rx)*.13;m.pop+=(tp-m.pop)*.13;m.applied=true;apply(m);busy=true;continue;
     }
-    if(m.hover){m.ry+=(m.tx-m.ry)*.1;m.rx+=(m.rxT-m.rx)*.1}
-    else if(!m.drag){if(!reduce)m.ry+=m.speed;m.rx+=(-20-m.rx)*.05}
+    if(m.hover){m.ry+=(m.tx-m.ry)*.1;m.rx+=(m.rxT-m.rx)*.1;busy=true}
+    else if(!m.drag){if(!reduce){m.ry+=m.speed;busy=true}const e=-20-m.rx;m.rx+=e*.05;if(Math.abs(e)>.05)busy=true}
+    else busy=true;
     apply(m);
   }
-  requestAnimationFrame(tick);
-})();
-addEventListener('resize',()=>M.forEach(m=>{m.sc=null;m.done=false;m.applied=false}));
+  if(busy)wake3d();
+}
+document.addEventListener('visibilitychange',wake3d);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{M.forEach(m=>{m.sc=null;m.done=false;m.applied=false});wake3d()},120)},{passive:true});
 function follow(target,m,span){
-  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){m.hover=true;m.base=m.relief?m.rest:m.ry}});
+  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){m.hover=true;m.base=m.relief?m.rest:m.ry;wake3d()}});
   target.addEventListener('pointermove',e=>{if(!m.hover)return;const r=target.getBoundingClientRect();
-    m.tx=m.base+((e.clientX-r.left)/r.width-.5)*span;m.rxT=-20+((e.clientY-r.top)/r.height-.5)*-20});
-  target.addEventListener('pointerleave',()=>{m.hover=false});
-  if(m.relief){target.addEventListener('focus',()=>{m.hover=true;m.tx=m.rest;m.rxT=-26});target.addEventListener('blur',()=>{m.hover=false})}
+    m.tx=m.base+((e.clientX-r.left)/r.width-.5)*span;m.rxT=-20+((e.clientY-r.top)/r.height-.5)*-20;wake3d()},{passive:true});
+  target.addEventListener('pointerleave',()=>{m.hover=false;wake3d()});
+  if(m.relief){target.addEventListener('focus',()=>{m.hover=true;m.tx=m.rest;m.rxT=-26;wake3d()});target.addEventListener('blur',()=>{m.hover=false;wake3d()})}
 }

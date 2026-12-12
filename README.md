@@ -24,11 +24,15 @@ python3 -m http.server 8123
 
 ```
 index.html          Shell de la app (barra, menú hamburguesa, vistas, diálogos)
+privacidad.html     Política de privacidad
 css/styles.css      Estilos (paleta café claro de la marca)
 js/models3d.js      Motor 3D de muebles en CSS puro
 js/store.js         Catálogo + "base de datos" (hoy localStorage)
 js/app.js           Lógica de UI: rutas, catálogo, carrito, cuentas, panel admin
-assets/logo.png     Logo real de Bán-Tzu (fondo transparente)
+assets/logo.png     Logo real de Bán-Tzu (fondo transparente, optimizado)
+assets/fonts/       Tipografías alojadas localmente (SIL OFL)
+vercel.json         Cabeceras de seguridad y caché para Vercel
+_headers            Lo mismo para Netlify / Cloudflare Pages
 docs/               Documentación (ver abajo)
 ```
 
@@ -37,6 +41,7 @@ docs/               Documentación (ver abajo)
 - [`docs/DECISIONES.md`](docs/DECISIONES.md): todo lo acordado con el cliente/equipo y por qué.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está construida la app hoy.
 - [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md): cómo migrar de localStorage a una base de datos real (Supabase u otra).
+- [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md): capas de seguridad, privacidad y optimizaciones de rendimiento.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): pendientes y siguientes pasos.
 
 ## Cuentas de demostración (solo localStorage)
