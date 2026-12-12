@@ -19,7 +19,7 @@ export function pintarCuenta(user,os,fv){
    <div class="kpi"><small>Total comprado</small><strong>${Q(spent)}</strong></div></div>
   <div class="cols"><div>
    <div class="pan"><h2>Tu pedido más reciente</h2>${last?`<p><b>${last.id}</b> · ${fdate(last.date)} · <span class="tag s${last.status}">${STEPS[last.status]}</span></p>${track(last.status)}${itemsHTML(last)}`:
-     `<div class="empty"><h3>Aún no tienes pedidos</h3><p>Cuando compres, aquí verás cada paso.</p><button class="btn deep" id="acGo">Ver el inventario</button></div>`}</div>
+     `<div class="empty"><h3>Aún no tienes pedidos</h3><p>Cuando compres, aquí verás cada paso.</p><button class="btn deep" id="acGo">Ver el catálogo</button></div>`}</div>
    ${os.length>1?`<div class="pan"><h2>Historial</h2>${os.slice(1).map(o=>`<div class="ord"><div><b>${o.id}</b><br><small>${fdate(o.date)} · ${o.items.reduce((s,i)=>s+i.qty,0)} mueble(s)</small></div><div><span class="tag s${o.status}">${STEPS[o.status]}</span></div><b>${Q(o.total)}</b></div>`).join('')}</div>`:''}
   </div><div>
    <div class="pan"><h2>Favoritos</h2>${fv.length?`<div class="favs">${fv.map(p=>`<div class="fv" data-id="${p.id}"><span class="th" data-pid="${p.id}"></span><b>${esc(p.n)}</b><small>${Q(p.p)}</small></div>`).join('')}</div>`:`<p class="empty">Toca el corazón en un mueble para guardarlo aquí.</p>`}</div>

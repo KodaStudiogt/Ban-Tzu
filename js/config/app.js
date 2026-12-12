@@ -7,7 +7,7 @@ export const APP={
   moneda:'Q',              // quetzales
 };
 
-/* Claves del almacenamiento local (localStorage). Desaparecen al migrar a base de datos. */
+/* Claves del almacenamiento local (localStorage) del modo local. En modo supabase solo se usa la del carrito. */
 export const CLAVES={
   usuarios:'bt_users',
   sesion:'bt_session',
@@ -15,10 +15,12 @@ export const CLAVES={
   existencias:'bt_stock',
   carrito:'bt_cart',
   favoritos:'bt_fav_',     // + correo del usuario
+  gastos:'bt_gastos',
+  movimientos:'bt_movs',
 };
 
 /* Rutas por hash. */
-export const RUTAS={inicio:'inicio',cuenta:'cuenta',admin:'admin'};
+export const RUTAS={inicio:'inicio',catalogo:'catalogo',cuenta:'cuenta',admin:'admin'};
 
 /* Reglas de negocio ajustables. */
 export const REGLAS={
@@ -30,3 +32,10 @@ export const REGLAS={
 
 /* Interfaz. */
 export const UI={duracionAviso:2800}; // ms que se ve el aviso flotante
+
+/* ERP: categorías de gastos y tipos de movimiento de inventario (mismos valores que la base de datos). */
+export const CATEGORIAS_GASTO={
+  materia_prima:'Materia prima',mano_de_obra:'Mano de obra',servicios:'Servicios (luz, agua, internet)',alquiler:'Alquiler',
+  transporte:'Transporte y entregas',publicidad:'Publicidad',mantenimiento:'Mantenimiento',otros:'Otros',
+};
+export const TIPOS_MOVIMIENTO={entrada:'Entrada',salida:'Salida',ajuste:'Ajuste (conteo físico)',venta:'Venta'};

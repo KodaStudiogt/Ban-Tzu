@@ -1,15 +1,11 @@
-/* Controlador: portada (elegir sección y girar el mueble con el mouse). */
+/* Controlador: página de inicio (información de la empresa).
+   Las tarjetas de cada línea de muebles abren el catálogo ya filtrado por esa sección. */
 
 import {estado} from './estado.js';
-import {$,$$} from '../vistas/dom.js';
-import {pintarSelector,mostrarHero} from '../vistas/inicio.js';
+import {$$} from '../vistas/dom.js';
+import {nav} from './navegacion.js';
+import {RUTAS} from '../config/app.js';
 
-export function iniciarPortada(){
-  pintarSelector();
-  $$('#picker button').forEach((b,i)=>b.onclick=()=>{estado.hm=mostrarHero(i)});
-  estado.hm=mostrarHero(0);
-  const s=$('.show');
-  s.addEventListener('pointerenter',e=>{const hm=estado.hm;if(e.pointerType==='mouse'){hm.hover=true;hm.base=hm.ry}});
-  s.addEventListener('pointermove',e=>{const hm=estado.hm;if(!hm.hover)return;const r=s.getBoundingClientRect();hm.tx=hm.base+((e.clientX-r.left)/r.width-.5)*220;hm.rxT=-20+((e.clientY-r.top)/r.height-.5)*-20});
-  s.addEventListener('pointerleave',()=>{estado.hm.hover=false});
+export function iniciarInicio(){
+  $$('[data-cat]').forEach(a=>a.onclick=e=>{e.preventDefault();estado.filtro=a.dataset.cat;nav(RUTAS.catalogo)});
 }

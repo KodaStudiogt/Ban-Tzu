@@ -8,7 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles/main.css">
+<!-- Hojas de estilo en orden de cascada: base, componentes y vistas. Van como <link> (y no con @import) para que el navegador las baje todas a la vez. -->
+<link rel="stylesheet" href="styles/base/variables.css">
+<link rel="stylesheet" href="styles/base/reset.css">
+<link rel="stylesheet" href="styles/componentes/botones.css">
+<link rel="stylesheet" href="styles/componentes/barra.css">
+<link rel="stylesheet" href="styles/componentes/menu.css">
+<link rel="stylesheet" href="styles/vistas/inicio.css">
+<link rel="stylesheet" href="styles/vistas/catalogo.css">
+<link rel="stylesheet" href="styles/componentes/escena3d.css">
+<link rel="stylesheet" href="styles/componentes/dialogos.css">
+<link rel="stylesheet" href="styles/vistas/cuenta.css">
+<link rel="stylesheet" href="styles/vistas/admin.css">
 </head>
 <body>
 
@@ -32,48 +43,66 @@
 </nav>
 
 <main>
-<!-- ================= INICIO ================= -->
+<!-- ================= INICIO: la empresa ================= -->
 <div class="view" id="v-home">
   <section class="hero">
-    <img class="hero-logo" src="assets/img/logo.png" alt="Muebles Bán-Tzu, Lujo y Comodidad" id="heroLogo">
-    <p class="hero-p">Conoce nuestros muebles en 3D, elige madera y tela, y pide desde tu celular.</p>
-    <div class="hero-cta"><button class="btn deep" data-scroll="inventario">Ver el inventario</button><button class="btn line" id="heroReg">Crear mi cuenta</button></div>
+    <img class="hero-logo" src="assets/img/logo.png" alt="Muebles Bán-Tzu, Lujo y Comodidad" width="440" height="251" fetchpriority="high">
+    <p class="hero-p">Muebles de madera hechos en Guatemala, con el lujo y la comodidad que tu casa merece.</p>
+    <div class="hero-cta"><a class="btn deep" href="#catalogo">Ver el catálogo</a><button class="btn line" id="heroReg">Crear mi cuenta</button></div>
   </section>
 
-  <section class="night" id="inventario">
-    <div class="show">
-      <div class="stage" id="hmodel"></div>
-      <div class="picker" id="picker" role="group" aria-label="Elegir mueble de portada"></div>
-    </div>
+  <section class="about" id="nosotros">
+    <p class="kicker">Quiénes somos</p>
+    <h2>Muebles pensados para quedarse en tu familia</h2>
+    <p>En Bán-Tzu fabricamos muebles de sala, comedor, recámara y oficina. Trabajamos la madera con cuidado, escogemos telas que aguantan el uso diario y ajustamos cada pieza a la medida de tu espacio.</p>
+  </section>
 
-    <div class="inv-head">
-      <h2>Nuestro inventario</h2>
-      <p class="script">Gira, toca y elige el tuyo</p>
-      <div class="chips" id="chips" role="group" aria-label="Filtrar por sección"></div>
+  <section class="lines" id="lineas">
+    <h2>Lo que hacemos</h2>
+    <div class="lines-grid">
+      <a class="line-card" href="#catalogo" data-cat="sala"><span class="kicker">Sala</span><h3>Sofás y esquineros</h3><p>Para reunir a la familia y recibir visitas.</p><b>Ver en el catálogo →</b></a>
+      <a class="line-card" href="#catalogo" data-cat="comedor"><span class="kicker">Comedor</span><h3>Mesas y sillas</h3><p>De 4 y 6 puestos, en la madera que prefieras.</p><b>Ver en el catálogo →</b></a>
+      <a class="line-card" href="#catalogo" data-cat="recamara"><span class="kicker">Recámara</span><h3>Camas y roperos</h3><p>Descanso y orden, hechos a medida.</p><b>Ver en el catálogo →</b></a>
+      <a class="line-card" href="#catalogo" data-cat="oficina"><span class="kicker">Oficina</span><h3>Escritorios y sillas</h3><p>Para trabajar cómodo en casa o en la empresa.</p><b>Ver en el catálogo →</b></a>
     </div>
-    <div class="rail-wrap">
-      <div class="rail" id="rail" tabindex="0" aria-label="Lista de muebles, desliza hacia los lados"></div>
-      <button class="arrow l" id="rPrev" aria-label="Anterior">‹</button>
-      <button class="arrow r" id="rNext" aria-label="Siguiente">›</button>
-    </div>
-    <p class="swipe">Desliza para ver más <span>→</span></p>
+  </section>
+
+  <section class="why">
+    <h2>Por qué Bán-Tzu</h2>
+    <ul class="why-list">
+      <li><h3>Madera seleccionada</h3><p>Nogal, cedro y acabados claros, trabajados para durar años.</p></li>
+      <li><h3>A tu medida</h3><p>Elige el largo, la madera y la tela antes de pedir.</p></li>
+      <li><h3>Te acompañamos</h3><p>Sigue tu pedido desde que lo recibimos hasta que llega a tu casa.</p></li>
+    </ul>
   </section>
 
   <section class="how" id="como">
     <h2>Así compras</h2>
     <ol class="steps">
-      <li><b>1</b><h3>Elige</h3><p>Mira cada mueble en 3D y gíralo con el dedo o el mouse.</p></li>
+      <li><b>1</b><h3>Elige</h3><p>Entra al catálogo, mira cada mueble en 3D y gíralo con el dedo o el mouse.</p></li>
       <li><b>2</b><h3>Personaliza</h3><p>Escoge la madera y la tela que más combinen con tu casa.</p></li>
       <li><b>3</b><h3>Pide</h3><p>Crea tu cuenta, confirma el pedido y síguelo desde tu panel.</p></li>
     </ol>
   </section>
 
-  <footer class="foot">
-    <img src="assets/img/logo.png" alt="Muebles Bán-Tzu">
-    <p>Muebles Bán-Tzu · Guatemala</p>
-    <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">facebook.com/mueblesbantzugt</a>
-    <small>Maqueta: los productos, precios y sellos son de ejemplo.</small>
-  </footer>
+  <section class="contact">
+    <h2>Hablemos</h2>
+    <p>Escríbenos por Facebook para dudas, medidas especiales o visitas.</p>
+    <div class="hero-cta"><a class="btn tan" href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">Escribir en Facebook</a><a class="btn line" href="#catalogo">Ver el catálogo</a></div>
+  </section>
+</div>
+
+<!-- ================= CATÁLOGO ================= -->
+<div class="view" id="v-catalog">
+  <section class="night cat">
+    <div class="cat-head">
+      <h1>Catálogo</h1>
+      <p class="script">Gira, toca y elige el tuyo</p>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por sección"></div>
+    </div>
+    <div class="show"><div class="stage" id="hmodel"></div></div>
+    <div class="grid" id="grid" aria-label="Muebles del catálogo"></div>
+  </section>
 </div>
 
 <!-- ================= PANEL DEL COMPRADOR ================= -->
@@ -82,6 +111,13 @@
 <!-- ================= PANEL ADMINISTRADOR ================= -->
 <div class="view" id="v-admin"></div>
 </main>
+
+<footer class="foot" id="pie">
+  <img src="assets/img/logo.png" alt="Muebles Bán-Tzu" width="200" height="114" loading="lazy">
+  <p>Muebles Bán-Tzu · Guatemala</p>
+  <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">facebook.com/mueblesbantzugt</a>
+  <small>Maqueta: los textos, productos, precios y sellos son de ejemplo.</small>
+</footer>
 
 <!-- hoja de producto -->
 <dialog class="sheet" id="sheet" aria-labelledby="sName">

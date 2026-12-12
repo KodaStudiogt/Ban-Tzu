@@ -42,10 +42,10 @@ export function iniciarProducto(){
     if(r.error)toast(r.error);else{actualizarBarra();toast(`Agregado: ${p.n} × ${n}`)}
     hoja.close();
   };
-  $('#sFav').onclick=()=>{
+  $('#sFav').onclick=async()=>{
     const {user}=estado;
     if(!user){hoja.close();return abrirCuenta('in','Ingresa para guardar tus favoritos')}
-    const on=Store.toggleFav(user.email,estado.cur.p.id);marcarFavorito(on);toast(on?'Guardado en tus favoritos':'Quitado de tus favoritos');
+    const on=await Store.toggleFav(user.email,estado.cur.p.id);marcarFavorito(on);toast(on?'Guardado en tus favoritos':'Quitado de tus favoritos');
   };
   /* girar el mueble arrastrando */
   const dv=$('#sv');let lx,ly;

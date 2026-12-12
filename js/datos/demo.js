@@ -15,3 +15,11 @@ export const PEDIDOS_DEMO=[
   {id:'BT-1002',email:'pedro@correo.com',name:'Pedro Castillo',phone:'5555 2020',items:[['roble',1]],total:6400,status:1,dias:3},
   {id:'BT-1003',email:'sofia@correo.com',name:'Sofía Ajú',phone:'5555 3030',items:[['cedro',1],['koda',2]],total:6700,status:0,dias:1},
 ];
+
+/* Gastos de ejemplo para el ERP (solo modo local). dias = hace cuántos días. */
+export const GASTOS_DEMO=[
+  {categoria:'materia_prima',descripcion:'Madera de cedro (2 m³)',proveedor:'Maderas del Norte',monto:6800,dias:9},
+  {categoria:'mano_de_obra',descripcion:'Pago quincenal del taller',proveedor:'',monto:5400,dias:6},
+  {categoria:'servicios',descripcion:'Luz del taller',proveedor:'EEGSA',monto:950,dias:4},
+  {categoria:'transporte',descripcion:'Flete de entregas en zona 10',proveedor:'Fletes Rápidos',monto:400,dias:2},
+];

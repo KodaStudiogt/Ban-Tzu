@@ -1,59 +1,125 @@
-/* Vista: panel del administrador (resumen, pedidos, inventario, clientes, equipo y ERP).
-   Recibe los datos ya leídos por el controlador: d = {orders, users, stock(id)}. */
+/* Vista: panel del administrador (ERP). Módulos: resumen, inventario, gastos, pedidos, clientes y equipo.
+   Recibe los datos ya leídos por el controlador:
+   d = {orders, users, stock(id), gastos, movimientos, mes} (mes = 'AAAA-MM' elegido en Gastos). */
 
 import {$} from './dom.js';
 import {esc,fdate,Q,etiquetaStock} from './formato.js';
 import {P,CATS,STEPS,prod} from '../modelos/catalogo.js';
 import {hydrateThumbs} from './miniaturas.js';
-import {REGLAS} from '../config/app.js';
+import {REGLAS,CATEGORIAS_GASTO,TIPOS_MOVIMIENTO,APP} from '../config/app.js';
+import {hoyISO} from '../modelos/validaciones.js';
 
-export const MODS=[['resumen','Resumen'],['pedidos','Pedidos'],['inventario','Inventario'],['clientes','Clientes'],['equipo','Equipo'],['erp','ERP y punto de venta']];
+export const GRUPOS=[
+  ['ERP',[['resumen','Resumen'],['inventario','Inventario'],['gastos','Gastos']]],
+  ['Tienda en línea',[['pedidos','Pedidos'],['clientes','Clientes']]],
+  ['Ajustes',[['equipo','Equipo']]],
+];
 
 export function pintarAdmin(user,mod,d){
   const v=$('#v-admin');
-  v.innerHTML=`<div class="adm"><aside class="aside"><div class="lg"><img src="assets/img/logo.png" alt="Bán-Tzu"></div><h4>Módulos</h4>
-   ${MODS.map(([k,l])=>`<button class="${k===mod?'on':''}" data-m="${k}">${l}${k==='erp'?'<small>pronto</small>':''}</button>`).join('')}
+  v.innerHTML=`<div class="adm"><aside class="aside"><div class="lg"><img src="assets/img/logo.png" alt="Bán-Tzu" width="236" height="88"></div>
+   ${GRUPOS.map(([g,ms])=>`<h4>${g}</h4>${ms.map(([k,l])=>`<button class="${k===mod?'on':''}" data-m="${k}" ${k===mod?'aria-current="page"':''}>${l}</button>`).join('')}`).join('')}
    <h4>Cuenta</h4><button data-m="_store">Ver la tienda</button><button data-m="_out">Cerrar sesión</button>
    <div class="me"><b>${esc(user.name)}</b>Administrador</div></aside><main class="amain" id="amain"></main></div>`;
   $('#amain').innerHTML=ADM[mod](d);
   hydrateThumbs($('#amain'));
 }
-export const leerEquipo=()=>({name:$('#tN').value,email:$('#tE').value,pass:$('#tP').value});
+export const leerEquipo=()=>({email:$('#tE').value,rol:$('#tR').value});
+export const leerGasto=()=>({fecha:$('#gF').value,categoria:$('#gC').value,descripcion:$('#gD').value,proveedor:$('#gP').value,monto:$('#gM').value});
+export const leerMovimiento=()=>({pid:$('#mP').value,tipo:$('#mT').value,cantidad:$('#mC').value,nota:$('#mN').value});
 
+/* ---------- ayudas ---------- */
+const mesDe=iso=>String(iso).slice(0,7);
+const mesActual=()=>hoyISO().slice(0,7);
+const nombreMes=m=>{const [a,n]=m.split('-').map(Number);return new Date(a,n-1,15).toLocaleDateString(APP.idioma,{month:'long',year:'numeric'})};
+const mesCorto=m=>{const [a,n]=m.split('-').map(Number);return new Date(a,n-1,15).toLocaleDateString(APP.idioma,{month:'short'})};
+const ultimosMeses=n=>{const r=[],d=new Date();d.setDate(15);for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,15);r.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`)}return r};
+/* Fecha de pedido en la zona del navegador como AAAA-MM. */
+const mesLocal=iso=>{const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
+const sumar=(xs,f)=>xs.reduce((s,x)=>s+f(x),0);
 const ab=(t,s,b='')=>`<div class="abar"><div><h1>${t}</h1><p>${s}</p></div>${b}</div>`;
+const opciones=(obj,sel,excluir=[])=>Object.entries(obj).filter(([k])=>!excluir.includes(k)).map(([k,l])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(l)}</option>`).join('');
+const vacio=t=>`<p class="empty">${t}</p>`;
+
 const ADM={
  resumen(d){
-  const os=d.orders,sales=os.reduce((s,o)=>s+o.total,0),clients=d.users.filter(u=>u.role==='cliente');
-  const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);const k=d.toDateString();return{l:'DLMMJVS'[d.getDay()],v:os.filter(o=>new Date(o.date).toDateString()===k).reduce((s,o)=>s+o.total,0)}});
-  const mx=Math.max(1,...days.map(d=>d.v));
+  const m=mesActual(),os=d.orders;
+  const ventasMes=sumar(os.filter(o=>mesLocal(o.date)===m),o=>o.total);
+  const gastosMes=sumar(d.gastos.filter(g=>mesDe(g.fecha)===m),g=>g.monto);
+  const utilidad=ventasMes-gastosMes;
+  const valorInv=sumar(P,p=>p.p*d.stock(p.id));
+  const meses=ultimosMeses(6).map(k=>({k,v:sumar(os.filter(o=>mesLocal(o.date)===k),o=>o.total),g:sumar(d.gastos.filter(g=>mesDe(g.fecha)===k),g=>g.monto)}));
+  const mx=Math.max(1,...meses.flatMap(x=>[x.v,x.g]));
   const low=P.filter(p=>d.stock(p.id)<=REGLAS.stockBajo);
-  return ab('Resumen','Así va el negocio hoy.')+`<div class="akpi"><div class="kpi d"><small>Ventas registradas</small><strong>${Q(sales)}</strong></div><div class="kpi c"><small>Pedidos nuevos</small><strong>${os.filter(o=>o.status===0).length}</strong></div><div class="kpi"><small>Pedidos en total</small><strong>${os.length}</strong></div><div class="kpi"><small>Clientes registrados</small><strong>${clients.length}</strong></div></div>
-  <div class="two"><div class="pan"><h2>Ventas de los últimos 7 días</h2><div class="bars">${days.map(d=>`<div><span style="height:${d.v/mx*100}%"></span>${d.l}</div>`).join('')}</div></div>
-  <div class="pan"><h2>Por reponer</h2>${low.length?`<table class="tbl">${low.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td>${esc(p.n)}</td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table>`:'<p class="empty">Todo con buen stock.</p>'}</div></div>`},
+  const porCat=Object.entries(CATEGORIAS_GASTO).map(([k,l])=>[l,sumar(d.gastos.filter(g=>g.categoria===k&&mesDe(g.fecha)===m),g=>g.monto)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  return ab('Resumen',`Cómo va ${esc(nombreMes(m))}: ventas, gastos e inventario.`)+`
+  <div class="akpi">
+   <div class="kpi d"><small>Ventas del mes</small><strong>${Q(ventasMes)}</strong></div>
+   <div class="kpi c"><small>Gastos del mes</small><strong>${Q(gastosMes)}</strong></div>
+   <div class="kpi ${utilidad<0?'neg':''}"><small>Utilidad del mes</small><strong>${Q(utilidad)}</strong></div>
+   <div class="kpi"><small>Valor del inventario</small><strong>${Q(valorInv)}</strong></div>
+  </div>
+  <div class="two"><div class="pan"><h2>Ventas y gastos, últimos 6 meses</h2>
+   <div class="bars2" role="img" aria-label="Ventas y gastos por mes">${meses.map(x=>`<div><span class="v" style="height:${x.v/mx*100}%" title="Ventas ${Q(x.v)}"></span><span class="g" style="height:${x.g/mx*100}%" title="Gastos ${Q(x.g)}"></span><em>${esc(mesCorto(x.k))}</em></div>`).join('')}</div>
+   <p class="ley"><i class="v"></i>Ventas <i class="g"></i>Gastos</p></div>
+  <div class="pan"><h2>Gastos del mes por categoría</h2>${porCat.length?`<table class="tbl">${porCat.map(([l,v])=>`<tr><td>${esc(l)}</td><td class="r">${Q(v)}</td></tr>`).join('')}</table>`:vacio('Aún no hay gastos este mes.')}</div></div>
+  <div class="two"><div class="pan"><h2>Pedidos por atender</h2>${(()=>{const ab=os.filter(o=>o.status<3);return ab.length?`<table class="tbl">${ab.slice(0,6).map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}</td><td><span class="tag s${o.status}">${STEPS[o.status]}</span></td><td class="r">${Q(o.total)}</td></tr>`).join('')}</table>`:vacio('No hay pedidos pendientes.')})()}</div>
+  <div class="pan"><h2>Por reponer</h2>${low.length?`<table class="tbl">${low.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td>${esc(p.n)}</td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table>`:vacio('Todo con buen stock.')}</div></div>`},
+
+ inventario(d){
+  const movs=d.movimientos.slice(0,30);
+  return ab('Inventario','Existencias de cada mueble. Cada entrada, salida o ajuste queda registrado; las ventas se descuentan solas.')+`
+  <div class="two"><div class="pan tw"><table class="tbl"><tr><th>Mueble</th><th>Sección</th><th>Precio</th><th>Existencias</th><th>Estado</th></tr>
+   ${P.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td><div class="pn"><span class="th" data-pid="${p.id}"></span><div><b>${esc(p.n)}</b><small>BT-${1000+P.indexOf(p)}</small></div></div></td><td>${CATS[p.c]}</td><td>${Q(p.p)}</td>
+   <td><input class="num" type="number" min="0" step="1" value="${d.stock(p.id)}" data-id="${p.id}" aria-label="Existencias de ${esc(p.n)}"></td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table></div>
+  <form class="pan" id="fMov"><h2>Registrar movimiento</h2>
+   <label for="mP">Mueble</label><select class="in" id="mP" required>${P.map(p=>`<option value="${p.id}">${esc(p.n)} (hay ${d.stock(p.id)})</option>`).join('')}</select>
+   <label for="mT">Tipo</label><select class="in" id="mT">${opciones(TIPOS_MOVIMIENTO,'entrada',['venta'])}</select>
+   <label for="mC">Cantidad</label><input class="in" id="mC" type="number" min="0" step="1" inputmode="numeric" required>
+   <label for="mN">Nota (opcional)</label><input class="in" id="mN" maxlength="200" placeholder="Ej.: lote del taller, mueble dañado…">
+   <p class="err" id="eMov" role="alert"></p><button class="btn deep" type="submit">Guardar movimiento</button></form></div>
+  <div class="pan tw"><h2>Últimos movimientos</h2>${movs.length?`<table class="tbl"><tr><th>Fecha</th><th>Mueble</th><th>Tipo</th><th class="r">Cantidad</th><th class="r">Queda</th><th>Nota</th></tr>
+   ${movs.map(x=>`<tr><td>${fdate(x.fecha)}</td><td>${esc(prod(x.pid)?.n||x.pid)}</td><td><span class="tag mv-${x.tipo}">${TIPOS_MOVIMIENTO[x.tipo]||x.tipo}</span></td><td class="r">${x.cantidad>0?'+':''}${x.cantidad}</td><td class="r">${x.final}</td><td>${esc(x.nota||(x.pedido?'Pedido '+x.pedido:''))}</td></tr>`).join('')}</table>`:vacio('Todavía no hay movimientos. Registra una entrada o confirma una venta.')}</div>`},
+
+ gastos(d){
+  const m=d.mes||mesActual();
+  const meses=[...new Set([mesActual(),...d.gastos.map(g=>mesDe(g.fecha))])].sort().reverse();
+  const delMes=d.gastos.filter(g=>mesDe(g.fecha)===m),total=sumar(delMes,g=>g.monto);
+  const porCat=Object.entries(CATEGORIAS_GASTO).map(([k,l])=>[l,sumar(delMes.filter(g=>g.categoria===k),g=>g.monto)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  return ab('Gastos','Lo que se paga para fabricar y vender: materiales, sueldos, servicios y más.',
+   `<label class="mes">Mes <select class="sel" id="gMes">${meses.map(k=>`<option value="${k}" ${k===m?'selected':''}>${esc(nombreMes(k))}</option>`).join('')}</select></label>`)+`
+  <div class="akpi"><div class="kpi c"><small>Total de ${esc(nombreMes(m))}</small><strong>${Q(total)}</strong></div>
+   <div class="kpi"><small>Gastos registrados</small><strong>${delMes.length}</strong></div>
+   <div class="kpi"><small>Categoría más alta</small><strong class="txt">${porCat[0]?esc(porCat[0][0]):'—'}</strong></div></div>
+  <div class="two"><div class="pan tw"><h2>Detalle</h2>${delMes.length?`<table class="tbl"><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="r">Monto</th><th><span class="sr">Acciones</span></th></tr>
+   ${delMes.map(g=>`<tr><td>${fdate(g.fecha+'T12:00:00')}</td><td>${esc(CATEGORIAS_GASTO[g.categoria]||g.categoria)}</td><td><b>${esc(g.descripcion)}</b>${g.proveedor?`<br><small>${esc(g.proveedor)}</small>`:''}</td><td class="r">${Q(g.monto)}</td>
+   <td><button class="btn line sm" data-del="${g.id}" aria-label="Borrar gasto ${esc(g.descripcion)}">Borrar</button></td></tr>`).join('')}</table>`:vacio('No hay gastos en este mes.')}</div>
+  <form class="pan" id="fGasto"><h2>Nuevo gasto</h2>
+   <label for="gF">Fecha</label><input class="in" id="gF" type="date" value="${hoyISO()}" max="${hoyISO()}" required>
+   <label for="gC">Categoría</label><select class="in" id="gC" required><option value="">Elige una…</option>${opciones(CATEGORIAS_GASTO,'')}</select>
+   <label for="gD">Descripción</label><input class="in" id="gD" maxlength="200" required placeholder="Ej.: tablones de cedro">
+   <label for="gP">Proveedor (opcional)</label><input class="in" id="gP" maxlength="120">
+   <label for="gM">Monto (Q)</label><input class="in" id="gM" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+   <p class="err" id="eGasto" role="alert"></p><button class="btn deep" type="submit">Guardar gasto</button></form></div>`},
+
  pedidos(d){
   const os=d.orders.slice().sort((a,b)=>b.date.localeCompare(a.date));
-  return ab('Pedidos','Lo que piden los compradores. Si cambias el estado, ellos lo ven en su panel.')+`<div class="pan tw"><table class="tbl"><tr><th>Pedido</th><th>Cliente</th><th>Muebles</th><th>Total</th><th>Fecha</th><th>Estado</th></tr>
-   ${os.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}<br><small>${esc(o.phone||o.email)}</small></td><td>${o.items.map(i=>esc(prod(i.pid).n)+(i.cm?' ('+i.cm+' cm)':'')+' ×'+i.qty).join('<br>')}</td><td>${Q(o.total)}</td><td>${fdate(o.date)}</td>
-   <td><select class="sel" data-id="${o.id}" aria-label="Estado de ${o.id}">${STEPS.map((s,i)=>`<option value="${i}" ${i===o.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`},
- inventario(d){
-  return ab('Inventario','Existencias de cada mueble. Lo conectaremos al ERP más adelante.')+`<div class="pan tw"><table class="tbl"><tr><th>Mueble</th><th>Sección</th><th>Precio</th><th>Existencias</th><th>Estado</th></tr>
-   ${P.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td><div class="pn"><span class="th" data-pid="${p.id}"></span><div><b>${esc(p.n)}</b><small>BT-${1000+P.indexOf(p)}</small></div></div></td><td>${CATS[p.c]}</td><td>${Q(p.p)}</td>
-   <td><input class="num" type="number" min="0" value="${d.stock(p.id)}" data-id="${p.id}" aria-label="Existencias de ${esc(p.n)}"></td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table></div>`},
+  return ab('Pedidos','Lo que piden los compradores en la tienda. Si cambias el estado, ellos lo ven en su panel.')+`<div class="pan tw">${os.length?`<table class="tbl"><tr><th>Pedido</th><th>Cliente</th><th>Muebles</th><th>Total</th><th>Fecha</th><th>Estado</th></tr>
+   ${os.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}<br><small>${esc(o.phone||o.email)}</small></td><td>${o.items.map(i=>esc(prod(i.pid)?.n||i.pid)+(i.cm?' ('+i.cm+' cm)':'')+' ×'+i.qty).join('<br>')}</td><td>${Q(o.total)}</td><td>${fdate(o.date)}</td>
+   <td><select class="sel" data-id="${o.id}" aria-label="Estado de ${o.id}">${STEPS.map((s,i)=>`<option value="${i}" ${i===o.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table>`:vacio('Todavía no hay pedidos.')}</div>`},
+
  clientes(d){
   const cs=d.users.filter(u=>u.role==='cliente'),os=d.orders;
-  return ab('Clientes','Personas que se registraron en la app.')+`<div class="pan tw"><table class="tbl"><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Pedidos</th><th>Total comprado</th><th>Registro</th></tr>
-   ${cs.map(c=>{const m=os.filter(o=>o.email===c.email);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email)}</td><td>${esc(c.phone||'—')}</td><td>${m.length}</td><td>${Q(m.reduce((s,o)=>s+o.total,0))}</td><td>${fdate(c.created)}</td></tr>`}).join('')}</table></div>`},
+  return ab('Clientes','Personas que se registraron en la tienda.')+`<div class="pan tw">${cs.length?`<table class="tbl"><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Pedidos</th><th>Total comprado</th><th>Registro</th></tr>
+   ${cs.map(c=>{const m=os.filter(o=>o.email===c.email);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email)}</td><td>${esc(c.phone||'—')}</td><td>${m.length}</td><td>${Q(sumar(m,o=>o.total))}</td><td>${fdate(c.created)}</td></tr>`}).join('')}</table>`:vacio('Aún no hay clientes registrados.')}</div>`},
+
  equipo(d){
   const t=d.users.filter(u=>u.role==='admin');
-  return ab('Equipo','Las cuentas del equipo se crean aquí, no desde el registro público.')+`<div class="two"><div class="pan tw"><h2>Cuentas del equipo</h2><table class="tbl"><tr><th>Nombre</th><th>Correo</th><th>Desde</th></tr>${t.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${fdate(u.created)}</td></tr>`).join('')}</table></div>
-  <form class="pan" id="fTeam"><h2>Nueva cuenta</h2><label for="tN">Nombre completo</label><input class="in" id="tN" required><label for="tE">Correo</label><input class="in" id="tE" type="email" required>
-  <label for="tP">Contraseña temporal</label><div class="pw"><input class="in" id="tP" type="password" required><button type="button" class="eye" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
-  <p class="err" id="eTeam" role="alert"></p><button class="btn deep" type="submit">Crear cuenta del equipo</button></form></div>`},
- erp(d){
-  return ab('ERP y punto de venta','Aquí se conectará el sistema completo.')+`<div class="note"><h2>Pendiente de integrar</h2><p>El ERP se enchufa a este panel más adelante. El punto de venta se integrará después, con las máquinas, para que cada venta descuente solo del inventario.</p></div>
-  <div class="erp">${[['Inventario y bodegas','Entradas, salidas y traslados entre bodegas.'],['Compras y proveedores','Órdenes de compra y cuentas por pagar.'],['Contabilidad','Facturación, ingresos y gastos.'],['Punto de venta','Cajas y máquinas que descuentan del inventario.']].map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p><span class="tag warn">Pendiente</span></div>`).join('')}</div>`},
+  return ab('Equipo','Quién entra al ERP. Para dar acceso, la persona primero crea su cuenta en la tienda.')+`<div class="two"><div class="pan tw"><h2>Administradores</h2><table class="tbl"><tr><th>Nombre</th><th>Correo</th><th>Desde</th></tr>${t.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${fdate(u.created)}</td></tr>`).join('')}</table></div>
+  <form class="pan" id="fTeam"><h2>Dar o quitar acceso</h2><label for="tE">Correo de la cuenta</label><input class="in" id="tE" type="email" required autocomplete="off">
+  <label for="tR">Acceso</label><select class="in" id="tR"><option value="admin">Administrador (ve el ERP)</option><option value="cliente">Cliente (solo la tienda)</option></select>
+  <p class="err" id="eTeam" role="alert"></p><button class="btn deep" type="submit">Guardar acceso</button></form></div>`},
 };
-
 
 /* Actualiza solo la etiqueta de una fila del inventario (sin volver a pintar todo el panel). */
 export function pintarEstadoFila(input,n){

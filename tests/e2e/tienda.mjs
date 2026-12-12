@@ -16,11 +16,19 @@ const paso=async(nombre,fn)=>{try{await fn();console.log('  ✓',nombre)}catch(e
 for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}],['celular',devices['iPhone 13']]]){
   console.log(nombre);
   const ctx=await navegador.newContext(opciones),p=await ctx.newPage(),errores=[];
+  /* Las pruebas usan el modo local (datos de demostración en el navegador), no la base real de Supabase. */
+  await ctx.route('**/js/config/entorno.js',r=>r.fulfill({contentType:'text/javascript',body:"export const ENTORNO={modo:'local',supabaseUrl:'',supabaseClavePublica:'',supabaseJs:''};"}));
   p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error')errores.push(m.text())});
   await p.goto(URL_APP);await p.waitForTimeout(800);
   const desborde=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
+  await paso('inicio sin muebles 3D (página ligera)',async()=>assert.equal(await p.locator('#v-home .fc').count(),0));
+  await paso('línea de muebles abre el catálogo filtrado',async()=>{
+    await p.click('[data-cat=oficina]');await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>location.hash),'#catalogo');
+    assert.equal(await p.locator('.cardp:not([hidden])').count(),2);assert.equal(await p.getAttribute('#chips [data-k=oficina]','aria-pressed'),'true');
+  });
+  await paso('catálogo sin desborde horizontal',async()=>assert.equal(await desborde(),0));
   await paso('filtro por sección',async()=>{await p.click('#chips [data-k=comedor]');assert.equal(await p.locator('.cardp:not([hidden])').count(),2);await p.click('#chips [data-k=todos]')});
   await paso('agregar al carrito con medida',async()=>{
     await p.locator('.cardp').first().click();await p.waitForTimeout(300);
@@ -39,19 +47,54 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     const stock=await p.evaluate(()=>JSON.parse(localStorage.bt_stock).aldea);assert.equal(stock,5);
   });
   await paso('panel del comprador',async()=>{await p.click('#cSee');await p.waitForTimeout(400);assert.match(await p.textContent('#v-account'),/BT-1004/)});
-  await paso('favorito',async()=>{await p.goto(URL_APP+'#inicio');await p.waitForTimeout(400);await p.locator('.cardp').nth(2).click();await p.click('#sFav');assert.match(await p.textContent('#toast'),/favoritos/);await p.click('#sClose')});
+  await paso('favorito',async()=>{await p.goto(URL_APP+'#catalogo');await p.waitForTimeout(400);await p.locator('.cardp').nth(2).click();await p.click('#sFav');assert.match(await p.textContent('#toast'),/favoritos/);await p.click('#sClose')});
   await paso('cerrar sesión',async()=>{await p.click('#burger');await p.waitForTimeout(250);await p.click('#dLogout');await p.waitForTimeout(300);assert.match(await p.textContent('#toast'),/Cerraste sesión/)});
+  await paso('el cliente entra a la tienda',async()=>{
+    await p.goto(URL_APP+'#inicio');await p.waitForTimeout(300);await p.click('#avBtn');await p.fill('#inE',`p-${nombre}@x.com`);await p.fill('#inP','secreto1');
+    await p.click('#fIn button[type=submit]');await p.waitForTimeout(400);
+    assert.equal(await p.evaluate(()=>location.hash),'#catalogo');assert.equal(await p.locator('[data-m]').count(),0);
+    await p.click('#burger');await p.waitForTimeout(250);await p.click('#dLogout');await p.waitForTimeout(300);
+  });
   await paso('ingreso con contraseña incorrecta',async()=>{
     await p.goto(URL_APP+'#admin');await p.waitForTimeout(300);await p.fill('#inE','admin@ban-tzu.gt');await p.fill('#inP','mala');
     await p.click('#fIn button[type=submit]');await p.waitForTimeout(300);assert.match(await p.textContent('#eIn'),/incorrectos/);
   });
-  await paso('panel del administrador, todos los módulos',async()=>{
+  await paso('el administrador entra directo al ERP',async()=>{
     await p.fill('#inP','Admin123');await p.click('#fIn button[type=submit]');await p.waitForTimeout(500);
-    for(const m of ['pedidos','inventario','clientes','equipo','erp','resumen'])await p.click(`[data-m=${m}]`);
-    assert.equal(await desborde(),0);
+    assert.equal(await p.evaluate(()=>location.hash),'#admin');assert.match(await p.textContent('#amain h1'),/Resumen/);
+    assert.match(await p.textContent('#amain'),/Gastos del mes/);
+  });
+  await paso('panel del administrador, todos los módulos',async()=>{
+    for(const m of ['inventario','gastos','pedidos','clientes','equipo','resumen']){await p.click(`[data-m=${m}]`);assert.equal(await desborde(),0,m)}
+  });
+  await paso('registrar un gasto',async()=>{
+    await p.click('[data-m=gastos]');await p.selectOption('#gC','materia_prima');await p.fill('#gD','Tela para tapizar');await p.fill('#gP','Textiles GT');await p.fill('#gM','1250.50');
+    await p.click('#fGasto button[type=submit]');await p.waitForTimeout(300);
+    assert.match(await p.textContent('#toast'),/Gasto guardado/);assert.match(await p.textContent('#amain'),/Tela para tapizar/);
+  });
+  await paso('gasto inválido muestra error',async()=>{
+    await p.selectOption('#gC','otros');await p.fill('#gD','ab');await p.fill('#gM','10');await p.click('#fGasto button[type=submit]');
+    assert.match(await p.textContent('#eGasto'),/Describe el gasto/);
+  });
+  await paso('borrar un gasto pide confirmación',async()=>{
+    const antes=await p.locator('[data-del]').count();await p.locator('[data-del]').first().click();assert.equal(await p.locator('[data-del]').count(),antes);
+    await p.locator('[data-del]').first().click();await p.waitForTimeout(300);assert.equal(await p.locator('[data-del]').count(),antes-1);
+  });
+  await paso('entrada de inventario queda registrada',async()=>{
+    await p.click('[data-m=inventario]');await p.selectOption('#mP','koda');await p.selectOption('#mT','entrada');await p.fill('#mC','3');await p.fill('#mN','Lote del taller');
+    await p.click('#fMov button[type=submit]');await p.waitForTimeout(300);
+    assert.match(await p.textContent('#toast'),/quedan 25/);assert.match(await p.textContent('#amain'),/Lote del taller/);
+  });
+  await paso('salida de más se rechaza',async()=>{
+    await p.selectOption('#mP','ceiba');await p.selectOption('#mT','salida');await p.fill('#mC','50');await p.click('#fMov button[type=submit]');
+    assert.match(await p.textContent('#eMov'),/Solo hay 2/);
+  });
+  await paso('dar acceso de administrador',async()=>{
+    await p.click('[data-m=equipo]');await p.fill('#tE','lucia@correo.com');await p.click('#fTeam button[type=submit]');await p.waitForTimeout(300);
+    assert.match(await p.textContent('#toast'),/ya puede entrar al ERP/);assert.match(await p.textContent('#amain'),/lucia@correo.com/);
   });
   await paso('cambiar estado de un pedido',async()=>{await p.click('[data-m=pedidos]');await p.selectOption('.sel >> nth=0','2');assert.match(await p.textContent('#toast'),/Listo para entrega/)});
-  await paso('cambiar existencias',async()=>{await p.click('[data-m=inventario]');await p.fill('.num >> nth=0','1');await p.dispatchEvent('.num >> nth=0','change');assert.match(await p.textContent('.tbl tr:nth-child(2) .tag'),/Quedan 1/);await p.click('[data-m=equipo]')});
+  await paso('cambiar existencias',async()=>{await p.click('[data-m=inventario]');await p.fill('.num >> nth=0','1');await p.dispatchEvent('.num >> nth=0','change');await p.waitForTimeout(200);assert.match(await p.textContent('.tbl tr:nth-child(2) .tag'),/Quedan 1/);assert.match(await p.textContent('#amain'),/Ajuste/);await p.click('[data-m=equipo]')});
   await paso('sin errores en consola',async()=>assert.deepEqual(errores,[]));
   await ctx.close();
 }

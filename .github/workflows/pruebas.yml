@@ -44,5 +44,7 @@ jobs:
         run: |
           psql -q -f database/pruebas/01_seguridad.sql > salida.txt 2>&1 || true
           cat salida.txt
-          test "$(grep -c ERROR salida.txt)" -eq 7
+          test "$(grep -c ERROR salida.txt)" -eq 14
           grep -q "pedido ok | 1001 | 11850.00" salida.txt
+          grep -q "admin gastos |     1 | 2500.50" salida.txt
+          grep -q "cliente ve gastos |     0" salida.txt
