@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Mueblería digital de Muebles Bán-Tzu (Guatemala, fabricantes desde 1990). El cliente explora en 3D alacenas, trinchantes, roperos y closets, abre las puertas, elige acabado, puertas y medida, ve el precio al instante, comprueba si cabe en su espacio y cotiza. Incluye cuenta del comprador y panel del administrador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -38,7 +38,7 @@
   <section class="hero2" id="inicio">
     <div class="hero2-copy">
       <p class="eyebrow">Fabricantes desde 1990 · Guatemala</p>
-      <h1>Lujo y comodidad<em>Muebles hechos a tu medida</em></h1>
+      <h1>Lujo y comodidad,<em>hechos a tu medida</em></h1>
       <p class="hero-p">Entra a nuestra sala de exhibición digital: gira cada mueble, abre sus puertas, cambia el acabado y mira el precio al instante.</p>
       <div class="hero-cta"><button class="btn tan" data-scroll="inventario">Entrar a la sala</button><a class="btn line" id="heroQuote" href="https://m.me/mueblesbantzugt" target="_blank" rel="noopener">Cotizar por Messenger</a></div>
       <ul class="trust"><li><b>35+</b> años fabricando</li><li><b>CNC</b> y melamina de calidad</li><li><b>A medida</b> o de catálogo</li></ul>
@@ -63,6 +63,7 @@
       <button class="arrow r" id="rNext" aria-label="Siguiente">›</button>
     </div>
     <p class="swipe">Desliza para ver más <span>→</span></p>
+    <button class="ph-open" id="phOpen">¿Viste un mueble que te gusta? Busca por foto</button>
   </section>
 
   <section class="how" id="como">
@@ -125,6 +126,20 @@
     <button class="btn deep grow" id="sAdd">Agregar al carrito</button></div>
     <button class="btn line quote" id="sQuote">Cotizar esta configuración por Messenger</button>
     <p class="szn">Precio de referencia. Lo confirmamos contigo al cotizar.</p>
+  </div>
+</dialog>
+
+<!-- búsqueda por foto -->
+<dialog class="sheet narrow" id="photoD" aria-labelledby="phT">
+  <div class="cd-head"><h2 id="phT">Busca por foto</h2><button class="x" id="phClose" aria-label="Cerrar">✕</button></div>
+  <div class="ph-body">
+    <p class="szn">Sube o toma la foto de un mueble que te guste y te mostramos los de Bán-Tzu más parecidos.</p>
+    <label class="btn ph-pick" for="phFile">Elegir o tomar una foto</label>
+    <input type="file" id="phFile" accept="image/*" capture="environment" hidden>
+    <div class="ph-frame" id="phFrame" hidden><img id="phImg" alt="Tu foto"><i></i><i></i><i></i><i></i></div>
+    <div class="ph-sort" id="phSort" hidden><span>Ordenar por</span><button data-s="m" class="on">Mejor coincidencia</button><button data-s="p">Menor precio</button><button data-s="P">Mayor precio</button></div>
+    <div id="phRes"></div>
+    <p class="ph-note" id="phNote" hidden>La coincidencia es aproximada: compara proporciones y tono de la foto en tu dispositivo, la foto no se envía a ningún servidor.</p>
   </div>
 </dialog>
 
