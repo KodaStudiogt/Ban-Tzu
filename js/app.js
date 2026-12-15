@@ -60,6 +60,7 @@ function setHero(i){
   clearTimeout(heroTimer);
   $$('#picker button').forEach((b,j)=>b.classList.toggle('on',i===j));
   const p=prod(HERO[i]);$('.hero2-stage').style.setProperty('--tint',TINT[p.id]);
+  $('#heroCard').classList.add('swap');setTimeout(()=>$('#heroCard').classList.remove('swap'),260);
   hm=mount($('#hmodel'),p.m,{...matOf(p),k:innerWidth<700?.8:.56,build:true,ry:22,speed:.18});
   setHotState($('#hotDoors'),false);
   $('#heroCard').innerHTML=`<b>${esc(p.n)}</b><small>${esc(p.dim)}</small><span class="price">${Q(p.p)}</span><button class="btn tan sm" id="heroSee">Personalizar</button>`;
@@ -389,3 +390,13 @@ document.querySelectorAll('.vid').forEach(v=>{
     v.querySelector('.vid-poster').replaceWith(f)};
   v.querySelector('.vid-poster').addEventListener('click',go);
 });
+
+/* ---------- aparecer al bajar y barra con sombra ---------- */
+(function(){
+  const sel=['.inv-head','.cardp','.how h2','.steps li','.made-in>*','.vid','.foot>*'];
+  const els=[...document.querySelectorAll(sel.join(','))];
+  els.forEach((e,i)=>{e.classList.add('rv');e.style.setProperty('--d',((i%6)*70)+'ms')});
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');io2.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(e=>io2.observe(e));
+  const bar=document.getElementById('bar');addEventListener('scroll',()=>bar.classList.toggle('scrolled',scrollY>8),{passive:true});
+})();

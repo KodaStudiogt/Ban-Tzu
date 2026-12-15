@@ -22,7 +22,7 @@ const P=[
  {id:'galicia',n:'Trinchante Galicia',c:'comedor',m:'trinchante',o:{hutch:'full'},door:'v',wd:132,p:3900,dim:'Vitrina de vidrio, 4 puertas y cajones · 132 × 44 × 190 cm',stock:2},
 ];
 /* color de fondo de cada mueble en la sala */
-const TINT={zambra:'#ffb81c',kala:'#ff6a5b',toliman:'#17b8a6',soloma:'#ff7ab8',tocador:'#8f73ff',santaelena:'#9bd93c',mabel:'#42aaff',galicia:'#ff9330'};
+const TINT={zambra:'#d9b46c',kala:'#c98b72',toliman:'#b5a07a',soloma:'#d8a98f',tocador:'#c7ad8a',santaelena:'#e0c58f',mabel:'#bf9b7a',galicia:'#cfb07c'};
 const prod=id=>P.find(p=>p.id===id);
 const sizeOf=p=>p.sz?{min:p.sz[0],base:p.sz[1],max:p.sz[2],label:p.sz[3],presets:p.sz[4]}:null;
 const unitPrice=(p,cm)=>{const s=sizeOf(p);return !s||!cm?p.p:Math.round(p.p*cm/s.base/10)*10};
