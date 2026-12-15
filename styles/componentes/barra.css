@@ -1,18 +1,17 @@
-/* Barra superior. */
-/* ===== barra ===== */
-.bar{position:fixed;inset:0 0 auto 0;z-index:40;height:var(--bar);display:flex;align-items:center;gap:.4rem;padding:0 .8rem;background:rgba(246,239,230,.94);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(42,24,20,.09)}
+/* Barra superior: una tarjeta hueso que flota sobre el lienzo, separada de los bordes. */
+.bar{position:fixed;top:12px;left:var(--gut);right:var(--gut);max-width:var(--max);margin:0 auto;z-index:40;height:60px;display:flex;align-items:center;gap:.4rem;padding:0 .6rem;background:var(--hueso);border-radius:var(--r);transition:box-shadow .3s}
+.bar.scrolled{box-shadow:0 0 0 1px var(--line)}
 .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;margin-left:.2rem}
-.brand svg{height:28px;width:auto}
-.brand span{font-family:var(--script);font-size:1.5rem;color:var(--cacao);line-height:1}
-.bar-r{margin-left:auto;display:flex;gap:.2rem}
+.brand svg{display:block;height:26px;width:auto}
+.brand span{font-size:1.3rem;font-weight:700;letter-spacing:var(--track);color:var(--ink);line-height:1}
+.bar-nav{display:none;gap:.2rem;margin:0 auto}
+.bar-nav button{font-weight:500;padding:.45rem .95rem;border-radius:999px;letter-spacing:-.01em}
+.bar-nav button:hover{background:var(--lienzo)}
+.bar-r{margin-left:auto;display:flex;gap:.1rem}
+@media (min-width:900px){.bar-nav{display:flex}.bar-r{margin-left:0}}
 .ico{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
-.ico:hover{background:rgba(42,24,20,.07)}
-.ico svg,.fav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ico b{position:absolute;top:2px;right:0;min-width:19px;height:19px;border-radius:10px;background:var(--choc);color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 5px}
+.ico:hover,.burger:hover{background:var(--lienzo)}
+.ico svg,.fav svg{width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico b{position:absolute;top:3px;right:1px;min-width:19px;height:19px;border-radius:10px;background:var(--nogal);color:var(--hueso);font-size:.72rem;display:grid;place-items:center;padding:0 5px}
 .burger{width:44px;height:44px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
-.burger:hover{background:rgba(42,24,20,.07)}
-.burger i{display:block;width:22px;height:2px;border-radius:2px;background:var(--deep)}
-
-
-/* En modo liviano la barra es sólida: el desenfoque de fondo se recalcula en cada cuadro al desplazarse. */
-.lite .bar{background:rgb(246,239,230);backdrop-filter:none}
+.burger i{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
