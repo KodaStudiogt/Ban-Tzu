@@ -1,20 +1,28 @@
 /* Modelo: catálogo de muebles, materiales, estados de pedido y reglas de precio por medida. */
 
-export const WOODS=[['Nogal','#6e4034'],['Cedro','#a8703f'],['Arena','#c9ae80'],['Marfil','#e2d6c3']];
-export const FABS=[['Marfil','#e6dccb'],['Cacao','#8b6a4f'],['Chocolate','#4a2c24'],['Oliva','#5d6b4a']];
-export const CATS={sala:'Sala',comedor:'Comedor',recamara:'Recámara',oficina:'Oficina'};
+export const WOODS=[['Chocolate','#4a2c24'],['Nogal','#6e4034'],['Cedro','#a8703f'],['Arena','#c9ae80'],['Blanco','#ece6da']];
+/* Tipo de puerta (espejo, madera tallada o vidrio). Se guarda en la línea del carrito en el campo `fab`
+   (columna `tela` de la base) para no cambiar el esquema: [nombre, código]. */
+export const DOORS=[['Espejo','m'],['Madera tallada','p'],['Vidrio','v']];
+export const FABS=DOORS;
+export const CATS={dormitorio:'Dormitorio',cocina:'Cocina',comedor:'Comedor'};
 export const STEPS=['Recibido','En fabricación','Listo para entrega','Entregado'];
+export const MESSENGER='https://m.me/mueblesbantzugt';
+/* Color de fondo de cada mueble en la tienda (tonos de la marca). */
+export const TINT={zambra:'#d9b46c',kala:'#c98b72',toliman:'#b5a07a',soloma:'#d8a98f',tocador:'#c7ad8a',santaelena:'#e0c58f',mabel:'#bf9b7a',galicia:'#cfb07c'};
 
+/* Muebles reales de Bán-Tzu (de su Facebook e Instagram). Los nombres son los suyos; los precios y medidas son de referencia
+   hasta que el cliente confirme su lista oficial (el precio de Mabel sí es real, de 2020).
+   wd = ancho en cm · m = modelo 3D · o = opciones del modelo · door = tipo de puerta de fábrica. */
 export const P=[
- {id:'aldea',sz:[180,210,300,'Largo',[['Estándar',210],['Grande',250],['Extra grande',300]]],n:'Sala Aldea',c:'sala',m:'sofa',p:7850,dim:'Sofá de 3 plazas · 210 × 90 × 85 cm',seal:'Nuevo',w:2,f:0,stock:6},
- {id:'ceiba',sz:[240,260,340,'Largo',[['Estándar',260],['Grande',300],['Extra grande',340]]],n:'Esquinero Ceiba',c:'sala',m:'esq',p:9100,old:10700,dim:'Esquinero con chaise · 260 × 200 cm',seal:'−15%',w:1,f:1,stock:2},
- {id:'volcan',sz:[80,120,160,'Largo',[['Pequeña',90],['Estándar',120],['Grande',160]]],n:'Mesa de centro Volcán',c:'sala',m:'centro',p:1480,dim:'120 × 70 × 46 cm con repisa',w:1,stock:14},
- {id:'roble',sz:[160,210,300,'Largo de la mesa',[['Estándar',210],['Grande',260],['Extra grande',300]]],n:'Comedor Roble 6',c:'comedor',m:'mesa',o:{six:true},p:6400,dim:'Mesa 210 × 110 cm · 6 sillas',seal:'Más vendido',w:1,f:2,stock:3},
- {id:'atitlan',sz:[140,210,260,'Largo de la mesa',[['Compacta',160],['Estándar',210],['Grande',260]]],n:'Comedor Atitlán 4',c:'comedor',m:'mesa',p:4900,dim:'Mesa 210 × 110 cm · 4 sillas',w:2,f:1,stock:5},
- {id:'cedro',sz:[100,176,220,'Ancho',[['Individual',100],['Matrimonial',176],['King',210]]],n:'Cama Cedro',c:'recamara',m:'cama',p:4200,dim:'Matrimonial · 176 × 216 cm',seal:'A medida',w:1,f:0,stock:9},
- {id:'ropero',sz:[80,120,220,'Ancho',[['2 puertas',120],['3 puertas',170],['4 puertas',220]]],n:'Ropero Pacaya',c:'recamara',m:'ropero',p:5300,old:6200,dim:'2 puertas · 120 × 52 × 190 cm',seal:'−15%',w:0,stock:0},
- {id:'ejecutivo',sz:[120,190,240,'Largo',[['Compacto',140],['Estándar',190],['Grande',240]]],n:'Escritorio Ejecutivo',c:'oficina',m:'escr',p:2950,dim:'190 × 84 × 78 cm con cajonera',w:1,stock:4},
- {id:'koda',n:'Silla Ergonómica Koda',c:'oficina',m:'silla',p:1250,dim:'Respaldo alto · brazos fijos',seal:'Nuevo',f:2,stock:22},
+ {id:'zambra',n:'Closet Zambra',c:'dormitorio',m:'ropero',o:{W:200,H:200,D:55,n:4,dr:3,strip:1},door:'m',wd:200,sz:[160,200,250,'Ancho',[['Compacto',160],['Estándar',200],['Grande',250]]],p:8900,dim:'4 puertas con espejo y cajonera central · 200 × 55 × 200 cm',seal:'Más vendido',stock:4},
+ {id:'kala',n:'Ropero Kala',c:'dormitorio',m:'ropero',o:{W:120,H:190,D:52,n:2,top:3,strip:1},door:'m',wd:120,sz:[90,120,170,'Ancho',[['2 puertas',120],['3 puertas',170]]],p:5300,old:6200,dim:'2 puertas con espejo y maletero · 120 × 52 × 190 cm',seal:'−15%',stock:6},
+ {id:'toliman',n:'Ropero Tolimán',c:'dormitorio',m:'ropero',o:{W:100,H:196,D:52,n:2,strip:1},door:'m',wd:100,p:4700,dim:'2 puertas altas con espejo · 100 × 52 × 196 cm',stock:0},
+ {id:'soloma',n:'Closet Soloma',c:'dormitorio',m:'ropero',o:{W:160,H:195,D:52,n:4,dr:2},door:'p',wd:160,sz:[130,160,210,'Ancho',[['Compacto',130],['Estándar',160],['Grande',210]]],p:7400,dim:'Puertas con paneles y cajones · 160 × 52 × 195 cm',seal:'A medida',stock:3},
+ {id:'tocador',n:'Mueble con espejo iluminado',c:'dormitorio',m:'tocador',o:{},wd:112,p:3600,dim:'Tocador con espejo y luz · 112 × 42 × 165 cm · nombre por confirmar',seal:'Nuevo',stock:5},
+ {id:'santaelena',n:'Alacena Santa Elena',c:'cocina',m:'alacena',o:{},door:'v',wd:90,p:4200,dim:'Nicho para microondas, puertas y cajón · 90 × 48 × 200 cm',stock:7},
+ {id:'mabel',n:'Trinchante Mabel',c:'comedor',m:'trinchante',o:{hutch:'niche',low:3},door:'p',wd:132,p:3175,dim:'Vitrina con espejo y 4 cajones · 132 × 44 × 190 cm',seal:'Clásico',stock:3},
+ {id:'galicia',n:'Trinchante Galicia',c:'comedor',m:'trinchante',o:{hutch:'full'},door:'v',wd:132,p:3900,dim:'Vitrina de vidrio, 4 puertas y cajones · 132 × 44 × 190 cm',stock:2},
 ];
 export const prod=id=>P.find(p=>p.id===id);
 
@@ -34,4 +42,5 @@ export function aplicarPrecio(p,{precio,anterior,sello}){
 export const sizeOf=p=>p.sz?{min:p.sz[0],base:p.sz[1],max:p.sz[2],label:p.sz[3],presets:p.sz[4]}:null;
 export const unitPrice=(p,cm)=>{const s=sizeOf(p);return !s||!cm?p.p:Math.round(p.p*cm/s.base/10)*10};
 export const oldPrice=(p,cm)=>{const s=sizeOf(p);return !p.old?0:(!s||!cm?p.old:Math.round(p.old*cm/s.base/10)*10)};
-export const matOf=(p,sel)=>({wood:(sel&&sel.wood)||WOODS[p.w??1][1],fab:(sel&&sel.fab)||FABS[p.f??0][1],...(p.o||{})});
+/* sel.fab trae el código de puerta guardado en el carrito. */
+export const matOf=(p,sel)=>({wood:(sel&&sel.wood)||WOODS[p.w??0][1],door:(sel&&(sel.door||sel.fab))||p.door||'m',...(p.o||{})});

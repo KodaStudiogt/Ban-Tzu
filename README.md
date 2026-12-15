@@ -29,6 +29,8 @@ npm install && npm test   # pruebas de punta a punta con Playwright
 
 ```
 index.html            Estructura de la página (barra, menú, vistas y diálogos)
+privacidad.html       Política de privacidad (enlazada desde el pie, el menú y el registro)
+_headers, robots.txt  Cabeceras de seguridad para Netlify/Cloudflare y reglas para buscadores
 assets/img/           Imágenes (logo)
 styles/               Estilos
   base/                 variables.css (paleta, fuentes) y reset.css
@@ -56,6 +58,7 @@ vercel.json           Cabeceras y URLs limpias para Vercel
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está construida la app hoy.
 - [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md): dónde está la base en Supabase, roles y ajustes de Auth.
 - [`database/README.md`](database/README.md): tablas, seguridad y cómo aplicar el esquema.
+- [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md): capas de seguridad, privacidad y optimizaciones de rendimiento.
 - [`docs/RAMAS.md`](docs/RAMAS.md): ramas por tipo y flujo de trabajo.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): pendientes y siguientes pasos.
 

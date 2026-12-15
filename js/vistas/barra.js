@@ -6,7 +6,6 @@ import {esc} from './formato.js';
 export function pintarBarra(user,piezas){
   const b=$('#cartN');b.hidden=!piezas;b.textContent=piezas;
   $('#avBtn').setAttribute('aria-label',user?'Mi cuenta':'Ingresar');
-  $('#heroReg').textContent=user?(user.role==='admin'?'Ir al panel':'Mis compras'):'Crear mi cuenta';
 }
 /* links: [[título, subtítulo], ...] */
 export function pintarMenu(user,links){

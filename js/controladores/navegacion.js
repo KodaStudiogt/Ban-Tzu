@@ -9,19 +9,17 @@ import {abrirCuenta,cerrarSesion} from './autenticacion.js';
 import {abrirCarrito} from './carrito.js';
 import {mostrarPanelComprador} from './cuenta.js';
 import {mostrarPanelAdmin} from './admin.js';
-import {abrirCatalogo} from './catalogo.js';
 
-const TARGETS={inicio:'#v-home',nosotros:'#nosotros',como:'#como'};
+const TARGETS={inicio:'#v-home',catalogo:'#inventario',como:'#como',fabrica:'#fabrica'};
 const esAdmin=()=>estado.user&&estado.user.role==='admin';
 
 export function nav(name){if(location.hash==='#'+name)route();else location.hash=name}
 export function route(){
   const h=location.hash.slice(1),{user}=estado;let v='home';
-  if(h===RUTAS.catalogo)v='catalog';
   if(h===RUTAS.cuenta){if(user)v=esAdmin()?'admin':'account';else{estado.pendingNav=RUTAS.cuenta;abrirCuenta('in','Ingresa para ver tus compras')}}
   if(h===RUTAS.admin){if(esAdmin())v='admin';else{estado.pendingNav=RUTAS.admin;abrirCuenta('in','Ingresa como administrador')}}
   mostrarVista(v);
-  if(v==='catalog')abrirCatalogo();
+  if(h===RUTAS.catalogo)setTimeout(()=>{const el=$(TARGETS.catalogo);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);
   if(v==='account')mostrarPanelComprador();
   if(v==='admin')mostrarPanelAdmin();
 }
@@ -34,7 +32,7 @@ const irAMiPanel=()=>nav(esAdmin()?RUTAS.admin:RUTAS.cuenta);
 export function actualizarBarra(){pintarBarra(estado.user,piezas(estado.cart))}
 export function actualizarMenu(){
   const {user}=estado;
-  const L=[['Inicio','conoce Bán-Tzu',()=>irASeccion('inicio')],['Catálogo','muebles en 3D',()=>nav(RUTAS.catalogo)],['Nosotros','quiénes somos',()=>irASeccion('nosotros')],['Cómo comprar','3 pasos',()=>irASeccion('como')],
+  const L=[['Inicio','conoce Bán-Tzu',()=>irASeccion('inicio')],['La sala','muebles en 3D',()=>irASeccion('catalogo')],['Así lo vives','cómo se compra',()=>irASeccion('como')],['Fábrica','videos del taller',()=>irASeccion('fabrica')],
     ['Carrito','tu pedido',()=>abrirCarrito()]];
   if(esAdmin())L.push(['Panel','administrador',()=>nav('admin')]);
   else L.push(['Mis compras','tu panel',()=>nav('cuenta')]);
@@ -51,5 +49,4 @@ export function iniciarNavegacion(){
   addEventListener('keydown',e=>{if(e.key==='Escape')mostrarMenu(false)});
   $('#avBtn').onclick=()=>estado.user?irAMiPanel():abrirCuenta('in');
   $('#cartBtn').onclick=()=>abrirCarrito();
-  $('#heroReg').onclick=()=>estado.user?irAMiPanel():abrirCuenta('reg');
 }

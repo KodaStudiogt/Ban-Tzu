@@ -20,8 +20,6 @@ import {iniciarCarrito} from './controladores/carrito.js';
 import {iniciarAutenticacion} from './controladores/autenticacion.js';
 import {actualizarCatalogo} from './controladores/catalogo.js';
 
-/* Activa la hoja de las fuentes que index.html ya está descargando (ver <link rel="preload" id="fuentes">). */
-const f=document.getElementById('fuentes');if(f)f.rel='stylesheet';
 
 (async()=>{
   iniciarNavegacion();iniciarProducto();iniciarCarrito();iniciarAutenticacion();iniciarInicio();

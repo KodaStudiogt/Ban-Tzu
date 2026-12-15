@@ -43,4 +43,10 @@ Registro de lo conversado entre KodaStudio y el desarrollo de esta app.
 - Productos, precios, sellos y rangos de medidas son **datos de ejemplo**; faltan los reales de Bán-Tzu.
 - Sin pasarela de pago.
 - Las sillas del comedor se estiran con la medida.
-- El hash de contraseña (SHA-256 en el cliente) es solo de demo; no es seguridad real.
+- Las contraseñas usan PBKDF2 con sal por usuario y hay límites de intentos y sesiones que caducan, pero al vivir todo en el navegador no es seguridad real (ver SEGURIDAD.md).
+
+## 7. Privacidad y seguridad
+
+- Política de privacidad pública en `privacidad.html`, consentimiento obligatorio al registrarse, descarga y eliminación de datos desde el panel del comprador.
+- Sin servicios de terceros (tipografías locales, sin analíticas ni cookies de rastreo).
+- CSP estricta y cabeceras de seguridad para el hosting (`vercel.json`, `_headers`).

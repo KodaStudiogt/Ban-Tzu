@@ -11,9 +11,9 @@ export const USUARIOS_DEMO=[
 
 /* items: [id del mueble, cantidad] */
 export const PEDIDOS_DEMO=[
-  {id:'BT-1001',email:'lucia@correo.com',name:'Lucía Hernández',phone:'5555 1010',items:[['aldea',1]],total:7850,status:3,dias:6},
-  {id:'BT-1002',email:'pedro@correo.com',name:'Pedro Castillo',phone:'5555 2020',items:[['roble',1]],total:6400,status:1,dias:3},
-  {id:'BT-1003',email:'sofia@correo.com',name:'Sofía Ajú',phone:'5555 3030',items:[['cedro',1],['koda',2]],total:6700,status:0,dias:1},
+  {id:'BT-1001',email:'lucia@correo.com',name:'Lucía Hernández',phone:'5555 1010',items:[['kala',1]],total:5300,status:3,dias:6},
+  {id:'BT-1002',email:'pedro@correo.com',name:'Pedro Castillo',phone:'5555 2020',items:[['mabel',1]],total:3175,status:1,dias:3},
+  {id:'BT-1003',email:'sofia@correo.com',name:'Sofía Ajú',phone:'5555 3030',items:[['zambra',1],['tocador',1]],total:12500,status:0,dias:1},
 ];
 
 /* Gastos de ejemplo para el ERP (solo modo local). dias = hace cuántos días. */

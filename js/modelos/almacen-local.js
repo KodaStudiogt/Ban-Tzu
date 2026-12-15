@@ -18,13 +18,15 @@ export const StoreLocal=(()=>{
   }
   const day=n=>new Date(Date.now()-n*864e5).toISOString();
   async function init(){
+    /* Versión 3: catálogo real de Bán-Tzu. Se borran pedidos, existencias, precios y carrito guardados con el catálogo de ejemplo. */
+    if(get('bt_ver',0)!==3){for(const k of [CLAVES.pedidos,CLAVES.existencias,CLAVES.carrito,CLAVES.precios,CLAVES.cambiosPrecio,CLAVES.movimientos]){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}set('bt_ver',3)}
     for(const [id,v] of Object.entries(get(CLAVES.precios,{}))){const p=prod(id);if(p)aplicarPrecio(p,v)}
     if(!get(CLAVES.usuarios)){
       const us=[];for(const {pass,dias,...u} of USUARIOS_DEMO)us.push({...u,hash:pass?await hash(pass):null,created:day(dias)});
       set(CLAVES.usuarios,us);
     }
     if(!get(CLAVES.pedidos)){
-      const it=([id,q])=>{const p=prod(id);return{pid:id,qty:q,price:p.p,...matOf(p)}};
+      const it=([id,q])=>{const p=prod(id),m=matOf(p);return{pid:id,qty:q,price:p.p,wood:m.wood,fab:m.door}};
       set(CLAVES.pedidos,PEDIDOS_DEMO.map(({dias,items,...o})=>({...o,items:items.map(it),date:day(dias)})));
     }
     if(!get(CLAVES.gastos))set(CLAVES.gastos,GASTOS_DEMO.map(({dias,...g},i)=>({id:i+1,...g,fecha:day(dias).slice(0,10),creado:day(dias)})));

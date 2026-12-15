@@ -1,0 +1,29 @@
+/* Página de privacidad (privacidad.html) y aviso de almacenamiento. */
+body.legal-body{background:var(--paper);color:var(--ink);font-family:var(--body)}
+.legal-page{max-width:780px;margin:0 auto;padding:2rem 1.2rem 4rem}
+.legal-page header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:2rem}
+.legal-page header img{width:160px;height:auto}
+.legal-page h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin-bottom:.4rem}
+.legal-page h2{font-family:var(--disp);font-weight:800;font-size:1.6rem;margin:2.2rem 0 .6rem;scroll-margin-top:1rem}
+.legal-page p,.legal-page li{color:#4a3a30;margin-bottom:.7rem;line-height:1.6}
+.legal-page ul{padding-left:1.3rem}
+.legal-page .meta{color:var(--soft);font-size:.92rem}
+.legal-page .box{background:var(--white);border:2.5px solid var(--ink);box-shadow:var(--pop);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}
+.legal-page table{width:100%;border-collapse:collapse;font-size:.92rem;margin:.6rem 0 1rem}
+.legal-page th,.legal-page td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.legal-page th{font-weight:600;color:var(--soft)}
+.legal-page a{color:var(--coral)}
+.legal-page .btn{display:inline-block}
+
+.chk{display:flex;gap:.6rem;align-items:center;font-weight:400;margin-top:1.1rem}
+.chk input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+.chk span{font-size:.88rem;line-height:1.4}
+.chk a{color:var(--coral)}
+.foot .legal{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin:.2rem 0 .9rem}
+.foot .legal a{display:inline;margin:0}
+.dr-legal{flex-basis:100%;font-size:.88rem;margin-bottom:.4rem}
+.notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;width:min(640px,94vw);display:flex;gap:1rem;align-items:center;background:var(--white);color:var(--ink);padding:1rem 1.2rem;border:2.5px solid var(--ink);border-radius:14px;box-shadow:var(--pop);font-size:.9rem}
+.notice[hidden]{display:none}
+.notice a{color:var(--coral)}
+.notice .btn{flex:none}
+@media (max-width:560px){.notice{flex-direction:column;align-items:stretch;text-align:left}}

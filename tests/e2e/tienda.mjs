@@ -22,29 +22,37 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
   await p.goto(URL_APP);await p.waitForTimeout(800);
   const desborde=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 
-  await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
-  await paso('inicio sin muebles 3D (página ligera)',async()=>assert.equal(await p.locator('#v-home .fc').count(),0));
-  await paso('línea de muebles abre el catálogo filtrado',async()=>{
-    await p.click('[data-cat=oficina]');await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>location.hash),'#catalogo');
-    assert.equal(await p.locator('.cardp:not([hidden])').count(),2);assert.equal(await p.getAttribute('#chips [data-k=oficina]','aria-pressed'),'true');
+  await paso('aviso de almacenamiento se muestra una vez',async()=>{
+    assert.ok(await p.isVisible('#notice'));await p.click('#noticeOk');assert.ok(!(await p.isVisible('#notice')));
+    await p.reload();await p.waitForTimeout(500);assert.ok(!(await p.isVisible('#notice')));
   });
-  await paso('catálogo sin desborde horizontal',async()=>assert.equal(await desborde(),0));
-  await paso('filtro por sección',async()=>{await p.click('#chips [data-k=comedor]');assert.equal(await p.locator('.cardp:not([hidden])').count(),2);await p.click('#chips [data-k=todos]')});
+  await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
+  await paso('portada con mueble 3D y puertas que abren',async()=>{assert.ok(await p.locator('#hmodel .fc').count()>0);await p.click('#hotDoors');assert.ok(await p.evaluate(()=>document.querySelector('#hmodel .mdl').classList.contains('open')!==null))});
+  await paso('filtro de la sala por sección',async()=>{
+    await p.click('#chips [data-k=cocina]');await p.waitForTimeout(300);
+    assert.equal(await p.locator('.cardp:not([hidden])').count(),1);assert.equal(await p.getAttribute('#chips [data-k=cocina]','aria-pressed'),'true');
+  });
+  await paso('el enlace #catalogo lleva a la sala',async()=>{
+    await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(900);
+    assert.ok(await p.evaluate(()=>{const r=document.querySelector('#inventario').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}));
+  });
+  await paso('sala sin desborde horizontal',async()=>assert.equal(await desborde(),0));
+  await paso('filtro por sección',async()=>{await p.click('#chips [data-k=comedor]');assert.equal(await p.locator('.cardp:not([hidden])').count(),2);await p.click('#chips [data-k=dormitorio]');assert.equal(await p.locator('.cardp:not([hidden])').count(),5);await p.click('#chips [data-k=todos]')});
   await paso('agregar al carrito con medida',async()=>{
     await p.locator('.cardp').first().click();await p.waitForTimeout(300);
-    await p.click('#swS button:nth-child(2)');assert.match(await p.textContent('#sPrice'),/Q 9,350/);
+    await p.click('#swS button:nth-child(1)');assert.match(await p.textContent('#sPrice'),/Q 7,120/);
     await p.click('#sAdd');assert.equal(await p.textContent('#cartN'),'1');
   });
   await paso('no deja pasar las existencias',async()=>{
     await p.click('#cartBtn');for(let i=0;i<6;i++)await p.click('#cartBody [data-d="1"]');
-    assert.match(await p.textContent('#toast'),/Solo hay 6/);assert.equal(await p.textContent('#cartBody .qty b'),'6');
-    for(let i=0;i<5;i++)await p.click('#cartBody [data-d="-1"]');
+    assert.match(await p.textContent('#toast'),/Solo hay 4/);assert.equal(await p.textContent('#cartBody .qty b'),'4');
+    for(let i=0;i<3;i++)await p.click('#cartBody [data-d="-1"]');
   });
   await paso('crear cuenta y confirmar pedido',async()=>{
-    await p.click('#cGo');await p.fill('#rN','Prueba Uno');await p.fill('#rE',`p-${nombre}@x.com`);await p.fill('#rP','secreto1');
+    await p.click('#cGo');await p.fill('#rN','Prueba Uno');await p.fill('#rE',`p-${nombre}@x.com`);await p.fill('#rP','secreto1');await p.check('#rC');
     await p.click('#fReg button[type=submit]');await p.waitForTimeout(400);
     await p.click('#cGo');await p.waitForSelector('#cSee');
-    const stock=await p.evaluate(()=>JSON.parse(localStorage.bt_stock).aldea);assert.equal(stock,5);
+    const stock=await p.evaluate(()=>JSON.parse(localStorage.bt_stock).zambra);assert.equal(stock,3);
   });
   await paso('panel del comprador',async()=>{await p.click('#cSee');await p.waitForTimeout(400);assert.match(await p.textContent('#v-account'),/BT-1004/)});
   await paso('favorito',async()=>{await p.goto(URL_APP+'#catalogo');await p.waitForTimeout(400);await p.locator('.cardp').nth(2).click();await p.click('#sFav');assert.match(await p.textContent('#toast'),/favoritos/);await p.click('#sClose')});
@@ -81,16 +89,16 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.locator('[data-del]').first().click();await p.waitForTimeout(300);assert.equal(await p.locator('[data-del]').count(),antes-1);
   });
   await paso('entrada de inventario queda registrada',async()=>{
-    await p.click('[data-m=inventario]');await p.selectOption('#mP','koda');await p.selectOption('#mT','entrada');await p.fill('#mC','3');await p.fill('#mN','Lote del taller');
+    await p.click('[data-m=inventario]');await p.selectOption('#mP','mabel');await p.selectOption('#mT','entrada');await p.fill('#mC','3');await p.fill('#mN','Lote del taller');
     await p.click('#fMov button[type=submit]');await p.waitForTimeout(300);
-    assert.match(await p.textContent('#toast'),/quedan 25/);assert.match(await p.textContent('#amain'),/Lote del taller/);
+    assert.match(await p.textContent('#toast'),/quedan 6/);assert.match(await p.textContent('#amain'),/Lote del taller/);
   });
   await paso('salida de más se rechaza',async()=>{
-    await p.selectOption('#mP','ceiba');await p.selectOption('#mT','salida');await p.fill('#mC','50');await p.click('#fMov button[type=submit]');
+    await p.selectOption('#mP','galicia');await p.selectOption('#mT','salida');await p.fill('#mC','50');await p.click('#fMov button[type=submit]');
     assert.match(await p.textContent('#eMov'),/Solo hay 2/);
   });
   await paso('descuento de más se rechaza',async()=>{
-    await p.selectOption('#pP','cedro');await p.fill('#pN','4500');await p.fill('#pD','95');await p.click('#fPrecio button[type=submit]');
+    await p.selectOption('#pP','santaelena');await p.fill('#pN','4500');await p.fill('#pD','95');await p.click('#fPrecio button[type=submit]');
     assert.match(await p.textContent('#ePrecio'),/0 a 90/);
   });
   await paso('precio con descuento llega a la tienda',async()=>{
@@ -98,17 +106,17 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.click('#fPrecio button[type=submit]');await p.waitForTimeout(300);
     assert.match(await p.textContent('#toast'),/ahora cuesta Q 3,600/);assert.match(await p.textContent('#amain'),/−20% sobre Q 4,500/);
     await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(400);
-    const c='.cardp[data-id=cedro]';
+    const c='.cardp[data-id=santaelena]';
     assert.equal(await p.textContent(c+' .price'),'Q 3,600');assert.equal(await p.textContent(c+' .old'),'Q 4,500');assert.equal(await p.textContent(c+' .stamp'),'−20%');
     await p.evaluate(()=>location.hash='admin');await p.waitForTimeout(300);
   });
   await paso('quitar el descuento',async()=>{
-    await p.click('[data-m=inventario]');await p.selectOption('#pP','ceiba');
-    assert.equal(await p.inputValue('#pN'),'10700');assert.equal(await p.inputValue('#pD'),'15');
+    await p.click('[data-m=inventario]');await p.selectOption('#pP','kala');
+    assert.equal(await p.inputValue('#pN'),'6200');assert.equal(await p.inputValue('#pD'),'15');
     await p.fill('#pD','0');await p.click('#fPrecio button[type=submit]');await p.waitForTimeout(300);
     await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(400);
-    const c='.cardp[data-id=ceiba]';
-    assert.equal(await p.textContent(c+' .price'),'Q 10,700');assert.equal(await p.locator(c+' .old').count(),0);assert.equal(await p.locator(c+' .stamp').count(),0);
+    const c='.cardp[data-id=kala]';
+    assert.equal(await p.textContent(c+' .price'),'Q 6,200');assert.equal(await p.locator(c+' .old').count(),0);assert.equal(await p.locator(c+' .stamp').count(),0);
     await p.evaluate(()=>location.hash='admin');await p.waitForTimeout(300);
   });
   await paso('dar acceso de administrador',async()=>{

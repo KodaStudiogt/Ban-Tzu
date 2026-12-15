@@ -19,6 +19,10 @@ Carpetas de apoyo: `js/config/` (constantes en `app.js`, conexión en `entorno.j
 - **`controladores/navegacion.js`** — router por hash (`#inicio`, `#catalogo`, `#cuenta`, `#admin`; nombres planos), barra y menú.
 - Una vista y un controlador por pantalla: `inicio` (solo información de la empresa, sin 3D), `catalogo` (vitrina 3D, filtros y tarjetas; vista `vitrina.js` para el mueble grande), `producto`, `carrito`, `autenticacion`, `cuenta` (comprador) y `admin`.
 
+## Seguridad y privacidad
+
+La política de contenido (CSP) está en `vercel.json`, `_headers` y en un `<meta>` de `index.html`; permite solo scripts propios y `cdn.jsdelivr.net` (librería de Supabase), conexiones a Supabase y los iframes de Facebook e Instagram (videos, solo al tocar reproducir). Las tipografías están en `assets/fonts/` y se declaran en `styles/base/fuentes.css`. El registro exige aceptar la política (`privacidad.html`) y contraseña de 8+ caracteres con letras y números. Detalle en [`SEGURIDAD.md`](SEGURIDAD.md).
+
 ## API de `Store` (igual en `almacen-supabase.js` y `almacen-local.js`)
 
 Las lecturas son síncronas (salen de una copia en memoria); las escrituras son `async` y devuelven `{error}` si algo falla.

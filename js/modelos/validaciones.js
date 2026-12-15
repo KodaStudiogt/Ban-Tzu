@@ -10,6 +10,7 @@ export function validarRegistro({name,email,phone,pass}){
   if(name.length<3)return{error:'Escribe tu nombre completo.'};
   if(!correoValido(email))return{error:'Escribe un correo válido, por ejemplo nombre@correo.com.'};
   if((pass||'').length<REGLAS.largoMinContrasena)return{error:`La contraseña necesita al menos ${REGLAS.largoMinContrasena} caracteres.`};
+  if(!/[A-Za-z]/.test(pass)||!/\d/.test(pass))return{error:'La contraseña debe tener letras y números.'};
   return{name,email,phone,pass};
 }
 
