@@ -89,7 +89,7 @@ function renderChips(){
 function renderRail(){
   const rail=$('#rail');
   rail.innerHTML=P.map(p=>{const[t,l]=stockTag(p.id);return `<article class="cardp" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(p.n)}, ${Q(p.p)}. Abrir y personalizar">
-   <div class="stage"></div>${p.seal?`<span class="stamp">${p.seal.replace('Más vendido','Más<br>vendido').replace('A medida','A<br>medida')}</span>`:''}
+   <div class="stage"></div>${p.seal?`<span class="stamp">${esc(p.seal)}</span>`:''}
    <h3>${esc(p.n)}</h3><p class="dim">${esc(p.dim)}</p>
    <div class="row"><span class="price">${Q(p.p)}</span>${p.old?`<span class="old">${Q(p.old)}</span>`:''}${t==='bad'?`<span class="out">Agotado</span>`:`<span class="go">Abrir y personalizar</span>`}</div></article>`}).join('');
   let moved=0;
