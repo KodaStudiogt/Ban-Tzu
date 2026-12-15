@@ -1,11 +1,12 @@
-/* Botones (.btn y variantes) y botón de cerrar (.x). */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.9rem 1.7rem;border-radius:999px;font-weight:500;font-size:1rem;text-decoration:none;transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.deep{background:var(--deep);color:var(--ivory)}
-.btn.tan{background:var(--tan);color:var(--ink)}
-.btn.line{box-shadow:inset 0 0 0 1.8px currentColor}
-.btn.sm{padding:.5rem 1.1rem;font-size:.88rem}
+/* Botones: píldoras. Relleno nogal (principal), hueso con borde fino (secundario) y botón de cerrar (.x). */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;padding:.75rem 1.5rem;border-radius:999px;border:1px solid var(--ink);background:var(--hueso);color:var(--ink);font-weight:600;font-size:.98rem;letter-spacing:-.01em;text-decoration:none;transition:background .2s,color .2s,transform .15s}
+.btn:hover{background:var(--ink);color:var(--hueso)}
+.btn:active{transform:scale(.97)}
+.btn.tan,.btn.deep{background:var(--nogal);border-color:var(--nogal);color:var(--hueso)}
+.btn.tan:hover,.btn.deep:hover{background:var(--ink);border-color:var(--ink)}
+.btn.line{background:transparent}
+.btn.sm{min-height:38px;padding:.45rem 1.1rem;font-size:.9rem}
 .btn.grow{flex:1}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);color:var(--ink);font-size:1rem;flex:none}
-
+.x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--hueso);color:var(--ink);border:1px solid var(--line);font-size:1rem;flex:none}
+.x:hover{border-color:var(--ink)}
