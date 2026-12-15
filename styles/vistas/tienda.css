@@ -274,3 +274,13 @@ dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
   .taller.listo .stage,dialog[open]{animation:none}
   .cardp,.cardp:hover{transform:none}
 }
+
+/* ============ Rendimiento ============ */
+/* El navegador no dibuja las tarjetas ni las secciones que están fuera de la pantalla: cada mueble son cientos de caras 3D. */
+.cardp{content-visibility:auto;contain-intrinsic-size:auto 430px}
+#fabrica,#como{content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* Cada escenario se pinta aparte: lo que pasa dentro no obliga a repintar el resto de la página. */
+.taller,.cardp .stage,.sv{contain:paint}
+/* imagen fija del mueble en la tarjeta; el 3D real la reemplaza al pasar el mouse */
+.cardp .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .2s}
+.cardp.vivo .foto{opacity:0}

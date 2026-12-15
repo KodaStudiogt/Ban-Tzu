@@ -29,7 +29,7 @@ export function mostrarMueble(i){
   const p=prod(PORTADA[i]),taller=$('#taller');
   taller.style.setProperty('--tint',TINT[p.id]);taller.classList.remove('listo');
   const card=$('#heroCard');card.classList.add('swap');setTimeout(()=>card.classList.remove('swap'),260);
-  const hm=mount($('#hmodel'),p.m,{...matOf(p),k:innerWidth<700?.56:.42,build:!reduce,ry:24,speed:.12});
+  const hm=mount($('#hmodel'),p.m,{...matOf(p),k:innerWidth<700?.56:.42,build:!reduce,ry:24,speed:0});
   /* Cada pieza cae a su lugar exacto en orden: base, costados, techo, entrepaños, puertas y cajones. */
   const n=hm.el.querySelectorAll('.bx').length,paso=Math.max(8,Math.min(70,2600/n));
   hm.el.style.setProperty('--paso',paso+'ms');
