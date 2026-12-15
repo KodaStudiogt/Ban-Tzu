@@ -59,7 +59,7 @@ function setHotState(b,on){b.setAttribute('aria-pressed',on);b.querySelector('sp
 function setHero(i){
   clearTimeout(heroTimer);
   $$('#picker button').forEach((b,j)=>b.classList.toggle('on',i===j));
-  const p=prod(HERO[i]);
+  const p=prod(HERO[i]);$('.hero2-stage').style.setProperty('--tint',TINT[p.id]);
   hm=mount($('#hmodel'),p.m,{...matOf(p),k:innerWidth<700?.8:.56,build:true,ry:22,speed:.18});
   setHotState($('#hotDoors'),false);
   $('#heroCard').innerHTML=`<b>${esc(p.n)}</b><small>${esc(p.dim)}</small><span class="price">${Q(p.p)}</span><button class="btn tan sm" id="heroSee">Personalizar</button>`;
@@ -88,14 +88,14 @@ function renderChips(){
 }
 function renderRail(){
   const rail=$('#rail');
-  rail.innerHTML=P.map(p=>{const[t,l]=stockTag(p.id);return `<article class="cardp" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(p.n)}, ${Q(p.p)}. Abrir y personalizar">
+  rail.innerHTML=P.map(p=>{const[t,l]=stockTag(p.id);return `<article class="cardp" style="--tint:${TINT[p.id]}" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(p.n)}, ${Q(p.p)}. Abrir y personalizar">
    <div class="stage"></div>${p.seal?`<span class="stamp">${esc(p.seal)}</span>`:''}
    <h3>${esc(p.n)}</h3><p class="dim">${esc(p.dim)}</p>
    <div class="row"><span class="price">${Q(p.p)}</span>${p.old?`<span class="old">${Q(p.old)}</span>`:''}${t==='bad'?`<span class="out">Agotado</span>`:`<span class="go">Abrir y personalizar</span>`}</div></article>`}).join('');
   let moved=0;
   $$('.cardp').forEach(card=>{
     const p=prod(card.dataset.id),st=card.querySelector('.stage');
-    const m=mount(st,p.m,{...matOf(p),k:.95,relief:true,ry:30,rx:-18});follow(card,m,60);card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')toggleDoors(m,true)});card.addEventListener('pointerleave',()=>toggleDoors(m,false));
+    const m=mount(st,p.m,{...matOf(p),k:.8,relief:true,ry:30,rx:-18});follow(card,m,60);card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')toggleDoors(m,true)});card.addEventListener('pointerleave',()=>toggleDoors(m,false));
     card.onclick=()=>{if(moved>6){moved=0;return}openP(p)};
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(p)}};
   });
@@ -137,6 +137,7 @@ function openP(p){
   const[t,l]=stockTag(p.id);$('#sStock').className='stk '+t;$('#sStock').textContent=l;
   $('#sAdd').disabled=t==='bad';$('#sAdd').textContent=t==='bad'?'Agotado por ahora':'Agregar al carrito';
   $('#qN').textContent=1;
+  $('#sv').style.setProperty('--tint',TINT[p.id]);
   vm=mount($('#sStage'),p.m,{...matOf(p),k:.74,speed:.3,ry:24,build:true});vm.vis=true;
   $('#fsF').hidden=!vm.uses.includes('o');setHotState($('#sOpen'),false);$('#wallI').value='';
   swatches('#swW',WOODS,'wood');swatches('#swF',DOORS,'door',true);setupSize(p,sz);refreshPrice();fitCheck();
@@ -380,3 +381,11 @@ const ADM={
   await Store.init();user=Store.user();cart=Store.cart().filter(c=>prod(c.pid));
   renderBar();renderDrawer();initHero();renderChips();renderRail();route();
 })();
+
+/* ---------- videos de fábrica: se cargan al tocar (no pesan hasta entonces) ---------- */
+document.querySelectorAll('.vid').forEach(v=>{
+  const go=()=>{if(v.dataset.on)return;v.dataset.on=1;const f=document.createElement('iframe');
+    f.src=v.dataset.src;f.title=v.dataset.title;f.loading='lazy';f.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';f.allowFullscreen=true;
+    v.querySelector('.vid-poster').replaceWith(f)};
+  v.querySelector('.vid-poster').addEventListener('click',go);
+});

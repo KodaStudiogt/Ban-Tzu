@@ -12,15 +12,17 @@ const MESSENGER='https://m.me/mueblesbantzugt';
    los precios y las medidas son de referencia hasta que el cliente confirme su lista oficial.
    wd = ancho en cm · m = modelo 3D · o = opciones del modelo · door = tipo de puerta de fábrica. */
 const P=[
- {id:'zambra',n:'Closet Zambra',c:'dormitorio',m:'ropero',o:{W:200,H:200,D:55,n:4,dr:3},door:'m',wd:200,sz:[160,200,250,'Ancho',[['Compacto',160],['Estándar',200],['Grande',250]]],p:8900,dim:'4 puertas con espejo y cajonera central · 200 × 55 × 200 cm',seal:'Más vendido',stock:4},
- {id:'kala',n:'Ropero Kala',c:'dormitorio',m:'ropero',o:{W:120,H:190,D:52,n:2},door:'m',wd:120,sz:[90,120,170,'Ancho',[['2 puertas',120],['3 puertas',170]]],p:5300,old:6200,dim:'2 puertas con espejo y maletero · 120 × 52 × 190 cm',seal:'−15%',stock:6},
- {id:'toliman',n:'Ropero Tolimán',c:'dormitorio',m:'ropero',o:{W:100,H:196,D:52,n:2},door:'m',wd:100,p:4700,dim:'2 puertas altas con espejo · 100 × 52 × 196 cm',stock:0},
+ {id:'zambra',n:'Closet Zambra',c:'dormitorio',m:'ropero',o:{W:200,H:200,D:55,n:4,dr:3,strip:1},door:'m',wd:200,sz:[160,200,250,'Ancho',[['Compacto',160],['Estándar',200],['Grande',250]]],p:8900,dim:'4 puertas con espejo y cajonera central · 200 × 55 × 200 cm',seal:'Más vendido',stock:4},
+ {id:'kala',n:'Ropero Kala',c:'dormitorio',m:'ropero',o:{W:120,H:190,D:52,n:2,top:3,strip:1},door:'m',wd:120,sz:[90,120,170,'Ancho',[['2 puertas',120],['3 puertas',170]]],p:5300,old:6200,dim:'2 puertas con espejo y maletero · 120 × 52 × 190 cm',seal:'−15%',stock:6},
+ {id:'toliman',n:'Ropero Tolimán',c:'dormitorio',m:'ropero',o:{W:100,H:196,D:52,n:2,strip:1},door:'m',wd:100,p:4700,dim:'2 puertas altas con espejo · 100 × 52 × 196 cm',stock:0},
  {id:'soloma',n:'Closet Soloma',c:'dormitorio',m:'ropero',o:{W:160,H:195,D:52,n:4,dr:2},door:'p',wd:160,sz:[130,160,210,'Ancho',[['Compacto',130],['Estándar',160],['Grande',210]]],p:7400,dim:'Puertas con paneles y cajones · 160 × 52 × 195 cm',seal:'A medida',stock:3},
  {id:'tocador',n:'Mueble con espejo iluminado',c:'dormitorio',m:'tocador',o:{},wd:112,p:3600,dim:'Tocador con espejo y luz · 112 × 42 × 165 cm · nombre por confirmar',seal:'Nuevo',stock:5},
  {id:'santaelena',n:'Alacena Santa Elena',c:'cocina',m:'alacena',o:{},door:'v',wd:90,p:4200,dim:'Nicho para microondas, puertas y cajón · 90 × 48 × 200 cm',stock:7},
- {id:'mabel',n:'Trinchante Mabel',c:'comedor',m:'trinchante',o:{hutch:'niche'},door:'p',wd:132,p:3175,dim:'Vitrina con espejo y 4 cajones · 132 × 44 × 190 cm',seal:'Clásico',stock:3},
+ {id:'mabel',n:'Trinchante Mabel',c:'comedor',m:'trinchante',o:{hutch:'niche',low:3},door:'p',wd:132,p:3175,dim:'Vitrina con espejo y 4 cajones · 132 × 44 × 190 cm',seal:'Clásico',stock:3},
  {id:'galicia',n:'Trinchante Galicia',c:'comedor',m:'trinchante',o:{hutch:'full'},door:'v',wd:132,p:3900,dim:'Vitrina de vidrio, 4 puertas y cajones · 132 × 44 × 190 cm',stock:2},
 ];
+/* color de fondo de cada mueble en la sala */
+const TINT={zambra:'#ffb81c',kala:'#ff6a5b',toliman:'#17b8a6',soloma:'#ff7ab8',tocador:'#8f73ff',santaelena:'#9bd93c',mabel:'#42aaff',galicia:'#ff9330'};
 const prod=id=>P.find(p=>p.id===id);
 const sizeOf=p=>p.sz?{min:p.sz[0],base:p.sz[1],max:p.sz[2],label:p.sz[3],presets:p.sz[4]}:null;
 const unitPrice=(p,cm)=>{const s=sizeOf(p);return !s||!cm?p.p:Math.round(p.p*cm/s.base/10)*10};
