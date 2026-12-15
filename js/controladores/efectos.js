@@ -21,7 +21,14 @@ function videos(){
     });
   });
 }
+/* Aviso de almacenamiento: se muestra una vez y recuerda que ya se vio. */
+function aviso(){
+  const n=$('#notice');if(!n)return;
+  try{if(localStorage.getItem('bt_notice'))return}catch(e){}
+  n.hidden=false;
+  $('#noticeOk').addEventListener('click',()=>{try{localStorage.setItem('bt_notice','1')}catch(e){}n.hidden=true});
+}
 export function iniciarEfectos(){
-  aparecerAlBajar();videos();
+  aparecerAlBajar();videos();aviso();
   const bar=$('#bar');addEventListener('scroll',()=>bar.classList.toggle('scrolled',scrollY>8),{passive:true});
 }

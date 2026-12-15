@@ -27,7 +27,7 @@ export const RUTAS={inicio:'inicio',catalogo:'catalogo',cuenta:'cuenta',admin:'a
 /* Reglas de negocio ajustables. */
 export const REGLAS={
   stockBajo:3,             // a partir de aquí se muestra "Quedan N" y aparece en "Por reponer"
-  largoMinContrasena:6,
+  largoMinContrasena:8,
   prefijoPedido:'BT-',
   primerPedido:1001,
 };

@@ -22,6 +22,10 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
   await p.goto(URL_APP);await p.waitForTimeout(800);
   const desborde=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 
+  await paso('aviso de almacenamiento se muestra una vez',async()=>{
+    assert.ok(await p.isVisible('#notice'));await p.click('#noticeOk');assert.ok(!(await p.isVisible('#notice')));
+    await p.reload();await p.waitForTimeout(500);assert.ok(!(await p.isVisible('#notice')));
+  });
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
   await paso('portada con mueble 3D y puertas que abren',async()=>{assert.ok(await p.locator('#hmodel .fc').count()>0);await p.click('#hotDoors');assert.ok(await p.evaluate(()=>document.querySelector('#hmodel .mdl').classList.contains('open')!==null))});
   await paso('filtro de la sala por sección',async()=>{
@@ -45,7 +49,7 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     for(let i=0;i<3;i++)await p.click('#cartBody [data-d="-1"]');
   });
   await paso('crear cuenta y confirmar pedido',async()=>{
-    await p.click('#cGo');await p.fill('#rN','Prueba Uno');await p.fill('#rE',`p-${nombre}@x.com`);await p.fill('#rP','secreto1');
+    await p.click('#cGo');await p.fill('#rN','Prueba Uno');await p.fill('#rE',`p-${nombre}@x.com`);await p.fill('#rP','secreto1');await p.check('#rC');
     await p.click('#fReg button[type=submit]');await p.waitForTimeout(400);
     await p.click('#cGo');await p.waitForSelector('#cSee');
     const stock=await p.evaluate(()=>JSON.parse(localStorage.bt_stock).zambra);assert.equal(stock,3);
