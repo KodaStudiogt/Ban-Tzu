@@ -1,5 +1,8 @@
 # Seguridad, privacidad y rendimiento
 
+> **Nota (diciembre 2026):** este documento se escribió cuando los datos vivían en `localStorage` (`js/store.js`, `js/app.js`). Hoy el código está en módulos (`js/modelos/`, `js/vistas/`, `js/controladores/`) y las cuentas, contraseñas, sesiones y permisos los resuelve **Supabase** (Auth + RLS), así que las filas sobre PBKDF2, bloqueo de intentos y sesiones locales ya no aplican. Siguen vigentes: la CSP y demás cabeceras (`vercel.json`, `_headers`, `<meta>` de `index.html`), tipografías propias, `maxlength`, escape de salida, aviso de almacenamiento y la página de privacidad. La CSP permite además `cdn.jsdelivr.net`, `*.supabase.co` y los iframes de Facebook e Instagram.
+
+
 ## Capas de seguridad
 
 | Capa | Dónde | Qué hace |

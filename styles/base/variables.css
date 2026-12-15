@@ -1,0 +1,10 @@
+/* Variables de diseño: paleta de la marca (chocolate, crema y dorado), tipografías y medidas. Todo color nuevo se agrega aquí. */
+:root{color-scheme:light;
+    --paper:#f6ecdc; --ink:#2b1712; --gold:#c9a24a; --coral:#a4533a; --teal:#6e4034; --pink:#e8cfae; --violet:#4a2c24; --lime:#e3cd8a; --sky:#b98a6e; --white:#fffaf1;
+  --ivory:var(--paper); --sand:var(--white); --sand-2:#eedcb9; --tan:var(--gold); --cacao:var(--ink); --choc:var(--ink);
+  --deep:var(--ink); --cafe-d:var(--ink); --soft-txt:#f0e2cb; --soft:#6a4f43; --line:#dfc9a2;
+  --ok:#3d7a45; --warn:#9a6a14; --bad:#a8362b;
+  --disp:'Bricolage Grotesque','Arial Black',system-ui,sans-serif; --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif; --script:'Figtree',system-ui,sans-serif;
+  --bar:72px; --pop:4px 4px 0 var(--ink);
+}
+

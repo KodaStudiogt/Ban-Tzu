@@ -4,24 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Política de privacidad · Muebles Bán-Tzu</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Cómo Muebles Bán-Tzu recoge, usa y protege tus datos personales.">
 <meta name="theme-color" content="#f6efe6">
-<link rel="icon" href="assets/logo.png" type="image/png">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="assets/img/logo.png" type="image/png">
+<link rel="stylesheet" href="styles/base/fuentes.css">
+<link rel="stylesheet" href="styles/base/variables.css">
+<link rel="stylesheet" href="styles/base/reset.css">
+<link rel="stylesheet" href="styles/componentes/botones.css">
+<link rel="stylesheet" href="styles/vistas/legal.css">
 </head>
-<body>
+<body class="legal-body">
 <!--
   NOTA PARA KODASTUDIO / BÁN-TZU: antes de publicar en producción
   1. Completar los datos marcados entre corchetes [ ... ] (razón social, NIT, dirección, correo de privacidad).
   2. Pedir a un abogado guatemalteco que revise el texto final.
   3. Actualizar la sección "Dónde se guardan tus datos" cuando se migre a una base de datos real
-     (nombre del proveedor y país donde están los servidores) y subir la versión (PRIVACY_VERSION en js/store.js).
+     (nombre del proveedor y país donde están los servidores) y subir la versión (versión y fecha al inicio de este documento).
 -->
 <main class="legal-page">
   <header>
-    <a href="./"><img src="assets/logo.png" alt="Muebles Bán-Tzu, volver al inicio" width="720" height="411"></a>
+    <a href="./"><img src="assets/img/logo.png" alt="Muebles Bán-Tzu, volver al inicio" width="720" height="411"></a>
     <a class="btn sm line" href="./">Volver a la tienda</a>
   </header>
 
@@ -29,7 +33,7 @@
   <p class="meta">Versión 2026-12 · Última actualización: 12 de diciembre de 2026</p>
 
   <div class="box">
-    <p><b>En resumen:</b> pedimos solo los datos necesarios para venderte y entregarte tus muebles. No vendemos tus datos, no los usamos para publicidad de terceros y no usamos cookies de rastreo. Puedes descargar tus datos o eliminar tu cuenta cuando quieras desde <b>Mis compras → Mis datos</b>.</p>
+    <p><b>En resumen:</b> pedimos solo los datos necesarios para venderte y entregarte tus muebles. No vendemos tus datos, no los usamos para publicidad de terceros y no usamos cookies de rastreo. Puedes pedirnos una copia de tus datos o que eliminemos tu cuenta cuando quieras.</p>
   </div>
 
   <h2 id="responsable">1. Quién es responsable de tus datos</h2>
@@ -65,33 +69,30 @@
   </ul>
 
   <h2 id="almacenamiento">5. Dónde se guardan tus datos, almacenamiento local y cookies</h2>
-  <p>En la versión actual de la aplicación, tus datos se guardan en el <b>almacenamiento local (localStorage) de tu propio navegador</b> y no se envían a ningún servidor. Por eso no se comparten entre dispositivos y se borran si limpias los datos del navegador.</p>
-  <p>Usamos únicamente almacenamiento <b>estrictamente necesario</b> para que el sitio funcione:</p>
+  <p>Los datos de tu cuenta y tus pedidos se guardan en una base de datos de <b>Supabase</b> (proveedor de alojamiento de bases de datos) protegida con control de acceso por usuario: cada cliente solo puede ver sus propios datos. [Completar: país de la región del proyecto en Supabase.]</p>
+  <p>En tu propio navegador solo guardamos lo <b>estrictamente necesario</b> para que el sitio funcione:</p>
   <table>
     <tr><th>Clave</th><th>Para qué sirve</th><th>Duración</th></tr>
-    <tr><td><code>bt_session</code></td><td>Mantener tu sesión iniciada.</td><td>7 días (cuentas del equipo: 8 horas, o 30 minutos sin actividad)</td></tr>
+    <tr><td><code>sb-…-auth-token</code></td><td>Mantener tu sesión iniciada (la crea el servicio de cuentas).</td><td>Hasta que cierres sesión o expire</td></tr>
     <tr><td><code>bt_cart</code></td><td>Guardar tu carrito.</td><td>Hasta que compres o lo vacíes</td></tr>
-    <tr><td><code>bt_fav_*</code></td><td>Tus muebles favoritos.</td><td>Hasta que los quites o elimines tu cuenta</td></tr>
-    <tr><td><code>bt_users</code>, <code>bt_orders</code>, <code>bt_stock</code></td><td>Datos de la cuenta, pedidos e inventario de la aplicación.</td><td>Mientras exista la cuenta</td></tr>
-    <tr><td><code>bt_tries</code></td><td>Contar intentos fallidos de ingreso para bloquear ataques.</td><td>5 minutos tras el bloqueo</td></tr>
+    <tr><td><code>bt_fav_*</code></td><td>Tus muebles favoritos.</td><td>Hasta que los quites</td></tr>
     <tr><td><code>bt_notice</code></td><td>Recordar que ya viste el aviso de almacenamiento.</td><td>Permanente</td></tr>
   </table>
-  <p><b>No usamos cookies de publicidad, analítica ni rastreo, ni herramientas de terceros que te sigan entre sitios.</b> Las tipografías y las imágenes se sirven desde nuestro propio sitio, sin conectarse a otros servicios.</p>
-  <p>Cuando la aplicación pase a una base de datos en servidores, actualizaremos esta sección con el nombre del proveedor y el país donde se alojan los datos, y te lo avisaremos.</p>
+  <p><b>No usamos cookies de publicidad, analítica ni rastreo.</b> Las tipografías y las imágenes se sirven desde nuestro propio sitio. Los videos de fabricación (Facebook e Instagram) solo se cargan si tú presionas el botón de reproducir; en ese momento esos servicios pueden registrar tu visita según sus propias políticas.</p>
 
   <h2 id="conservacion">6. Cuánto tiempo los conservamos</h2>
   <ul>
-    <li><b>Datos de tu cuenta</b>: mientras la cuenta esté activa. Si la eliminas, se borran de inmediato.</li>
+    <li><b>Datos de tu cuenta</b>: mientras la cuenta esté activa. Si pides eliminarla, se borran sin demora.</li>
     <li><b>Pedidos entregados</b>: se conservan sin tus datos personales (anonimizados) el tiempo que exija la ley para registros contables y fiscales.</li>
   </ul>
 
   <h2 id="derechos">7. Tus derechos</h2>
   <p>Puedes ejercer en cualquier momento tus derechos de:</p>
   <ul>
-    <li><b>Acceso y portabilidad</b>: descarga una copia de tus datos en <b>Mis compras → Mis datos → Descargar mis datos</b> (archivo JSON).</li>
+    <li><b>Acceso y portabilidad</b>: pídenos una copia de tus datos.</li>
     <li><b>Rectificación</b>: pídenos corregir cualquier dato incorrecto.</li>
-    <li><b>Supresión</b>: elimina tu cuenta en <b>Mis compras → Mis datos → Eliminar mi cuenta</b>. Si tienes pedidos en proceso, primero se entregan o cancelan.</li>
-    <li><b>Oposición y retiro del consentimiento</b>: puedes retirar tu consentimiento eliminando tu cuenta o escribiéndonos.</li>
+    <li><b>Supresión</b>: pídenos eliminar tu cuenta. Si tienes pedidos en proceso, primero se entregan o cancelan.</li>
+    <li><b>Oposición y retiro del consentimiento</b>: puedes retirar tu consentimiento escribiéndonos.</li>
   </ul>
   <p>Respondemos las solicitudes en un plazo máximo de 10 días hábiles. Estos derechos se reconocen conforme a la Constitución Política de la República de Guatemala, la Ley de Protección al Consumidor y Usuario (Decreto 6-2003) y demás normativa aplicable.</p>
 

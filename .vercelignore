@@ -1,0 +1,7 @@
+docs/
+database/
+tests/
+.github/
+README.md
+package.json
+.editorconfig
