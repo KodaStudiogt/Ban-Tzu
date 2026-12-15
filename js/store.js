@@ -2,27 +2,30 @@
    TODO real: reemplazar este archivo por Supabase (Auth + tablas users, orders, stock).
    Hoy todo se guarda en el navegador (localStorage); las contraseñas NO están protegidas como en un sistema real. */
 
-const WOODS=[['Nogal','#6e4034'],['Cedro','#a8703f'],['Arena','#c9ae80'],['Marfil','#e2d6c3']];
-const FABS=[['Marfil','#e6dccb'],['Cacao','#8b6a4f'],['Chocolate','#4a2c24'],['Oliva','#5d6b4a']];
-const CATS={sala:'Sala',comedor:'Comedor',recamara:'Recámara',oficina:'Oficina'};
+const WOODS=[['Chocolate','#4a2c24'],['Nogal','#6e4034'],['Cedro','#a8703f'],['Arena','#c9ae80'],['Blanco','#ece6da']];
+const DOORS=[['Espejo','m'],['Madera tallada','p'],['Vidrio','v']];
+const CATS={dormitorio:'Dormitorio',cocina:'Cocina',comedor:'Comedor'};
 const STEPS=['Recibido','En fabricación','Listo para entrega','Entregado'];
+const MESSENGER='https://m.me/mueblesbantzugt';
 
+/* Muebles reales de Ban-Tzu (tomados de su Facebook e Instagram). Los nombres son los suyos;
+   los precios y las medidas son de referencia hasta que el cliente confirme su lista oficial.
+   wd = ancho en cm · m = modelo 3D · o = opciones del modelo · door = tipo de puerta de fábrica. */
 const P=[
- {id:'aldea',sz:[180,210,300,'Largo',[['Estándar',210],['Grande',250],['Extra grande',300]]],n:'Sala Aldea',c:'sala',m:'sofa',p:7850,dim:'Sofá de 3 plazas · 210 × 90 × 85 cm',seal:'Nuevo',w:2,f:0,stock:6},
- {id:'ceiba',sz:[240,260,340,'Largo',[['Estándar',260],['Grande',300],['Extra grande',340]]],n:'Esquinero Ceiba',c:'sala',m:'esq',p:9100,old:10700,dim:'Esquinero con chaise · 260 × 200 cm',seal:'−15%',w:1,f:1,stock:2},
- {id:'volcan',sz:[80,120,160,'Largo',[['Pequeña',90],['Estándar',120],['Grande',160]]],n:'Mesa de centro Volcán',c:'sala',m:'centro',p:1480,dim:'120 × 70 × 46 cm con repisa',w:1,stock:14},
- {id:'roble',sz:[160,210,300,'Largo de la mesa',[['Estándar',210],['Grande',260],['Extra grande',300]]],n:'Comedor Roble 6',c:'comedor',m:'mesa',o:{six:true},p:6400,dim:'Mesa 210 × 110 cm · 6 sillas',seal:'Más vendido',w:1,f:2,stock:3},
- {id:'atitlan',sz:[140,210,260,'Largo de la mesa',[['Compacta',160],['Estándar',210],['Grande',260]]],n:'Comedor Atitlán 4',c:'comedor',m:'mesa',p:4900,dim:'Mesa 210 × 110 cm · 4 sillas',w:2,f:1,stock:5},
- {id:'cedro',sz:[100,176,220,'Ancho',[['Individual',100],['Matrimonial',176],['King',210]]],n:'Cama Cedro',c:'recamara',m:'cama',p:4200,dim:'Matrimonial · 176 × 216 cm',seal:'A medida',w:1,f:0,stock:9},
- {id:'ropero',sz:[80,120,220,'Ancho',[['2 puertas',120],['3 puertas',170],['4 puertas',220]]],n:'Ropero Pacaya',c:'recamara',m:'ropero',p:5300,old:6200,dim:'2 puertas · 120 × 52 × 190 cm',seal:'−15%',w:0,stock:0},
- {id:'ejecutivo',sz:[120,190,240,'Largo',[['Compacto',140],['Estándar',190],['Grande',240]]],n:'Escritorio Ejecutivo',c:'oficina',m:'escr',p:2950,dim:'190 × 84 × 78 cm con cajonera',w:1,stock:4},
- {id:'koda',n:'Silla Ergonómica Koda',c:'oficina',m:'silla',p:1250,dim:'Respaldo alto · brazos fijos',seal:'Nuevo',f:2,stock:22},
+ {id:'zambra',n:'Closet Zambra',c:'dormitorio',m:'ropero',o:{W:200,H:200,D:55,n:4,dr:3},door:'m',wd:200,sz:[160,200,250,'Ancho',[['Compacto',160],['Estándar',200],['Grande',250]]],p:8900,dim:'4 puertas con espejo y cajonera central · 200 × 55 × 200 cm',seal:'Más vendido',stock:4},
+ {id:'kala',n:'Ropero Kala',c:'dormitorio',m:'ropero',o:{W:120,H:190,D:52,n:2},door:'m',wd:120,sz:[90,120,170,'Ancho',[['2 puertas',120],['3 puertas',170]]],p:5300,old:6200,dim:'2 puertas con espejo y maletero · 120 × 52 × 190 cm',seal:'−15%',stock:6},
+ {id:'toliman',n:'Ropero Tolimán',c:'dormitorio',m:'ropero',o:{W:100,H:196,D:52,n:2},door:'m',wd:100,p:4700,dim:'2 puertas altas con espejo · 100 × 52 × 196 cm',stock:0},
+ {id:'soloma',n:'Closet Soloma',c:'dormitorio',m:'ropero',o:{W:160,H:195,D:52,n:4,dr:2},door:'p',wd:160,sz:[130,160,210,'Ancho',[['Compacto',130],['Estándar',160],['Grande',210]]],p:7400,dim:'Puertas con paneles y cajones · 160 × 52 × 195 cm',seal:'A medida',stock:3},
+ {id:'tocador',n:'Mueble con espejo iluminado',c:'dormitorio',m:'tocador',o:{},wd:112,p:3600,dim:'Tocador con espejo y luz · 112 × 42 × 165 cm · nombre por confirmar',seal:'Nuevo',stock:5},
+ {id:'santaelena',n:'Alacena Santa Elena',c:'cocina',m:'alacena',o:{},door:'v',wd:90,p:4200,dim:'Nicho para microondas, puertas y cajón · 90 × 48 × 200 cm',stock:7},
+ {id:'mabel',n:'Trinchante Mabel',c:'comedor',m:'trinchante',o:{hutch:'niche'},door:'p',wd:132,p:3175,dim:'Vitrina con espejo y 4 cajones · 132 × 44 × 190 cm',seal:'Clásico',stock:3},
+ {id:'galicia',n:'Trinchante Galicia',c:'comedor',m:'trinchante',o:{hutch:'full'},door:'v',wd:132,p:3900,dim:'Vitrina de vidrio, 4 puertas y cajones · 132 × 44 × 190 cm',stock:2},
 ];
 const prod=id=>P.find(p=>p.id===id);
 const sizeOf=p=>p.sz?{min:p.sz[0],base:p.sz[1],max:p.sz[2],label:p.sz[3],presets:p.sz[4]}:null;
 const unitPrice=(p,cm)=>{const s=sizeOf(p);return !s||!cm?p.p:Math.round(p.p*cm/s.base/10)*10};
 const oldPrice=(p,cm)=>{const s=sizeOf(p);return !p.old?0:(!s||!cm?p.old:Math.round(p.old*cm/s.base/10)*10)};
-const matOf=(p,sel)=>({wood:(sel&&sel.wood)||WOODS[p.w??1][1],fab:(sel&&sel.fab)||FABS[p.f??0][1],...(p.o||{})});
+const matOf=(p,sel)=>({wood:(sel&&sel.wood)||WOODS[p.w??0][1],door:(sel&&sel.door)||p.door||'m',...(p.o||{})});
 const Q=n=>'Q '+Math.round(n).toLocaleString('es-GT');
 
 const Store=(()=>{
@@ -35,6 +38,7 @@ const Store=(()=>{
   }
   const day=n=>new Date(Date.now()-n*864e5).toISOString();
   async function init(){
+    if(get('bt_ver',0)!==2){try{['bt_orders','bt_stock','bt_cart'].forEach(k=>localStorage.removeItem(k))}catch(e){}delete mem.bt_orders;delete mem.bt_stock;delete mem.bt_cart;set('bt_ver',2)}
     if(!get('bt_users')){
       set('bt_users',[
         {name:'Administración Ban-Tzu',email:'admin@ban-tzu.gt',phone:'',role:'admin',hash:await hash('Admin123'),created:day(60)},
@@ -46,9 +50,9 @@ const Store=(()=>{
     if(!get('bt_orders')){
       const it=(id,q=1)=>{const p=prod(id);return{pid:id,qty:q,price:p.p,...matOf(p)}};
       set('bt_orders',[
-        {id:'BT-1001',email:'lucia@correo.com',name:'Lucía Hernández',phone:'5555 1010',items:[it('aldea')],total:7850,status:3,date:day(6)},
-        {id:'BT-1002',email:'pedro@correo.com',name:'Pedro Castillo',phone:'5555 2020',items:[it('roble')],total:6400,status:1,date:day(3)},
-        {id:'BT-1003',email:'sofia@correo.com',name:'Sofía Ajú',phone:'5555 3030',items:[it('cedro'),it('koda',2)],total:6700,status:0,date:day(1)},
+        {id:'BT-1001',email:'lucia@correo.com',name:'Lucía Hernández',phone:'5555 1010',items:[it('kala')],total:5300,status:3,date:day(6)},
+        {id:'BT-1002',email:'pedro@correo.com',name:'Pedro Castillo',phone:'5555 2020',items:[it('mabel')],total:3175,status:1,date:day(3)},
+        {id:'BT-1003',email:'sofia@correo.com',name:'Sofía Ajú',phone:'5555 3030',items:[it('zambra'),it('tocador')],total:12500,status:0,date:day(1)},
       ]);
     }
   }
@@ -82,7 +86,7 @@ const Store=(()=>{
   const orders=()=>get('bt_orders',[]);
   const mine=email=>orders().filter(o=>o.email===email).sort((a,b)=>b.date.localeCompare(a.date));
   function place(u,cart){
-    const all=orders();const items=cart.map(c=>({pid:c.pid,qty:c.qty,price:c.price??prod(c.pid).p,cm:c.cm,wood:c.wood,fab:c.fab}));
+    const all=orders();const items=cart.map(c=>({pid:c.pid,qty:c.qty,price:c.price??prod(c.pid).p,cm:c.cm,wood:c.wood,door:c.door}));
     const o={id:'BT-'+(1001+all.length),email:u.email,name:u.name,phone:u.phone,items,total:items.reduce((s,i)=>s+i.price*i.qty,0),status:0,date:new Date().toISOString()};
     set('bt_orders',[...all,o]);return o;
   }

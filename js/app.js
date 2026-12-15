@@ -21,7 +21,7 @@ function route(){
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-const TARGETS={inventario:'.inv-head',como:'#como',inicio:'#v-home'};
+const TARGETS={inventario:'.inv-head',como:'#como',fabrica:'#fabrica',inicio:'#v-home'};
 function scrollToSec(k){
   const go=()=>{const el=$(TARGETS[k]);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
   if(!$('#v-home').classList.contains('on')){nav('inicio');setTimeout(go,60)}else go();
@@ -32,11 +32,10 @@ $$('[data-scroll]').forEach(b=>b.onclick=()=>scrollToSec(b.dataset.scroll));
 function renderBar(){
   const n=cart.reduce((s,c)=>s+c.qty,0);const b=$('#cartN');b.hidden=!n;b.textContent=n;
   $('#avBtn').setAttribute('aria-label',user?'Mi cuenta':'Ingresar');
-  $('#heroReg').textContent=user?(user.role==='admin'?'Ir al panel':'Mis compras'):'Crear mi cuenta';
 }
 function renderDrawer(){
   $('#drUser').innerHTML=user?`Sesión iniciada<b>${esc(user.name)}</b>`:`Bienvenido<b>Conoce Bán-Tzu</b>`;
-  const L=[['Inicio','empieza aquí',()=>scrollToSec('inicio')],['Inventario','muebles en 3D',()=>scrollToSec('inventario')],['Cómo comprar','3 pasos',()=>scrollToSec('como')],
+  const L=[['Inicio','empieza aquí',()=>scrollToSec('inicio')],['La sala','muebles en 3D',()=>scrollToSec('inventario')],['Así lo vives','4 pasos',()=>scrollToSec('como')],['Fábrica','hecho en Guatemala',()=>scrollToSec('fabrica')],
     ['Carrito','tu pedido',()=>openCart()]];
   if(user&&user.role==='admin')L.push(['Panel','administrador',()=>nav('admin')]);
   else L.push(['Mis compras','tu panel',()=>nav('cuenta')]);
@@ -52,22 +51,32 @@ $('#burger').onclick=openDrawer;$('#drClose').onclick=closeDrawer;$('#scrim').on
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 $('#avBtn').onclick=()=>user?nav(user.role==='admin'?'admin':'cuenta'):openAuth('in');
 $('#cartBtn').onclick=()=>openCart();
-$('#heroReg').onclick=()=>user?nav(user.role==='admin'?'admin':'cuenta'):openAuth('reg');
 
 /* ---------- portada con mueble 3D ---------- */
-const HERO=[['Sala','sofa',{wood:'#c9ae80',fab:'#e6dccb'}],['Comedor','mesa',{six:true,wood:'#c9ae80',fab:'#8b6a4f'}],['Recámara','cama',{wood:'#a8703f',fab:'#e6dccb'}],['Oficina','silla',{fab:'#c9ae80'}]];
+const HERO=['zambra','mabel','santaelena','kala'];
+let heroTimer=null;
+function setHotState(b,on){b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Cerrar puertas':'Abrir puertas'}
 function setHero(i){
+  clearTimeout(heroTimer);
   $$('#picker button').forEach((b,j)=>b.classList.toggle('on',i===j));
-  const[,k,o]=HERO[i];hm=mount($('#hmodel'),k,{...o,k:innerWidth<700?1.05:.8,build:true,ry:30});
+  const p=prod(HERO[i]);
+  hm=mount($('#hmodel'),p.m,{...matOf(p),k:innerWidth<700?.8:.56,build:true,ry:22,speed:.18});
+  setHotState($('#hotDoors'),false);
+  $('#heroCard').innerHTML=`<b>${esc(p.n)}</b><small>${esc(p.dim)}</small><span class="price">${Q(p.p)}</span><button class="btn tan sm" id="heroSee">Personalizar</button>`;
+  $('#heroSee').onclick=()=>openP(p);
+  heroTimer=setTimeout(()=>setHotState($('#hotDoors'),toggleDoors(hm,true)),1700);
 }
 function initHero(){
-  $('#picker').innerHTML=HERO.map(([l])=>`<button>${l}</button>`).join('');
+  $('#picker').innerHTML=HERO.map(id=>`<button>${esc(prod(id).n.replace(/^\S+ /,''))}</button>`).join('');
   $$('#picker button').forEach((b,i)=>b.onclick=()=>setHero(i));
   setHero(0);
-  const s=$('.show');
+  $('#hotDoors').onclick=()=>{clearTimeout(heroTimer);setHotState($('#hotDoors'),toggleDoors(hm))};
+  const s=$('.hero2-stage');let down=null;
   s.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hm.hover=true;hm.base=hm.ry}});
-  s.addEventListener('pointermove',e=>{if(!hm.hover)return;const r=s.getBoundingClientRect();hm.tx=hm.base+((e.clientX-r.left)/r.width-.5)*220;hm.rxT=-20+((e.clientY-r.top)/r.height-.5)*-20});
+  s.addEventListener('pointermove',e=>{if(!hm.hover)return;const r=s.getBoundingClientRect();hm.tx=hm.base+((e.clientX-r.left)/r.width-.5)*160;hm.rxT=-20+((e.clientY-r.top)/r.height-.5)*-20});
   s.addEventListener('pointerleave',()=>{hm.hover=false});
+  $('#hmodel').addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  $('#hmodel').addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){clearTimeout(heroTimer);setHotState($('#hotDoors'),toggleDoors(hm))}down=null});
 }
 
 /* ---------- inventario: carrusel que se sale del borde ---------- */
@@ -79,14 +88,14 @@ function renderChips(){
 }
 function renderRail(){
   const rail=$('#rail');
-  rail.innerHTML=P.map(p=>{const[t,l]=stockTag(p.id);return `<article class="cardp" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(p.n)}, ${Q(p.p)}. Ver en 3D">
+  rail.innerHTML=P.map(p=>{const[t,l]=stockTag(p.id);return `<article class="cardp" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(p.n)}, ${Q(p.p)}. Abrir y personalizar">
    <div class="stage"></div>${p.seal?`<span class="stamp">${p.seal.replace('Más vendido','Más<br>vendido').replace('A medida','A<br>medida')}</span>`:''}
    <h3>${esc(p.n)}</h3><p class="dim">${esc(p.dim)}</p>
-   <div class="row"><span class="price">${Q(p.p)}</span>${p.old?`<span class="old">${Q(p.old)}</span>`:''}${t==='bad'?`<span class="out">Agotado</span>`:`<span class="go">Ver en 3D</span>`}</div></article>`}).join('');
+   <div class="row"><span class="price">${Q(p.p)}</span>${p.old?`<span class="old">${Q(p.old)}</span>`:''}${t==='bad'?`<span class="out">Agotado</span>`:`<span class="go">Abrir y personalizar</span>`}</div></article>`}).join('');
   let moved=0;
   $$('.cardp').forEach(card=>{
     const p=prod(card.dataset.id),st=card.querySelector('.stage');
-    const m=mount(st,p.m,{...matOf(p),k:.95,relief:true,ry:36,rx:-20});follow(card,m,70);
+    const m=mount(st,p.m,{...matOf(p),k:.95,relief:true,ry:30,rx:-18});follow(card,m,60);card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')toggleDoors(m,true)});card.addEventListener('pointerleave',()=>toggleDoors(m,false));
     card.onclick=()=>{if(moved>6){moved=0;return}openP(p)};
     card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP(p)}};
   });
@@ -107,37 +116,55 @@ function applyFilter(){
 
 /* ---------- hoja de producto ---------- */
 const sheet=$('#sheet');
-function swatches(id,list,key){
+function swatches(id,list,key,icon){
   const box=$(id);
-  box.innerHTML=list.map(([n,c])=>`<button aria-pressed="${c===cur[key]}" data-c="${c}"><i style="background:${c}"></i>${n}</button>`).join('');
+  box.innerHTML=list.map(([n,c])=>`<button aria-pressed="${c===cur[key]}" data-c="${c}"><i ${icon?`class="dp dp-${c}"`:`style="background:${c}"`}></i>${n}</button>`).join('');
   $$(id+' button').forEach(b=>b.onclick=()=>{cur[key]=b.dataset.c;setMat(vm.el,cur);$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 }
+function fitCheck(){
+  const wall=+$('#wallI').value,w=(cur.cm||cur.p.wd||0),bar=$('#fitBar'),r=$('#fitR');
+  if(!wall||wall<30){bar.hidden=true;r.textContent='';r.className='fit-r';return}
+  const left=wall-w,pct=Math.min(100,Math.round(w/wall*100));
+  bar.hidden=false;$('#fitFill').style.width=pct+'%';bar.classList.toggle('no',left<0);
+  r.className='fit-r '+(left<0?'no':left<10?'tight':'yes');
+  r.textContent=left<0?`No cabe: el mueble mide ${w} cm y te faltan ${-left} cm. Prueba una medida menor.`:
+    left<10?`Cabe justo: sobran ${left} cm. Revisa zócalos y puertas al abrir.`:`Sí cabe: el mueble mide ${w} cm y te sobran ${left} cm.`;
+}
+let openT=null;
 function openP(p){
-  const sz=sizeOf(p);cur={p,...matOf(p),cm:sz?sz.base:0};qty=1;
+  clearTimeout(openT);const sz=sizeOf(p);cur={p,...matOf(p),cm:sz?sz.base:0};qty=1;
   $('#sName').textContent=p.n;$('#sDim').textContent=p.dim;
   const[t,l]=stockTag(p.id);$('#sStock').className='stk '+t;$('#sStock').textContent=l;
   $('#sAdd').disabled=t==='bad';$('#sAdd').textContent=t==='bad'?'Agotado por ahora':'Agregar al carrito';
   $('#qN').textContent=1;
-  vm=mount($('#sStage'),p.m,{...matOf(p),k:.76,speed:.5,ry:30,build:true});vm.vis=true;
-  $('#fsF').hidden=!vm.uses.includes('f');
-  swatches('#swW',WOODS,'wood');swatches('#swF',FABS,'fab');setupSize(p,sz);refreshPrice();
+  vm=mount($('#sStage'),p.m,{...matOf(p),k:.74,speed:.3,ry:24,build:true});vm.vis=true;
+  $('#fsF').hidden=!vm.uses.includes('o');setHotState($('#sOpen'),false);$('#wallI').value='';
+  swatches('#swW',WOODS,'wood');swatches('#swF',DOORS,'door',true);setupSize(p,sz);refreshPrice();fitCheck();
   $('#sFav').setAttribute('aria-pressed',!!(user&&Store.favs(user.email).includes(p.id)));
-  sheet.showModal();vm.sc=null;
+  sheet.showModal();vm.sc=null;openT=setTimeout(()=>{if(vm)setHotState($('#sOpen'),toggleDoors(vm,true))},1500);
 }
-sheet.addEventListener('close',()=>{if(vm){M.delete(vm);vm.el.remove();$('#sStage').__m=null;vm=null}});
+sheet.addEventListener('close',()=>{if(sheet.open)return;clearTimeout(openT);if(vm){M.delete(vm);vm.el.remove();$('#sStage').__m=null;vm=null}});
 $('#sClose').onclick=()=>sheet.close();
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 $('#qM').onclick=()=>{qty=Math.max(1,qty-1);$('#qN').textContent=qty};
 $('#qP').onclick=()=>{qty=Math.min(Math.max(1,Store.stock(cur.p.id)),qty+1);$('#qN').textContent=qty};
-$('#sAdd').onclick=()=>{addToCart(cur.p,cur.wood,cur.fab,qty,cur.cm);sheet.close()};
+$('#sAdd').onclick=()=>{addToCart(cur.p,cur.wood,cur.door,qty,cur.cm);sheet.close()};
+$('#sOpen').onclick=()=>{clearTimeout(openT);setHotState($('#sOpen'),toggleDoors(vm))};
+$('#wallI').oninput=fitCheck;
+$('#sQuote').onclick=()=>{
+  const p=cur.p,w=WOODS.find(x=>x[1]===cur.wood),d=DOORS.find(x=>x[1]===cur.door),u=unitPrice(p,cur.cm);
+  const msg=`Hola Bán-Tzu, quiero cotizar: ${p.n}${cur.cm?' de '+cur.cm+' cm de ancho':''}, acabado ${w?w[0]:''}${vm.uses.includes('o')&&d?', puertas de '+d[0].toLowerCase():''}, cantidad ${qty}. Precio de referencia en la web: ${Q(u*qty)}.`;
+  (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Copiamos tu configuración. Pégala en el chat de Messenger.'),()=>toast('Abrimos Messenger. Cuéntanos qué mueble quieres.'));
+  window.open(MESSENGER,'_blank','noopener');
+};
 $('#sFav').onclick=()=>{
   if(!user){sheet.close();return openAuth('in','Ingresa para guardar tus favoritos')}
   const on=Store.toggleFav(user.email,cur.p.id);$('#sFav').setAttribute('aria-pressed',on);toast(on?'Guardado en tus favoritos':'Quitado de tus favoritos');
 };
-(()=>{const dv=$('#sv');let lx,ly;
-  dv.addEventListener('pointerdown',e=>{if(!vm||e.target.closest('button'))return;vm.drag=true;lx=e.clientX;ly=e.clientY;dv.setPointerCapture(e.pointerId)});
-  dv.addEventListener('pointermove',e=>{if(!vm||!vm.drag)return;vm.ry+=(e.clientX-lx)*.6;vm.rx=Math.max(-55,Math.min(-4,vm.rx-(e.clientY-ly)*.3));lx=e.clientX;ly=e.clientY});
-  dv.addEventListener('pointerup',()=>{if(vm)vm.drag=false});
+(()=>{const dv=$('#sv');let lx,ly,mv=0;
+  dv.addEventListener('pointerdown',e=>{if(!vm||e.target.closest('button'))return;vm.drag=true;mv=0;lx=e.clientX;ly=e.clientY;dv.setPointerCapture(e.pointerId)});
+  dv.addEventListener('pointermove',e=>{if(!vm||!vm.drag)return;mv+=Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly);vm.ry+=(e.clientX-lx)*.6;vm.rx=Math.max(-55,Math.min(-4,vm.rx-(e.clientY-ly)*.3));lx=e.clientX;ly=e.clientY});
+  dv.addEventListener('pointerup',()=>{if(!vm||!vm.drag)return;vm.drag=false;if(mv<6&&vm.uses.includes('o')){clearTimeout(openT);setHotState($('#sOpen'),toggleDoors(vm))}});
 })();
 
 /* ---------- medidas ---------- */
@@ -146,7 +173,7 @@ function refreshPrice(){
   const p=cur.p,u=unitPrice(p,cur.cm),o=oldPrice(p,cur.cm);
   $('#sPrice').innerHTML=Q(u)+(o?` <span class="old">${Q(o)}</span>`:'');
   const sz=sizeOf(p);if(!sz)return;
-  $('#szO').textContent=cur.cm+' cm';$('#szR').value=cur.cm;
+  $('#szO').textContent=cur.cm+' cm';$('#szR').value=cur.cm;fitCheck();
   $$('#swS button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cm===cur.cm));
   if(vm)vm.sx=cur.cm/sz.base;
 }
@@ -161,12 +188,12 @@ function setupSize(p,sz){
 }
 
 /* ---------- carrito ---------- */
-function addToCart(p,wood,fab,n,cm){
+function addToCart(p,wood,door,n,cm){
   const max=Store.stock(p.id);
-  const ex=cart.find(c=>c.pid===p.id&&c.wood===wood&&c.fab===fab&&(c.cm||0)===(cm||0));
+  const ex=cart.find(c=>c.pid===p.id&&c.wood===wood&&c.door===door&&(c.cm||0)===(cm||0));
   const have=cart.filter(c=>c.pid===p.id).reduce((s,c)=>s+c.qty,0);
   if(have+n>max){toast(`Solo hay ${max} disponibles de ${p.n}`);return}
-  if(ex)ex.qty+=n;else cart.push({pid:p.id,qty:n,wood,fab,cm:cm||0,price:unitPrice(p,cm)});
+  if(ex)ex.qty+=n;else cart.push({pid:p.id,qty:n,wood,door,cm:cm||0,price:unitPrice(p,cm)});
   Store.setCart(cart);renderBar();toast(`Agregado: ${p.n} × ${n}`);
 }
 const cartD=$('#cartD');
@@ -176,9 +203,9 @@ function renderCart(){
   if(!cart.length){body.innerHTML=`<div class="empty"><h3>Tu carrito está vacío</h3><p>Elige un mueble del inventario y agrégalo aquí.</p><button class="btn deep" id="cEmpty">Ver el inventario</button></div>`;
     $('#cEmpty').onclick=()=>{cartD.close();scrollToSec('inventario')};return}
   const total=cart.reduce((s,c)=>s+cp(c)*c.qty,0);
-  body.innerHTML=cart.map((c,i)=>{const p=prod(c.pid),w=WOODS.find(x=>x[1]===c.wood),f=FABS.find(x=>x[1]===c.fab);
-    return `<div class="ci"><span class="th" data-pid="${p.id}" data-wood="${c.wood}" data-fab="${c.fab}"></span>
-    <div><b>${esc(p.n)}</b><small>${c.cm?c.cm+' cm · ':''}${w?w[0]:''}${p.m!=='centro'&&p.m!=='ropero'&&p.m!=='escr'&&f?' · tela '+f[0]:''}</small>
+  body.innerHTML=cart.map((c,i)=>{const p=prod(c.pid),w=WOODS.find(x=>x[1]===c.wood),f=DOORS.find(x=>x[1]===c.door);
+    return `<div class="ci"><span class="th" data-pid="${p.id}" data-wood="${c.wood}" data-door="${c.door}"></span>
+    <div><b>${esc(p.n)}</b><small>${c.cm?c.cm+' cm · ':''}${w?w[0]:''}${f?' · puertas '+f[0].toLowerCase():''}</small>
     <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Menos">−</button><b>${c.qty}</b><button data-i="${i}" data-d="1" aria-label="Más">+</button></div></div>
     <div><div class="pr">${Q(cp(c)*c.qty)}</div><button class="rm" data-i="${i}" data-rm="1">Quitar</button></div></div>`}).join('')+
     `<div class="tot"><span>Total</span><b>${Q(total)}</b></div>
@@ -196,7 +223,7 @@ function renderCart(){
   };
 }
 $('#cClose').onclick=()=>cartD.close();
-function hydrateThumbs(root){(root||document).querySelectorAll('.th[data-pid]').forEach(s=>{const p=prod(s.dataset.pid);mount(s,p.m,{...matOf(p,{wood:s.dataset.wood||undefined,fab:s.dataset.fab||undefined}),static:true,k:.74,ry:35,rx:-22})})}
+function hydrateThumbs(root){(root||document).querySelectorAll('.th[data-pid]').forEach(s=>{const p=prod(s.dataset.pid);mount(s,p.m,{...matOf(p,{wood:s.dataset.wood||undefined,door:s.dataset.door||undefined}),static:true,k:.74,ry:35,rx:-22})})}
 
 /* ---------- ojito de contraseña ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('.eye');if(!b)return;const i=b.parentElement.querySelector('input'),show=i.type==='password';
@@ -231,7 +258,7 @@ function logout(){Store.logout();user=null;renderBar();renderDrawer();nav('inici
 
 /* ---------- panel del comprador ---------- */
 function track(status){return `<div class="track">${STEPS.map((s,i)=>`<div class="${i<=status?'done':''} ${i===status?'now':''}"><i>${i<status?'✓':i+1}</i>${s}</div>`).join('')}</div>`}
-const itemsHTML=o=>o.items.map(i=>{const p=prod(i.pid);return `<div class="oi"><span class="th" data-pid="${p.id}" data-wood="${i.wood}" data-fab="${i.fab}"></span><div><b>${esc(p.n)}</b><small>${i.cm?i.cm+' cm · ':''}Cantidad ${i.qty} · ${Q(i.price*i.qty)}</small></div></div>`}).join('');
+const itemsHTML=o=>o.items.map(i=>{const p=prod(i.pid);return `<div class="oi"><span class="th" data-pid="${p.id}" data-wood="${i.wood}" data-door="${i.door}"></span><div><b>${esc(p.n)}</b><small>${i.cm?i.cm+' cm · ':''}Cantidad ${i.qty} · ${Q(i.price*i.qty)}</small></div></div>`}).join('');
 function renderAccount(){
   const os=Store.mine(user.email),last=os[0],spent=os.reduce((s,o)=>s+o.total,0),open=os.filter(o=>o.status<3).length;
   const fv=Store.favs(user.email).map(prod).filter(Boolean);
@@ -270,7 +297,7 @@ function renderAdmin(){
     if(r.error){$('#eTeam').textContent=r.error;return}toast('Cuenta del equipo creada: '+r.user.email);renderAdmin()}}
   if(admMod==='inventario')$$('.num').forEach(n=>n.onchange=()=>{Store.setStock(n.dataset.id,+n.value);toast('Inventario actualizado');renderAdmin();renderRailStock()});
 }
-function renderRailStock(){/* refresca etiquetas de stock del inventario público */ $$('.cardp').forEach(c=>{const[t]=stockTag(c.dataset.id);const g=c.querySelector('.go,.out');if(g){g.className=t==='bad'?'out':'go';g.textContent=t==='bad'?'Agotado':'Ver en 3D'}})}
+function renderRailStock(){/* refresca etiquetas de stock del inventario público */ $$('.cardp').forEach(c=>{const[t]=stockTag(c.dataset.id);const g=c.querySelector('.go,.out');if(g){g.className=t==='bad'?'out':'go';g.textContent=t==='bad'?'Agotado':'Abrir y personalizar'}})}
 const ab=(t,s,b='')=>`<div class="abar"><div><h1>${t}</h1><p>${s}</p></div>${b}</div>`;
 const ADM={
  resumen(){
