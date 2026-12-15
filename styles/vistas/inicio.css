@@ -1,0 +1,57 @@
+/* Vista de inicio: información de la empresa (portada, quiénes somos, líneas de muebles, por qué elegirnos,
+   cómo comprar y contacto). No lleva muebles 3D: esos viven en el catálogo, así la portada abre ligera. */
+
+/* ===== portada ===== */
+.hero{padding:calc(var(--bar) + 1.8rem) 1.2rem 4rem;text-align:center;background:var(--ivory)}
+.hero-logo{width:min(440px,88vw);height:auto;margin:0 auto;animation:logoIn 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes logoIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.hero-p{max-width:36ch;margin:.6rem auto 1.5rem;font-size:1.12rem;color:var(--soft)}
+.hero-cta{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.kicker{display:block;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tan)}
+
+/* Las secciones de abajo no se dibujan hasta acercarse a la pantalla. */
+.about,.lines,.why,.how,.contact{content-visibility:auto;contain-intrinsic-size:auto 520px}
+
+/* ===== quiénes somos ===== */
+.about{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--cafe-d);color:var(--ivory);text-align:center;border-radius:2.6rem 2.6rem 0 0}
+.about h2{font-size:clamp(2.4rem,6vw,4rem);max-width:18ch;margin:.6rem auto 1.2rem}
+.about p:last-child{max-width:60ch;margin:0 auto;font-size:1.08rem;color:var(--soft-txt)}
+
+/* ===== líneas de muebles ===== */
+.lines{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--deep);color:var(--ivory)}
+.lines h2{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:2rem}
+.lines-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;max-width:1100px}
+.line-card{display:flex;flex-direction:column;gap:.4rem;padding:1.6rem 1.4rem;border-radius:1.6rem;background:var(--sand);color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.line-card:hover,.line-card:focus-visible{transform:translateY(-6px)}
+.line-card .kicker{color:var(--choc)}
+.line-card h3{font-size:1.9rem}
+.line-card p{color:var(--soft);flex:1}
+.line-card b{font-weight:500;color:var(--choc)}
+
+/* ===== por qué Bán-Tzu ===== */
+.why{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--sand)}
+.why h2{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:2rem}
+.why-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.6rem;max-width:1000px}
+.why-list li{padding-top:1rem;border-top:2px solid var(--deep)}
+.why-list h3{font-size:1.9rem;margin-bottom:.3rem}
+.why-list p{color:var(--soft);max-width:32ch}
+
+/* ===== cómo comprar ===== */
+.how{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--ivory)}
+.how h2{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:2rem}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.6rem;max-width:1000px}
+.steps li{padding-top:1rem;border-top:2px solid var(--tan)}
+.steps b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--deep);color:var(--ivory);font-family:var(--disp);font-size:1.3rem;margin-bottom:.7rem}
+.steps h3{font-size:1.9rem;margin-bottom:.3rem}
+.steps p{color:var(--soft);max-width:30ch}
+
+/* ===== contacto ===== */
+.contact{padding:4.5rem 1.2rem;text-align:center;background:var(--cafe-d);color:var(--ivory)}
+.contact h2{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:.6rem}
+.contact p{color:var(--soft-txt);margin-bottom:1.5rem}
+
+/* ===== pie (compartido por inicio y catálogo) ===== */
+.foot{padding:2.5rem 1.2rem 3rem;text-align:center;background:var(--sand);color:var(--soft);font-size:.92rem}
+.foot img{width:200px;height:auto;margin:0 auto .8rem}
+.foot a{display:block;margin:.2rem 0 .8rem;color:var(--choc)}
+.foot small{display:block;opacity:.8}

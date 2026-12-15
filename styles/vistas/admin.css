@@ -1,0 +1,79 @@
+/* Vista del panel del administrador. */
+/* ===== panel administrador ===== */
+#v-admin{min-height:100vh;background:#efe8dc}
+.adm{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.aside{background:var(--deep);color:var(--sand);padding:1.3rem 1rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.2rem}
+.aside .lg{background:var(--ivory);border-radius:14px;padding:8px 12px;margin:0 .3rem 1.2rem}
+.aside .lg img{width:100%}
+.aside button{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border-radius:12px;text-align:left;width:100%;font-size:1rem}
+.aside button:hover{background:rgba(255,255,255,.08)}
+.aside button.on{background:var(--tan);color:var(--ink);font-weight:500}
+.aside button small{margin-left:auto;font-size:.72rem;opacity:.7}
+.aside h4{font-weight:500;font-size:.82rem;color:var(--soft-txt);padding:1rem .9rem .3rem}
+.aside .me{margin-top:auto;padding:.9rem;border-radius:14px;background:rgba(255,255,255,.08);font-size:.88rem}
+.aside .me b{display:block;color:var(--ivory)}
+.amain{padding:1.8rem clamp(1rem,2.6vw,2.6rem) 4rem;min-width:0}
+.abar{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.abar h1{font-size:clamp(2.6rem,5vw,3.6rem)}
+.abar p{color:var(--soft)}
+.akpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.2rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.94rem}
+.tbl th{text-align:left;font-weight:500;color:var(--soft);font-size:.85rem;padding:.5rem .7rem;border-bottom:2px solid var(--sand)}
+.tbl td{padding:.7rem;border-bottom:1px solid var(--sand);vertical-align:middle}
+.tbl tr:last-child td{border:0}
+.tw{overflow-x:auto}
+.pn{display:flex;align-items:center;gap:.8rem}.pn b{display:block}.pn small{color:var(--soft)}
+.pn .th{width:52px;height:52px;border-radius:12px;background:#dccfba;overflow:hidden;flex:none}
+.sel,.num{padding:.45rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+.num{width:80px}
+.bars{display:flex;align-items:flex-end;gap:.7rem;height:180px}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.4rem;font-size:.8rem;color:var(--soft)}
+.bars span{width:100%;background:var(--cacao);border-radius:8px 8px 0 0;min-height:3px}
+.bars div:last-child span{background:var(--deep)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem}
+/* precio en la tabla de inventario: el que se cobra, el normal tachado y el descuento */
+.tbl .pr b{display:block;white-space:nowrap}.tbl .pr s{white-space:nowrap;font-size:.82rem;color:var(--soft);margin-right:.35rem}
+.vista{min-height:1.3em;margin:.6rem 0 0;font-size:.92rem}.vista s{opacity:.6;margin:0 .2rem}
+/* ERP: ventas contra gastos por mes */
+.bars2{display:flex;align-items:flex-end;gap:.9rem;height:190px}
+.bars2 div{flex:1;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:end;gap:0 3px}
+.bars2 span{min-height:3px;border-radius:6px 6px 0 0}
+.bars2 .v{background:var(--deep)}.bars2 .g{background:var(--tan)}
+.bars2 em{grid-column:1/3;font-style:normal;text-align:center;font-size:.8rem;color:var(--soft);padding-top:.4rem}
+.ley{display:flex;gap:1rem;align-items:center;font-size:.85rem;color:var(--soft);margin-top:.8rem}
+.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:-.6rem}
+.ley i.v{background:var(--deep)}.ley i.g{background:var(--tan)}
+.kpi.neg strong{color:var(--bad)}
+.kpi strong.txt{font-size:1.7rem;line-height:1.15;margin-top:.5rem}
+.tbl .r{text-align:right;white-space:nowrap}
+.abar .mes{display:flex;align-items:center;gap:.6rem;margin:0;font-size:.95rem}
+.tag.mv-entrada{background:#d7e6d4;color:#2f6a3a}.tag.mv-salida{background:#f2d6cf;color:#8f3322}
+.tag.mv-ajuste{background:#f0e3c4;color:#7a5a12}.tag.mv-venta{background:#e5d3c4;color:var(--choc)}
+.amain form.pan .btn{margin-top:.4rem;width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{background:var(--deep);color:var(--ivory);border-radius:1.6rem;padding:1.5rem;margin-bottom:1.2rem}
+.note h2{color:var(--tan);font-size:2rem;margin-bottom:.4rem}
+.note p{max-width:62ch;opacity:.9}
+
+@media (min-width:900px){
+  .arrow{display:block}
+  .cardp .stage{height:270px}
+}
+@media (max-width:900px){
+  #sheet[open]{grid-template-columns:1fr}.sv{min-height:360px}
+  dialog.sheet{margin:auto 0 0;width:100%;max-width:none;border-radius:2rem 2rem 0 0}
+  .cols,.two{grid-template-columns:1fr}
+  .adm{grid-template-columns:1fr}
+  .aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:.3rem;padding:.8rem}
+  .aside .lg{width:130px;margin:0 .5rem 0 0}.aside h4,.aside .me{display:none}
+  .aside button{width:auto;padding:.5rem .9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .build .bx,.hero-logo,.swipe span,dialog[open]{animation:none}
+  html{scroll-behavior:auto}.drawer,.dr-links button{transition:none}
+}
+
+.rng{display:flex;align-items:center;gap:.9rem;margin-top:.8rem}
+.rng input{flex:1;accent-color:var(--deep);height:28px}
+.rng output{min-width:76px;text-align:right;font-family:var(--disp);font-weight:700;font-size:1.5rem}
+.szn{font-size:.82rem;color:var(--soft);margin-top:.3rem}

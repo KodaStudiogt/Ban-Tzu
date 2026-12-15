@@ -1,0 +1,57 @@
+/* Controlador: ingresar, crear cuenta y cerrar sesión. */
+
+import {estado} from './estado.js';
+import {$,$$,toast} from '../vistas/dom.js';
+import {first} from '../vistas/formato.js';
+import {dialogoCuenta,prepararDialogo,pintarPestana,mostrarError,mostrarAviso,leerIngreso,leerRegistro,alternarOjo} from '../vistas/autenticacion.js';
+import {dialogoCarrito} from '../vistas/carrito.js';
+import {hoja} from '../vistas/producto.js';
+import {Store} from '../modelos/almacen.js';
+import {cargar} from '../modelos/carrito.js';
+import {RUTAS} from '../config/app.js';
+import {nav,actualizarBarra,actualizarMenu} from './navegacion.js';
+import {abrirCarrito} from './carrito.js';
+import {actualizarStockCatalogo} from './catalogo.js';
+
+export function abrirCuenta(tab='in',msg){
+  prepararDialogo(tab,msg);
+  if(dialogoCarrito.open)dialogoCarrito.close();if(hoja.open)hoja.close();
+  if(!dialogoCuenta.open)dialogoCuenta.showModal();
+}
+
+/* Después de ingresar: el administrador va directo a su ERP; el cliente a la tienda (o a lo que estaba haciendo). */
+function despuesDeIngresar(u,creada){
+  estado.user=u;estado.cart=cargar();dialogoCuenta.close();actualizarBarra();actualizarMenu();actualizarStockCatalogo();
+  toast(creada?`Cuenta creada. ¡Bienvenido, ${first(u.name)}!`:`Hola de nuevo, ${first(u.name)}`);
+  if(u.role==='admin'){estado.pendingNav=null;estado.pendingCheckout=false;estado.admMod='resumen';return nav(RUTAS.admin)}
+  if(estado.pendingCheckout){estado.pendingCheckout=false;return abrirCarrito()}
+  if(estado.pendingNav){const n=estado.pendingNav;estado.pendingNav=null;return nav(n===RUTAS.admin?RUTAS.cuenta:n)}
+  nav(RUTAS.catalogo);
+}
+
+export async function cerrarSesion(){
+  await Store.logout();estado.user=null;actualizarBarra();actualizarMenu();actualizarStockCatalogo();nav(RUTAS.inicio);toast('Cerraste sesión');
+}
+
+/* Desactiva el botón mientras responde el servidor, para no mandar dos veces. */
+async function enviando(form,texto,fn){
+  const b=form.querySelector('[type=submit]'),antes=b.textContent;b.disabled=true;b.textContent=texto;
+  try{return await fn()}finally{b.disabled=false;b.textContent=antes}
+}
+
+export function iniciarAutenticacion(){
+  $('#tabIn').onclick=()=>pintarPestana('in');$('#tabReg').onclick=()=>pintarPestana('reg');$('#aClose').onclick=()=>dialogoCuenta.close();
+  if(Store.modo!=='local')$$('.demo-hint').forEach(h=>{h.hidden=true});
+  $('#fIn').onsubmit=e=>{e.preventDefault();enviando(e.target,'Ingresando…',async()=>{
+    const {email,pass}=leerIngreso();const r=await Store.login(email,pass);
+    if(r.error){mostrarError('#eIn',r.error);return}
+    despuesDeIngresar(r.user,false);
+  })};
+  $('#fReg').onsubmit=e=>{e.preventDefault();enviando(e.target,'Creando tu cuenta…',async()=>{
+    const r=await Store.register(leerRegistro());
+    if(r.error){mostrarError('#eReg',r.error);return}
+    if(r.pendiente){mostrarAviso('#eReg',r.mensaje);return}
+    despuesDeIngresar(r.user,true);
+  })};
+  document.addEventListener('click',e=>{const b=e.target.closest('.eye');if(b)alternarOjo(b)});
+}

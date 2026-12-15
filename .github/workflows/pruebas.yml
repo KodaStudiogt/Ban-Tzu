@@ -1,0 +1,52 @@
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+jobs:
+  tienda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  base-de-datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar migraciones y semillas
+        run: |
+          for f in database/pruebas/00_simular_supabase.sql database/migraciones/*.sql database/semillas/*.sql; do
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: Revisar seguridad (RLS)
+        run: |
+          psql -q -f database/pruebas/01_seguridad.sql > salida.txt 2>&1 || true
+          cat salida.txt
+          test "$(grep -c ERROR salida.txt)" -eq 16
+          grep -q "pedido ok | 1001 | 11850.00" salida.txt
+          grep -q "admin gastos |     1 | 2500.50" salida.txt
+          grep -q "cliente ve gastos |     0" salida.txt
+          grep -q "precio con descuento |     3600.00 |         4500.00 | −20%" salida.txt
+          grep -q "precio koda |     1250.00" salida.txt

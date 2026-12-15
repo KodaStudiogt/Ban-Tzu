@@ -1,11 +1,13 @@
-/* Motor 3D con CSS puro: cajas, modelos de muebles, rotación y sombreado. Sin librerías. */
+/* Vista: motor 3D de muebles con CSS puro (cajas, modelos, rotación y sombreado). Sin librerías.
+   Muebles reales de Bán-Tzu: cuerpo, puertas que abren (--door) y cajones que salen. */
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 
 let _i=0,HH=0;
 function B(w,h,d,x,y,z,m){
   const F=[['f',w,h,`translateZ(${d/2}px)`],['k',w,h,`rotateY(180deg) translateZ(${d/2}px)`],
     ['r',d,h,`rotateY(90deg) translateZ(${w/2}px)`],['l',d,h,`rotateY(-90deg) translateZ(${w/2}px)`],
-    ['t',w,d,`rotateX(90deg) translateZ(${h/2}px)`],['u',w,d,`rotateX(-90deg) translateZ(${h/2}px)`]];
+    ['t',w,d,`rotateX(90deg) translateZ(${h/2}px)`]];
+  /* Sin cara de abajo: la cámara siempre mira desde arriba (rx entre -55 y -4), así que nunca se ve y son menos capas que pintar. */
   return `<div class="bx m-${m}" style="--i:${_i++};transform:translate3d(${x}px,${-(y-HH/2)}px,${z}px)">`+
     F.map(([c,fw,fh,t])=>`<i class="fc ${c}" style="width:${fw}px;height:${fh}px;margin:${-fh/2}px 0 0 ${-fw/2}px;transform:${t}"></i>`).join('')+`</div>`;
 }
@@ -91,6 +93,10 @@ function tocador(o){
 const MODELS={ropero:wardrobe,alacena,trinchante,tocador};
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Modo liviano para celulares modestos (pocos núcleos o poca memoria, ahorro de datos o menos movimiento):
+   la vitrina gira a 30 cuadros por segundo en vez de 60 y las caras se pintan sin texturas ni bordes (ver escena3d.css). */
+const nav=navigator,lite=reduce||(nav.hardwareConcurrency||8)<=4||(nav.deviceMemory||8)<=4||!!(nav.connection&&nav.connection.saveData);
+if(lite)document.documentElement.classList.add('lite');
 const M=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.__m)e.target.__m.vis=e.isIntersecting}),{rootMargin:'160px'});
 
@@ -112,11 +118,18 @@ function apply(m){
   if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=Math.min(w,h)*m.k/m.R;m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
   const ry=m.ry;
   m.el.style.transform=`translate3d(0,${(-16*m.pop).toFixed(1)}px,${(110*m.pop).toFixed(1)}px) scale(${m.sc}) rotateX(${m.rx}deg) rotateY(${ry}deg) scale3d(${m.sx},1,1)`;
-  const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(.46*(1-Math.min(1,Math.max(0,(lit+.2)/1.1)))).toFixed(3)};
-  const s=m.el.style;s.setProperty('--pf',dk(0));s.setProperty('--pr',dk(90));s.setProperty('--pk',dk(180));s.setProperty('--pl',dk(270));
+  /* Sombreado por cara. Se redondea a pasos de 0.04 y solo se escribe si cambió: cambiar estas variables obliga a repintar
+     todas las caras, así que hacerlo en cada cuadro era lo que más trababa la página. */
+  const dk=a=>{const p=(a+ry)*Math.PI/180,lit=-.45*Math.sin(p)+.9*Math.cos(p);return(Math.round(11.5*(1-Math.min(1,Math.max(0,(lit+.2)/1.1))))*.04).toFixed(2)};
+  const sh=[dk(0),dk(90),dk(180),dk(270)];
+  if(!m.sh||sh.some((v,i)=>v!==m.sh[i])){const s=m.el.style;['--pf','--pr','--pk','--pl'].forEach((k,i)=>s.setProperty(k,sh[i]));m.sh=sh}
   if(m.static)m.done=true;
 }
+let impar=false;
 (function tick(){
+  impar=!impar;
+  if(lite&&impar){requestAnimationFrame(tick);return}
+  const paso=lite?2:1;
   for(const m of M){
     if(!m.el.isConnected){M.delete(m);continue}
     if(!m.vis)continue;
@@ -125,10 +138,10 @@ function apply(m){
       const ty=m.hover?m.tx:m.rest,tx=m.hover?m.rxT:-20,tp=m.hover?1:0;
       const d=Math.abs(ty-m.ry)+Math.abs(tx-m.rx)+Math.abs(tp-m.pop);
       if(d<.02&&m.applied&&!m.hover)continue;
-      m.ry+=(ty-m.ry)*.13;m.rx+=(tx-m.rx)*.13;m.pop+=(tp-m.pop)*.13;m.applied=true;apply(m);continue;
+      const a=.13*paso;m.ry+=(ty-m.ry)*a;m.rx+=(tx-m.rx)*a;m.pop+=(tp-m.pop)*a;m.applied=true;apply(m);continue;
     }
-    if(m.hover){m.ry+=(m.tx-m.ry)*.1;m.rx+=(m.rxT-m.rx)*.1}
-    else if(!m.drag){if(!reduce)m.ry+=m.speed;m.rx+=(-20-m.rx)*.05}
+    if(m.hover){m.ry+=(m.tx-m.ry)*.1*paso;m.rx+=(m.rxT-m.rx)*.1*paso}
+    else if(!m.drag){if(!reduce)m.ry+=m.speed*paso;m.rx+=(-20-m.rx)*.05*paso}
     apply(m);
   }
   requestAnimationFrame(tick);
@@ -142,4 +155,14 @@ function follow(target,m,span){
   if(m.relief){target.addEventListener('focus',()=>{m.hover=true;m.tx=m.rest;m.rxT=-26});target.addEventListener('blur',()=>{m.hover=false})}
 }
 
+/* Llama fn una sola vez, cuando el elemento está por entrar a la pantalla. Así los muebles del catálogo
+   se arman al ir bajando, y no todos de golpe al abrir la página. */
+const pendientes=new Map();
+const ioLazy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const fn=pendientes.get(e.target);
+  pendientes.delete(e.target);ioLazy.unobserve(e.target);if(fn)fn()}),{rootMargin:'300px'});
+function alVer(el,fn){pendientes.set(el,fn);ioLazy.observe(el)}
+
+/* Abre o cierra las puertas y cajones de un mueble. */
 function toggleDoors(m,force){if(!m)return false;const on=force??!m.el.classList.contains('open');m.el.classList.toggle('open',on);return on}
+
+export {M,mount,follow,setMat,alVer,lite,toggleDoors};
