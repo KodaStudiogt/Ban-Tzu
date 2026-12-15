@@ -1,3 +1,8 @@
+/* Tipografías alojadas en el propio sitio (licencia SIL OFL): sin peticiones a Google, más rápido y más privado. */
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600 700;font-display:swap;src:url(../assets/fonts/cormorant.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-display:swap;src:url(../assets/fonts/cormorant-italic.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-style:normal;font-weight:400 600;font-display:swap;src:url(../assets/fonts/jost.woff2) format('woff2')}
+@font-face{font-family:'Kaushan Script';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/kaushan.woff2) format('woff2')}
 :root{color-scheme:light;
   --ivory:#f6efe6; --sand:#e9dfcf; --sand-2:#dccfba; --tan:#c9ae80; --cacao:#8b6a4f; --choc:#6e4034;
   --deep:#84634a; --cafe-d:#6b4d37; --soft-txt:#f0dfc3; --ink:#2a1c18; --soft:#7b6a5c; --line:#dccfba;
@@ -12,7 +17,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1;letter-spacing:-.
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select{font:inherit}
 a{color:inherit}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
 :focus-visible{outline:3px solid var(--tan);outline-offset:3px}
 .view{display:none}.view.on{display:block}
 .script{font-family:var(--script);font-weight:400}
@@ -105,14 +110,14 @@ img{display:block;max-width:100%}
 .swipe span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(7px)}}
 
-.how{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--ivory)}
+.how{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--ivory);content-visibility:auto;contain-intrinsic-size:auto 520px}
 .how h2{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:2rem}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.6rem;max-width:1000px}
 .steps li{padding-top:1rem;border-top:2px solid var(--tan)}
 .steps b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--deep);color:var(--ivory);font-family:var(--disp);font-size:1.3rem;margin-bottom:.7rem}
 .steps h3{font-size:1.9rem;margin-bottom:.3rem}
 .steps p{color:var(--soft);max-width:30ch}
-.foot{padding:2.5rem 1.2rem 3rem;text-align:center;background:var(--sand);color:var(--soft);font-size:.92rem}
+.foot{padding:2.5rem 1.2rem 3rem;text-align:center;background:var(--sand);color:var(--soft);font-size:.92rem;content-visibility:auto;contain-intrinsic-size:auto 380px}
 .foot img{width:200px;margin:0 auto .8rem}
 .foot a{display:block;margin:.2rem 0 .8rem;color:var(--choc)}
 .foot small{display:block;opacity:.8}
@@ -301,3 +306,35 @@ label{display:block;font-size:.9rem;font-weight:500;margin:1rem 0 .35rem}
 .rng input{flex:1;accent-color:var(--deep);height:28px}
 .rng output{min-width:76px;text-align:right;font-family:var(--disp);font-weight:700;font-size:1.5rem}
 .szn{font-size:.82rem;color:var(--soft);margin-top:.3rem}
+
+/* ===== privacidad y seguridad ===== */
+.foot .legal{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin:.2rem 0 .9rem}
+.foot .legal a{display:inline;margin:0}
+.dr-legal{flex-basis:100%;font-size:.88rem;color:var(--soft-txt);margin-bottom:.4rem}
+.chk span{font-size:.88rem;line-height:1.4}
+.chk a{color:var(--choc)}
+.chk input{flex:none}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.danger{margin-top:1.2rem;border-top:1px solid var(--sand);padding-top:.8rem}
+.danger summary{cursor:pointer;color:var(--bad);font-size:.9rem;font-weight:500}
+.danger p{font-size:.88rem;color:var(--soft);margin-top:.6rem}
+.btn.bad{background:var(--bad);color:#fff}
+.notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;width:min(640px,94vw);display:flex;gap:1rem;align-items:center;background:var(--ivory);color:var(--ink);padding:1rem 1.2rem;border-radius:1.2rem;box-shadow:0 14px 40px -12px rgba(42,24,20,.45),0 0 0 1px var(--line);font-size:.9rem}
+.notice a{color:var(--choc)}
+.notice .btn{flex:none}
+@media (max-width:560px){.notice{flex-direction:column;align-items:stretch;text-align:left}}
+
+/* ===== página legal ===== */
+.legal-page{max-width:780px;margin:0 auto;padding:2rem 1.2rem 4rem}
+.legal-page header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:2rem}
+.legal-page header img{width:160px}
+.legal-page h1{font-size:clamp(2.4rem,6vw,3.6rem);margin-bottom:.4rem}
+.legal-page h2{font-size:1.9rem;margin:2.2rem 0 .6rem;scroll-margin-top:1rem}
+.legal-page p,.legal-page li{color:#4a3a30;margin-bottom:.7rem}
+.legal-page ul{padding-left:1.3rem}
+.legal-page .meta{color:var(--soft);font-size:.92rem}
+.legal-page .box{background:var(--sand);border-radius:1.2rem;padding:1rem 1.2rem;margin:1rem 0}
+.legal-page table{width:100%;border-collapse:collapse;font-size:.92rem;margin:.6rem 0 1rem}
+.legal-page th,.legal-page td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.legal-page th{font-weight:500;color:var(--soft)}
+.legal-page a{color:var(--choc)}

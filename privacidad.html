@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Política de privacidad · Muebles Bán-Tzu</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Cómo Muebles Bán-Tzu recoge, usa y protege tus datos personales.">
+<meta name="theme-color" content="#f6efe6">
+<link rel="icon" href="assets/logo.png" type="image/png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<!--
+  NOTA PARA KODASTUDIO / BÁN-TZU: antes de publicar en producción
+  1. Completar los datos marcados entre corchetes [ ... ] (razón social, NIT, dirección, correo de privacidad).
+  2. Pedir a un abogado guatemalteco que revise el texto final.
+  3. Actualizar la sección "Dónde se guardan tus datos" cuando se migre a una base de datos real
+     (nombre del proveedor y país donde están los servidores) y subir la versión (PRIVACY_VERSION en js/store.js).
+-->
+<main class="legal-page">
+  <header>
+    <a href="./"><img src="assets/logo.png" alt="Muebles Bán-Tzu, volver al inicio" width="720" height="411"></a>
+    <a class="btn sm line" href="./">Volver a la tienda</a>
+  </header>
+
+  <h1>Política de privacidad</h1>
+  <p class="meta">Versión 2026-12 · Última actualización: 12 de diciembre de 2026</p>
+
+  <div class="box">
+    <p><b>En resumen:</b> pedimos solo los datos necesarios para venderte y entregarte tus muebles. No vendemos tus datos, no los usamos para publicidad de terceros y no usamos cookies de rastreo. Puedes descargar tus datos o eliminar tu cuenta cuando quieras desde <b>Mis compras → Mis datos</b>.</p>
+  </div>
+
+  <h2 id="responsable">1. Quién es responsable de tus datos</h2>
+  <p>El responsable del tratamiento de tus datos personales es <b>Muebles Bán-Tzu</b> ([razón social], NIT [número]), con domicilio en [dirección], Guatemala.</p>
+  <p>Para cualquier consulta sobre privacidad puedes escribirnos a <b>[correo de privacidad]</b> o por mensaje a nuestra página de Facebook <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener noreferrer">facebook.com/mueblesbantzugt</a>.</p>
+
+  <h2 id="datos">2. Qué datos recogemos</h2>
+  <table>
+    <tr><th>Dato</th><th>Para qué lo usamos</th><th>¿Obligatorio?</th></tr>
+    <tr><td>Nombre completo</td><td>Identificarte y preparar tu pedido y factura.</td><td>Sí</td></tr>
+    <tr><td>Correo electrónico</td><td>Tu acceso a la cuenta y avisos sobre tus pedidos.</td><td>Sí</td></tr>
+    <tr><td>Teléfono o WhatsApp</td><td>Coordinar pago, fabricación y entrega.</td><td>No</td></tr>
+    <tr><td>Contraseña</td><td>Proteger tu cuenta. Nunca la guardamos legible: solo guardamos una huella cifrada (PBKDF2).</td><td>Sí</td></tr>
+    <tr><td>Pedidos, favoritos y carrito</td><td>Mostrarte tu historial, el estado de tus pedidos y los muebles que guardaste.</td><td>—</td></tr>
+  </table>
+  <p>No pedimos datos sensibles (salud, religión, opiniones políticas, etc.) ni datos de tarjetas. Hoy el pago se coordina directamente con nuestro equipo.</p>
+
+  <h2 id="finalidad">3. Para qué los usamos y con qué base</h2>
+  <ul>
+    <li><b>Gestionar tu cuenta y tus pedidos</b>: es necesario para cumplir la compra que nos pides.</li>
+    <li><b>Atención al cliente y garantía</b>: para responder dudas, cambios o reclamos.</li>
+    <li><b>Obligaciones legales</b>: por ejemplo, conservar registros de ventas por motivos fiscales y de protección al consumidor.</li>
+    <li><b>Seguridad</b>: evitar accesos no autorizados (por ejemplo, limitar intentos fallidos de ingreso).</li>
+  </ul>
+  <p>Al crear tu cuenta nos das tu <b>consentimiento</b> expreso para este uso; guardamos la fecha y la versión de esta política que aceptaste. No usamos tus datos para decisiones automatizadas ni para crear perfiles publicitarios.</p>
+
+  <h2 id="compartir">4. Con quién los compartimos</h2>
+  <p>No vendemos, alquilamos ni cedemos tus datos. Solo los compartimos, en la medida necesaria, con:</p>
+  <ul>
+    <li>El personal de Bán-Tzu que atiende tu pedido (ventas, fabricación, entrega).</li>
+    <li>Proveedores que nos prestan servicios (por ejemplo, transporte o alojamiento web), que solo pueden usarlos para ese servicio.</li>
+    <li>Autoridades, cuando una ley u orden judicial lo exija.</li>
+  </ul>
+
+  <h2 id="almacenamiento">5. Dónde se guardan tus datos, almacenamiento local y cookies</h2>
+  <p>En la versión actual de la aplicación, tus datos se guardan en el <b>almacenamiento local (localStorage) de tu propio navegador</b> y no se envían a ningún servidor. Por eso no se comparten entre dispositivos y se borran si limpias los datos del navegador.</p>
+  <p>Usamos únicamente almacenamiento <b>estrictamente necesario</b> para que el sitio funcione:</p>
+  <table>
+    <tr><th>Clave</th><th>Para qué sirve</th><th>Duración</th></tr>
+    <tr><td><code>bt_session</code></td><td>Mantener tu sesión iniciada.</td><td>7 días (cuentas del equipo: 8 horas, o 30 minutos sin actividad)</td></tr>
+    <tr><td><code>bt_cart</code></td><td>Guardar tu carrito.</td><td>Hasta que compres o lo vacíes</td></tr>
+    <tr><td><code>bt_fav_*</code></td><td>Tus muebles favoritos.</td><td>Hasta que los quites o elimines tu cuenta</td></tr>
+    <tr><td><code>bt_users</code>, <code>bt_orders</code>, <code>bt_stock</code></td><td>Datos de la cuenta, pedidos e inventario de la aplicación.</td><td>Mientras exista la cuenta</td></tr>
+    <tr><td><code>bt_tries</code></td><td>Contar intentos fallidos de ingreso para bloquear ataques.</td><td>5 minutos tras el bloqueo</td></tr>
+    <tr><td><code>bt_notice</code></td><td>Recordar que ya viste el aviso de almacenamiento.</td><td>Permanente</td></tr>
+  </table>
+  <p><b>No usamos cookies de publicidad, analítica ni rastreo, ni herramientas de terceros que te sigan entre sitios.</b> Las tipografías y las imágenes se sirven desde nuestro propio sitio, sin conectarse a otros servicios.</p>
+  <p>Cuando la aplicación pase a una base de datos en servidores, actualizaremos esta sección con el nombre del proveedor y el país donde se alojan los datos, y te lo avisaremos.</p>
+
+  <h2 id="conservacion">6. Cuánto tiempo los conservamos</h2>
+  <ul>
+    <li><b>Datos de tu cuenta</b>: mientras la cuenta esté activa. Si la eliminas, se borran de inmediato.</li>
+    <li><b>Pedidos entregados</b>: se conservan sin tus datos personales (anonimizados) el tiempo que exija la ley para registros contables y fiscales.</li>
+  </ul>
+
+  <h2 id="derechos">7. Tus derechos</h2>
+  <p>Puedes ejercer en cualquier momento tus derechos de:</p>
+  <ul>
+    <li><b>Acceso y portabilidad</b>: descarga una copia de tus datos en <b>Mis compras → Mis datos → Descargar mis datos</b> (archivo JSON).</li>
+    <li><b>Rectificación</b>: pídenos corregir cualquier dato incorrecto.</li>
+    <li><b>Supresión</b>: elimina tu cuenta en <b>Mis compras → Mis datos → Eliminar mi cuenta</b>. Si tienes pedidos en proceso, primero se entregan o cancelan.</li>
+    <li><b>Oposición y retiro del consentimiento</b>: puedes retirar tu consentimiento eliminando tu cuenta o escribiéndonos.</li>
+  </ul>
+  <p>Respondemos las solicitudes en un plazo máximo de 10 días hábiles. Estos derechos se reconocen conforme a la Constitución Política de la República de Guatemala, la Ley de Protección al Consumidor y Usuario (Decreto 6-2003) y demás normativa aplicable.</p>
+
+  <h2 id="seguridad">8. Cómo protegemos tus datos</h2>
+  <ul>
+    <li>Las contraseñas se guardan con una función de derivación de claves (PBKDF2-SHA256, 210 000 iteraciones y sal única por usuario), nunca en texto legible.</li>
+    <li>Las sesiones caducan automáticamente y las cuentas del equipo se cierran por inactividad.</li>
+    <li>Bloqueo temporal tras 5 intentos fallidos de ingreso.</li>
+    <li>Políticas de seguridad de contenido (CSP) que impiden cargar código de otros sitios, y conexión cifrada (HTTPS) en producción.</li>
+    <li>Las cuentas del equipo solo las crea un administrador; nadie puede darse permisos de administrador al registrarse.</li>
+  </ul>
+  <p>Ningún sistema es 100 % infalible. Si detectamos un incidente que afecte tus datos, te avisaremos sin demora indebida con lo que sabemos y lo que estamos haciendo.</p>
+
+  <h2 id="menores">9. Menores de edad</h2>
+  <p>La tienda está dirigida a personas mayores de 18 años. No recogemos a sabiendas datos de menores; si crees que un menor nos dio sus datos, escríbenos y los eliminaremos.</p>
+
+  <h2 id="cambios">10. Cambios a esta política</h2>
+  <p>Si cambiamos esta política, publicaremos la nueva versión aquí con su fecha. Si el cambio es importante, te pediremos aceptarla de nuevo al ingresar.</p>
+
+  <h2 id="contacto">11. Contacto</h2>
+  <p>Muebles Bán-Tzu · [dirección] · Guatemala<br>Correo: [correo de privacidad]<br>Facebook: <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener noreferrer">facebook.com/mueblesbantzugt</a></p>
+
+  <p><br><a class="btn deep" href="./">Volver a la tienda</a></p>
+</main>
+</body>
+</html>

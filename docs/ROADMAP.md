@@ -9,3 +9,6 @@
 - [ ] Corregir sillas del comedor al cambiar medida.
 - [ ] Verificar visibilidad del texto en login en el dispositivo del cliente (se forzó color de input; confirmar).
 - [ ] Eliminar cuentas y datos de demo antes de producción.
+- [ ] Completar los datos de la Política de privacidad (razón social, NIT, dirección, correo) y pedir revisión legal.
+- [ ] Al migrar la base de datos: añadir el dominio del backend a `connect-src` en la CSP y actualizar la sección de almacenamiento de la política.
+- [ ] Recuperación de contraseña por correo (requiere backend).
