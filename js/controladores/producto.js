@@ -3,7 +3,7 @@
 import {estado} from './estado.js';
 import {$,$$,toast} from '../vistas/dom.js';
 import {hoja,pintarHoja,desmontarModelo,pintarMuestras,marcarMuestra,pintarMedidas,pintarPrecio,pintarCantidad,marcarFavorito,estadoPuertas,pintarEncaje} from '../vistas/producto.js';
-import {setMat,toggleDoors} from '../vistas/motor3d.js';
+import {setMat,toggleDoors,despertar} from '../vistas/motor3d.js';
 import {Q} from '../vistas/formato.js';
 import {WOODS,DOORS,MESSENGER,sizeOf,matOf,unitPrice} from '../modelos/catalogo.js';
 import {Store} from '../modelos/almacen.js';
@@ -30,7 +30,7 @@ export function abrirProducto(p){
   estado.cur={p,...matOf(p),cm:sz?sz.base:0};estado.qty=1;
   estado.vm=pintarHoja(p,Store.stock(p.id),!!(user&&Store.favs(user.email).includes(p.id)));
   muestras('#swW',WOODS,'wood');muestras('#swF',DOORS,'door',true);medidas(sz);refrescarPrecio();
-  hoja.showModal();estado.vm.sc=null;
+  hoja.showModal();estado.vm.sc=null;despertar();
   temporizador=setTimeout(()=>{if(estado.vm)estadoPuertas(toggleDoors(estado.vm,true))},1500);
 }
 
