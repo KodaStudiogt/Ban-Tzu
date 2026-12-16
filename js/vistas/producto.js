@@ -3,7 +3,7 @@
 import {$,$$} from './dom.js';
 import {Q,etiquetaStock} from './formato.js';
 import {unitPrice,oldPrice,sizeOf,matOf,TINT} from '../modelos/catalogo.js';
-import {M,mount} from './motor3d.js';
+import {M,mount,despertar} from './motor3d.js';
 
 export const estadoPuertas=on=>{const b=$('#sOpen');b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Cerrar puertas':'Abrir puertas'};
 
@@ -16,7 +16,7 @@ export function pintarHoja(p,stock,esFavorito){
   $('#sAdd').disabled=t==='bad';$('#sAdd').textContent=t==='bad'?'Agotado por ahora':'Agregar al carrito';
   $('#qN').textContent=1;
   $('#sv').style.setProperty('--tint',TINT[p.id]);
-  const vm=mount($('#sStage'),p.m,{...matOf(p),k:.74,speed:.3,ry:24,build:true});vm.vis=true;
+  const vm=mount($('#sStage'),p.m,{...matOf(p),k:.74,speed:0,ry:24,build:true});vm.vis=true;
   $('#fsF').hidden=!vm.uses.includes('o');estadoPuertas(false);$('#wallI').value='';
   marcarFavorito(esFavorito);
   return vm;
@@ -49,7 +49,7 @@ export function pintarPrecio(p,cm,vm){
   const sz=sizeOf(p);if(!sz)return;
   $('#szO').textContent=cm+' cm';$('#szR').value=cm;
   $$('#swS button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cm===cm));
-  if(vm)vm.sx=cm/sz.base;
+  if(vm){vm.sx=cm/sz.base;vm.applied=false;despertar()}
   pintarEncaje(+$('#wallI').value,cm);
 }
 export const pintarCantidad=n=>{$('#qN').textContent=n};

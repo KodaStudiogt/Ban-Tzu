@@ -98,7 +98,7 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nav=navigator,lite=reduce||(nav.hardwareConcurrency||8)<=4||(nav.deviceMemory||8)<=4||!!(nav.connection&&nav.connection.saveData);
 if(lite)document.documentElement.classList.add('lite');
 const M=new Set();
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.__m)e.target.__m.vis=e.isIntersecting}),{rootMargin:'160px'});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.target.__m)e.target.__m.vis=e.isIntersecting});despertar()},{rootMargin:'160px'});
 
 function setMat(el,o){
   const f=o.fab||'#e6dccb';
@@ -112,7 +112,7 @@ function mount(stage,key,o={}){
   stage.appendChild(el);
   const ry0=o.ry??(20+Math.random()*60);
   const m={el,stage,R:def.R,uses:def.uses||'wo',k:o.k||.62,ry:ry0,rest:ry0,rx:o.rx??-20,rxT:-20,tx:ry0,pop:0,sx:o.sx||1,relief:!!o.relief,speed:o.speed??.35,hover:false,drag:false,vis:false,static:!!o.static,done:false,sc:null};
-  stage.__m=m;M.add(m);io.observe(stage);return m;
+  stage.__m=m;M.add(m);io.observe(stage);despertar();return m;
 }
 function apply(m){
   if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=Math.min(w,h)*m.k/m.R;m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
@@ -125,28 +125,37 @@ function apply(m){
   if(!m.sh||sh.some((v,i)=>v!==m.sh[i])){const s=m.el.style;['--pf','--pr','--pk','--pl'].forEach((k,i)=>s.setProperty(k,sh[i]));m.sh=sh}
   if(m.static)m.done=true;
 }
-let impar=false;
-(function tick(){
+/* Ciclo de animación. Solo corre mientras algún mueble visible se está moviendo; cuando todos quedan quietos se duerme
+   y deja el CPU libre. Lo despiertan el puntero, el teclado, el tamaño de la ventana y los muebles nuevos. */
+let impar=false,corriendo=false;
+function despertar(){if(!corriendo){corriendo=true;requestAnimationFrame(tick)}}
+function tick(){
   impar=!impar;
   if(lite&&impar){requestAnimationFrame(tick);return}
-  const paso=lite?2:1;
+  const paso=lite?2:1;let trabajo=false;
   for(const m of M){
     if(!m.el.isConnected){M.delete(m);continue}
     if(!m.vis)continue;
-    if(m.static){if(!m.done)apply(m);continue}
+    const pendiente=!m.applied||m.sc==null;
+    if(m.static){if(!m.done){apply(m);trabajo=true}continue}
     if(m.relief){
       const ty=m.hover?m.tx:m.rest,tx=m.hover?m.rxT:-20,tp=m.hover?1:0;
       const d=Math.abs(ty-m.ry)+Math.abs(tx-m.rx)+Math.abs(tp-m.pop);
-      if(d<.02&&m.applied&&!m.hover)continue;
-      const a=.13*paso;m.ry+=(ty-m.ry)*a;m.rx+=(tx-m.rx)*a;m.pop+=(tp-m.pop)*a;m.applied=true;apply(m);continue;
+      if(d<.02&&!pendiente)continue;
+      const a=.13*paso;m.ry+=(ty-m.ry)*a;m.rx+=(tx-m.rx)*a;m.pop+=(tp-m.pop)*a;m.applied=true;apply(m);trabajo=true;continue;
     }
-    if(m.hover){m.ry+=(m.tx-m.ry)*.1*paso;m.rx+=(m.rxT-m.rx)*.1*paso}
-    else if(!m.drag){if(!reduce)m.ry+=m.speed*paso;m.rx+=(-20-m.rx)*.05*paso}
-    apply(m);
+    let cambio=pendiente||m.drag;
+    if(m.hover){const d=Math.abs(m.tx-m.ry)+Math.abs(m.rxT-m.rx);if(d>.02){m.ry+=(m.tx-m.ry)*.1*paso;m.rx+=(m.rxT-m.rx)*.1*paso;cambio=true}}
+    else if(!m.drag){
+      if(!reduce&&m.speed){m.ry+=m.speed*paso;cambio=true}
+      if(Math.abs(-20-m.rx)>.02){m.rx+=(-20-m.rx)*.05*paso;cambio=true}
+    }
+    if(cambio){m.applied=true;apply(m);trabajo=true}
   }
-  requestAnimationFrame(tick);
-})();
-addEventListener('resize',()=>M.forEach(m=>{m.sc=null;m.done=false;m.applied=false}));
+  if(trabajo)requestAnimationFrame(tick);else corriendo=false;
+}
+['pointermove','pointerdown','pointerup','pointerover','pointerout','keydown','focusin','focusout','wheel','touchmove'].forEach(t=>addEventListener(t,despertar,{passive:true,capture:true}));
+addEventListener('resize',()=>{M.forEach(m=>{m.sc=null;m.done=false;m.applied=false});despertar()});
 function follow(target,m,span){
   target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){m.hover=true;m.base=m.relief?m.rest:m.ry}});
   target.addEventListener('pointermove',e=>{if(!m.hover)return;const r=target.getBoundingClientRect();
@@ -165,4 +174,4 @@ function alVer(el,fn){pendientes.set(el,fn);ioLazy.observe(el)}
 /* Abre o cierra las puertas y cajones de un mueble. */
 function toggleDoors(m,force){if(!m)return false;const on=force??!m.el.classList.contains('open');m.el.classList.toggle('open',on);return on}
 
-export {M,mount,follow,setMat,alVer,lite,toggleDoors};
+export {M,mount,follow,setMat,alVer,lite,toggleDoors,despertar};

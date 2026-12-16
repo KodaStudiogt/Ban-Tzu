@@ -8,8 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; media-src 'none'; object-src 'none'; frame-src https://www.facebook.com https://www.instagram.com; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/logo.png" type="image/png">
-<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/base/fuentes.css">
 <!-- Conexiones que la tienda va a necesitar: base de datos y librería de Supabase. -->
 <link rel="preconnect" href="https://dglmtxbkfwjchxigmavc.supabase.co" crossorigin>
@@ -87,37 +86,67 @@
 <main>
 <!-- ================= INICIO ================= -->
 <div class="view" id="v-home">
-  <section class="hero2" id="inicio">
-    <div class="hero2-copy">
-      <p class="eyebrow">Fabricantes desde 1990 · Guatemala</p>
-      <h1>Lujo y comodidad,<em>hechos a tu medida</em></h1>
-      <p class="hero-p">Entra a nuestra sala de exhibición digital: gira cada mueble, abre sus puertas, cambia el acabado y mira el precio al instante.</p>
-      <div class="hero-cta"><button class="btn tan" data-scroll="inventario">Entrar a la sala</button><a class="btn line" id="heroQuote" href="https://m.me/mueblesbantzugt" target="_blank" rel="noopener">Cotizar por Messenger</a></div>
-      <ul class="trust"><li><b>35+</b> años fabricando</li><li><b>CNC</b> y melamina de calidad</li><li><b>A medida</b> o de catálogo</li></ul>
-    </div>
-    <div class="hero2-stage">
+  <!-- Portada: a la izquierda el taller, donde el mueble se fabrica pieza por pieza hasta quedar en su lugar; a la derecha, la ficha del mueble. -->
+  <section class="hero" id="inicio">
+    <div class="taller" id="taller">
+      <div class="taller-copy">
+        <h1>Lujo y comodidad, hechos a tu medida</h1>
+        <p class="hero-p">Fabricamos muebles en Guatemala desde 1990. Mira cómo se arma cada uno, ábrelo y conoce su precio al instante.</p>
+        <div class="hero-cta"><button class="btn tan" data-scroll="inventario">Entrar a la sala</button><a class="btn line" id="heroQuote" href="https://m.me/mueblesbantzugt" target="_blank" rel="noopener">Cotizar por Messenger</a></div>
+      </div>
       <div class="stage" id="hmodel"></div>
+      <div class="obra" id="obra">
+        <span class="obra-n" aria-hidden="true"><b id="obraN">0</b><small>%</small></span>
+        <span class="obra-f" id="obraF" role="status">Corte del tablero</span>
+        <ol class="obra-bar" aria-hidden="true"><li>Corte</li><li>CNC</li><li>Ensamble</li><li>Puertas</li><li>Listo</li></ol>
+      </div>
       <button class="hot" id="hotDoors" aria-pressed="false"><i></i><span>Abrir puertas</span></button>
-      <div class="hero-card" id="heroCard"></div>
-      <div class="picker" id="picker" role="group" aria-label="Elegir mueble de portada"></div>
     </div>
+    <aside class="destacado" aria-label="Mueble en el taller">
+      <div class="hero-card" id="heroCard"></div>
+      <div class="picker-box"><p>Arma otro mueble</p><div class="picker" id="picker" role="group" aria-label="Elegir mueble de portada"></div></div>
+    </aside>
   </section>
 
-  <div class="marq" aria-hidden="true"><div><span>Lujo y comodidad ✺ Hecho en Guatemala ✺ Desde 1990 ✺ A tu medida ✺ Tallado CNC ✺ </span><span>Lujo y comodidad ✺ Hecho en Guatemala ✺ Desde 1990 ✺ A tu medida ✺ Tallado CNC ✺ </span></div></div>
-
-  <section class="night" id="inventario">
+  <section class="sala" id="inventario">
     <div class="inv-head">
       <h2>Nuestra sala</h2>
-      <p class="script">Toca un mueble: se abre, se personaliza y se cotiza</p>
+      <p class="script">Toca un mueble para abrirlo, personalizarlo y cotizarlo.</p>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por sección"></div>
     </div>
     <div class="rail-wrap">
-      <div class="rail" id="rail" tabindex="0" aria-label="Lista de muebles, desliza hacia los lados"></div>
+      <div class="rail" id="rail" tabindex="0" aria-label="Lista de muebles"></div>
       <button class="arrow l" id="rPrev" aria-label="Anterior">‹</button>
       <button class="arrow r" id="rNext" aria-label="Siguiente">›</button>
     </div>
-    <p class="swipe">Desliza para ver más <span>→</span></p>
-    <button class="ph-open" id="phOpen">¿Viste un mueble que te gusta? Busca por foto</button>
+    <p class="swipe">Desliza para ver más</p>
+    <button class="ph-open" id="phOpen">¿Viste un mueble que te gusta? Búscalo por foto</button>
+  </section>
+
+  <section class="made" id="fabrica">
+    <div class="made-panel">
+      <div class="made-in">
+        <h2>Así nace un mueble Bán-Tzu</h2>
+        <p>Somos fabricantes desde 1990. Del tablero al mueble terminado, todo pasa en nuestro taller en Guatemala: cortamos, tallamos con CNC, ensamblamos y colocamos espejos y vidrio. También nos encuentras en Comercial EDEN.</p>
+        <div class="made-links"><a class="btn sm" href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">Más en Facebook</a><a class="btn sm line" href="https://www.instagram.com/mueblesbantzu/" target="_blank" rel="noopener">Más en Instagram</a></div>
+      </div>
+      <div class="vids">
+        <div class="vid" data-title="Video de fabricación en Facebook" data-src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1084475034423600%2F&show_text=false&width=360">
+          <button class="vid-poster" type="button" aria-label="Reproducir: cómo se trabaja la melamina"><span class="play"></span><b>Cómo se trabaja la melamina</b><small>Video en Facebook</small></button>
+          <a class="vid-out" href="https://www.facebook.com/reel/1084475034423600/" target="_blank" rel="noopener">Abrir en Facebook</a>
+        </div>
+        <div class="vid" data-title="Video del taller en Instagram" data-src="https://www.instagram.com/p/De2OyT6Mm0P/embed">
+          <button class="vid-poster" type="button" aria-label="Reproducir: el taller en acción"><span class="play"></span><b>El taller en acción</b><small>Video en Instagram</small></button>
+          <a class="vid-out" href="https://www.instagram.com/p/De2OyT6Mm0P/" target="_blank" rel="noopener">Abrir en Instagram</a>
+        </div>
+      </div>
+    </div>
+    <ul class="made-list">
+      <li><b>35+ años</b><span>fabricando en Guatemala, desde 1990.</span></li>
+      <li><b>Melamina y MDF</b><span>Tableros resistentes que duran años.</span></li>
+      <li><b>Tallado CNC</b><span>Paneles y puertas con detalle de ebanistería.</span></li>
+      <li><b>A tu medida</b><span>Puertas y proyectos especiales a pedido.</span></li>
+    </ul>
   </section>
 
   <section class="how" id="como">
@@ -129,27 +158,6 @@
       <li><b>4</b><h3>Pídelo o cotiza</h3><p>Agrégalo al carrito o cotiza directo por Messenger con tu configuración lista.</p></li>
     </ol>
   </section>
-
-  <section class="made" id="fabrica">
-    <div class="made-in">
-      <h2>Así nace un mueble Bán-Tzu</h2>
-      <p>Del tablero al mueble terminado, todo pasa en nuestro taller en Guatemala: cortamos, tallamos con CNC, ensamblamos y colocamos espejos y vidrio. Mira cómo lo hacemos.</p>
-      <ul class="made-list"><li><b>Melamina y MDF</b><span>Tableros resistentes que duran años.</span></li><li><b>Tallado CNC</b><span>Paneles y puertas con detalle de ebanistería.</span></li><li><b>A tu medida</b><span>También hacemos puertas y proyectos especiales.</span></li></ul>
-      <div class="made-links"><a class="btn sm" href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">Más en Facebook</a><a class="btn sm" href="https://www.instagram.com/mueblesbantzu/" target="_blank" rel="noopener">Más en Instagram</a></div>
-    </div>
-    <div class="vids">
-      <div class="vid" style="--tint:#c98b72" data-title="Video de fabricación en Facebook" data-src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1084475034423600%2F&show_text=false&width=360">
-        <button class="vid-poster" type="button" aria-label="Reproducir: cómo se fabrica la melamina"><span class="play"></span><b>Cómo se trabaja la melamina</b><small>Video en Facebook</small></button>
-        <a class="vid-out" href="https://www.facebook.com/reel/1084475034423600/" target="_blank" rel="noopener">Abrir en Facebook</a>
-      </div>
-      <div class="vid" style="--tint:#d9b46c" data-title="Video del taller en Instagram" data-src="https://www.instagram.com/p/De2OyT6Mm0P/embed">
-        <button class="vid-poster" type="button" aria-label="Reproducir: el taller en acción"><span class="play"></span><b>El taller en acción</b><small>Video en Instagram</small></button>
-        <a class="vid-out" href="https://www.instagram.com/p/De2OyT6Mm0P/" target="_blank" rel="noopener">Abrir en Instagram</a>
-      </div>
-    </div>
-  </section>
-
-
 </div>
 
 <!-- ================= PANEL DEL COMPRADOR ================= -->
@@ -160,13 +168,14 @@
 </main>
 
 <footer class="foot" id="pie">
+  <div class="foot-in">
     <img src="assets/img/logo.png" alt="Muebles Bán-Tzu">
-    <p>Muebles Bán-Tzu · Guatemala · También en Comercial EDEN</p>
-    <a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">facebook.com/mueblesbantzugt</a>
-    <a href="https://www.instagram.com/mueblesbantzu/" target="_blank" rel="noopener">instagram.com/mueblesbantzu</a>
+    <p>Muebles Bán-Tzu, Guatemala. También en Comercial EDEN.</p>
+    <p class="foot-links"><a href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">facebook.com/mueblesbantzugt</a><a href="https://www.instagram.com/mueblesbantzu/" target="_blank" rel="noopener">instagram.com/mueblesbantzu</a></p>
     <nav class="legal" aria-label="Información legal"><a href="privacidad.html">Política de privacidad</a><a href="privacidad.html#almacenamiento">Almacenamiento y cookies</a></nav>
     <small>Maqueta: los precios y medidas son de referencia hasta confirmar la lista oficial.</small>
-  </footer>
+  </div>
+</footer>
 
 <!-- hoja de producto -->
 <dialog class="sheet" id="sheet" aria-labelledby="sName">
