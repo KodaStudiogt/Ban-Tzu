@@ -52,7 +52,7 @@ await paso('bajar por la página es fluido',async()=>{
   assert.ok(r.fps>LIMITE.cuadros,`${r.fps.toFixed(0)} cuadros por segundo (mínimo ${LIMITE.cuadros})`);
 });
 await paso('la sala muestra imágenes y monta a lo más un mueble 3D',async()=>{
-  await p.locator('#inventario').scrollIntoViewIfNeeded();await p.waitForTimeout(500);
+  await p.evaluate(()=>{location.hash='catalogo'});await p.waitForTimeout(800);
   const n=await p.evaluate(()=>({mdl:document.querySelectorAll('.cardp .mdl').length,caras:document.querySelectorAll('.cardp .fc').length,
     fotos:[...document.querySelectorAll('.cardp .foto')].filter(i=>i.complete&&i.naturalWidth>0).length}));
   assert.ok(n.mdl<=LIMITE.muebles3d,`${n.mdl} muebles 3D montados en la sala`);

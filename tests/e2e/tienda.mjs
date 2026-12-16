@@ -27,14 +27,27 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.reload();await p.waitForTimeout(500);assert.ok(!(await p.isVisible('#notice')));
   });
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
-  await paso('portada con mueble 3D y puertas que abren',async()=>{assert.ok(await p.locator('#hmodel .fc').count()>0);await p.click('#hotDoors');assert.ok(await p.evaluate(()=>document.querySelector('#hmodel .mdl').classList.contains('open')!==null))});
+  await paso('portada: el mueble se arma solo y la secuencia sigue al scroll',async()=>{
+    await p.waitForTimeout(3500);assert.equal(await p.textContent('#obraN'),'100');
+    const pixel=()=>p.evaluate(()=>{const c=document.querySelector('#secuencia'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let k=3;k<d.length;k+=16)if(d[k])n++;return n});
+    assert.ok(await pixel()>500,'el canvas no dibujó el mueble');
+    const H=await p.evaluate(()=>document.querySelector('#inicio').offsetHeight-innerHeight);
+    await p.evaluate(y=>scrollTo(0,y),Math.round(H*.23));await p.waitForTimeout(700);
+    assert.ok(+await p.textContent('#obraN')<100,'al bajar el mueble debía desarmarse');
+    await p.evaluate(y=>scrollTo(0,y),Math.round(H*.33));await p.waitForTimeout(700);
+    assert.match(await p.textContent('#heroCard h2'),/Mabel/);
+    await p.evaluate(()=>scrollTo(0,0));
+  });
+  await paso('cada sección es su propia página',async()=>{
+    for(const [h,v] of [['como','v-como'],['fabrica','v-fabrica'],['catalogo','v-sala']]){
+      await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(500);
+      assert.ok(await p.evaluate(x=>document.getElementById(x).classList.contains('on')&&!document.getElementById('v-home').classList.contains('on'),v),h);
+      assert.equal(await p.getAttribute(`.bar-nav a[href="#${h}"]`,'aria-current'),'page',h);
+    }
+  });
   await paso('filtro de la sala por sección',async()=>{
     await p.click('#chips [data-k=cocina]');await p.waitForTimeout(300);
     assert.equal(await p.locator('.cardp:not([hidden])').count(),1);assert.equal(await p.getAttribute('#chips [data-k=cocina]','aria-pressed'),'true');
-  });
-  await paso('el enlace #catalogo lleva a la sala',async()=>{
-    await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(900);
-    assert.ok(await p.evaluate(()=>{const r=document.querySelector('#inventario').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}));
   });
   await paso('sala sin desborde horizontal',async()=>assert.equal(await desborde(),0));
   await paso('filtro por sección',async()=>{await p.click('#chips [data-k=comedor]');assert.equal(await p.locator('.cardp:not([hidden])').count(),2);await p.click('#chips [data-k=dormitorio]');assert.equal(await p.locator('.cardp:not([hidden])').count(),5);await p.click('#chips [data-k=todos]')});

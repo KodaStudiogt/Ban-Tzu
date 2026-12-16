@@ -21,5 +21,6 @@ export function mostrarMenu(abierto){
 export function mostrarVista(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   $('#bar').hidden=v==='admin';$('#pie').hidden=v==='admin';
+  document.querySelectorAll('.bar-nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,0);
 }
