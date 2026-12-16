@@ -2,8 +2,8 @@
    contador y la ficha, y arma solo el primer mueble al abrir la página. Solo trabaja mientras la escena se ve. */
 
 import {$,$$} from '../vistas/dom.js';
-import {PORTADA,cuadroDe,precargar,dibujar,pintarAvance,pintarSelector,pintarFicha} from '../vistas/vitrina.js';
-import {prod} from '../modelos/catalogo.js';
+import {PORTADA,cuadroDe,precargar,dibujar,pintarAvance,pintarSelector,pintarFicha,pintarGaleria,mostrarEnGaleria} from '../vistas/vitrina.js';
+import {prod,P} from '../modelos/catalogo.js';
 import {abrirProducto} from './producto.js';
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -38,12 +38,26 @@ function irA(i){
   scrollTo({top:y,behavior:reduce?'auto':'smooth'});
 }
 
+/* Galería de la sala y titular que se enfoca al llegar. */
+function iniciarGaleria(){
+  const lista=P.filter(p=>p.stock!==0).slice(0,6);
+  pintarGaleria(lista);mostrarEnGaleria(lista[0]);
+  $$('#galMinis button').forEach((b,j)=>b.onclick=()=>{
+    $$('#galMinis button').forEach(x=>x.setAttribute('aria-pressed',x===b));mostrarEnGaleria(lista[j]);
+  });
+  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visto')}),{threshold:.5}).observe($('#mundo .enfoca'));
+  $('.explora').onclick=e=>{e.preventDefault();scrollTo({top:$('#inicio').offsetTop,behavior:reduce?'auto':'smooth'})};
+}
+
 export function iniciarPortada(){
+  iniciarGaleria();
   pintarSelector();$$('#picker button').forEach((b,i)=>b.onclick=()=>irA(i));
   precargar(PORTADA[0],pedir);
   addEventListener('scroll',pedir,{passive:true});addEventListener('resize',pedir);addEventListener('hashchange',()=>setTimeout(pedir,50));
-  new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)pedir()}).observe($('#inicio'));
-  /* el primer mueble aparece armándose solo, en unos 2,6 segundos, sin esperar al scroll */
-  if(!reduce){const t0=performance.now()+300,paso=t=>{auto=Math.min(.30,Math.max(0,(t-t0)/2600*.30));pedir();if(auto<.30)requestAnimationFrame(paso)};requestAnimationFrame(paso)}
+  /* el primer mueble se arma solo, en unos 2,6 segundos, la primera vez que la escena aparece en pantalla */
+  let armado=reduce;
+  const armar=()=>{armado=true;const t0=performance.now()+200,paso=t=>{auto=Math.min(.30,Math.max(0,(t-t0)/2600*.30));pedir();if(auto<.30)requestAnimationFrame(paso)};requestAnimationFrame(paso)};
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){if(!armado)armar();pedir()}},{rootMargin:'0px 0px -40% 0px'}).observe($('#inicio'));
+
   pedir();
 }

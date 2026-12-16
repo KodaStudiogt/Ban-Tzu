@@ -1,3 +1,3 @@
 /* Tipografía alojada en el propio sitio (subconjunto latino: español completo). Así la política de seguridad no depende de Google Fonts.
-   Jost: sans geométrica de peso variable (100–900), la única familia de la tienda. */
-@font-face{font-family:'Jost';font-style:normal;font-weight:300 800;font-display:swap;src:url(../../assets/fonts/jost.woff2) format('woff2')}
+   Inter Tight: grotesca de peso variable (400–700), licencia SIL Open Font. Es la única familia de la tienda. */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 700;font-display:swap;src:url(../../assets/fonts/inter-tight.woff2) format('woff2')}

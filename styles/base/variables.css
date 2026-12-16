@@ -1,37 +1,40 @@
 /* Colores, tipografía y medidas de Bán-Tzu.
-   Tres niveles de superficie sin sombras: lienzo (fondo) → arena (paneles) → hueso (tarjetas).
-   Un solo color de acento, el nogal del logo; el dorado queda para la madera y los detalles. */
+   Paleta de la marca: lienzo crema, arena, hueso, café oscuro y el nogal del logo como acento.
+   Estilo editorial: esquinas rectas, letra pequeña en mayúsculas para la navegación y titulares grandes y apretados.
+   Los cielos de atardecer (.cielo) son la única superficie grande de color. */
 :root{
   /* superficies */
   --lienzo:#efe7d8;   /* fondo de la página */
   --arena:#e2d3b9;    /* paneles y escenarios de los muebles */
-  --hueso:#fffaf2;    /* tarjetas, barra y botones blancos */
+  --hueso:#fffaf2;    /* tarjetas, campos y texto sobre fondos oscuros */
   /* texto y acento */
-  --ink:#2b1712;      /* tinta café oscuro: textos, íconos, bordes finos */
-  --nogal:#6e4034;    /* acento único: sellos, tarjeta destacada, precios en oferta */
+  --ink:#2b1712;      /* tinta café oscuro: textos, íconos, bordes */
+  --crema:var(--ink); /* "fuerte": titulares y rellenos activos (botón elegido, chip activo) */
+  --nogal:#6e4034;    /* acento: botón principal, sellos y precios en oferta */
   --dorado:#c9a24a;   /* madera y detalles pequeños, nunca fondos grandes */
   --soft:#6a5246;     /* texto secundario */
-  --line:#d6c4a6;     /* líneas suaves */
+  --line:#d6c4a6;     /* líneas finas */
+  --borde:rgba(43,23,18,.32); /* borde de las cajitas de navegación y botones */
   --ok:#3d7a45;--warn:#9a6a14;--bad:#a8362b;
 
-  /* nombres anteriores, apuntando a la paleta nueva para que el resto de la app no se rompa */
+  /* nombres anteriores, apuntando a la paleta para que el resto de la app no se rompa */
   --paper:var(--lienzo);--white:var(--hueso);--sand:var(--hueso);--sand-2:var(--arena);--ivory:var(--lienzo);
   --gold:var(--dorado);--tan:var(--dorado);--coral:var(--nogal);--teal:var(--nogal);--violet:var(--ink);
   --pink:var(--arena);--lime:var(--arena);--sky:var(--arena);
   --cacao:var(--ink);--choc:var(--nogal);--deep:var(--ink);--cafe-d:var(--ink);--soft-txt:#e9dcc6;
 
-  /* tipografía: una sola familia geométrica, con letras juntas en los títulos */
-  --disp:'Jost','Futura','Century Gothic',system-ui,sans-serif;
+  /* tipografía: una grotesca neutra, apretada en los titulares */
+  --disp:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;
   --body:var(--disp);--script:var(--disp);
-  --track:-.045em;
+  --track:-.04em;
 
   /* medidas */
-  --r:12px;            /* radio de tarjetas y paneles */
+  --r:0px;             /* esquinas rectas */
   --max:1200px;        /* ancho máximo del contenido */
   --gut:16px;          /* margen exterior */
-  --sec:80px;          /* separación entre secciones */
+  --sec:120px;         /* separación entre secciones */
   --pad:24px;          /* relleno de tarjetas */
-  --bar:88px;          /* alto reservado para la barra flotante */
+  --bar:76px;          /* alto reservado para la barra */
   --pop:none;
 }
-@media (max-width:700px){:root{--sec:56px;--pad:18px;--bar:80px}}
+@media (max-width:700px){:root{--sec:72px;--pad:18px;--bar:68px}}
