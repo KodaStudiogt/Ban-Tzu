@@ -5,8 +5,9 @@
 .brand svg{display:block;height:26px;width:auto}
 .brand span{font-size:1.3rem;font-weight:700;letter-spacing:var(--track);color:var(--ink);line-height:1}
 .bar-nav{display:none;gap:.2rem;margin:0 auto}
-.bar-nav button{font-weight:500;padding:.45rem .95rem;border-radius:999px;letter-spacing:-.01em}
-.bar-nav button:hover{background:var(--lienzo)}
+.bar-nav a,.bar-nav button{font-weight:500;padding:.45rem .95rem;border-radius:999px;letter-spacing:-.01em}
+.bar-nav a:hover,.bar-nav button:hover{background:var(--lienzo)}
+.bar-nav a[aria-current]{background:var(--ink);color:var(--hueso)}
 .bar-r{margin-left:auto;display:flex;gap:.1rem}
 @media (min-width:900px){.bar-nav{display:flex}.bar-r{margin-left:0}}
 .ico{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}

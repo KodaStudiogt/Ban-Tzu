@@ -174,4 +174,4 @@ function alVer(el,fn){pendientes.set(el,fn);ioLazy.observe(el)}
 /* Abre o cierra las puertas y cajones de un mueble. */
 function toggleDoors(m,force){if(!m)return false;const on=force??!m.el.classList.contains('open');m.el.classList.toggle('open',on);return on}
 
-export {M,mount,follow,setMat,alVer,lite,toggleDoors,despertar};
+export {M,mount,follow,setMat,alVer,lite,toggleDoors,despertar,apply as aplicar};

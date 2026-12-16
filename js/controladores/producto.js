@@ -24,11 +24,13 @@ function medidas(sz){
 }
 
 let temporizador=null;
-export function abrirProducto(p){
+/* wood (opcional): abre la hoja con ese acabado ya elegido. */
+export function abrirProducto(p,wood){
   clearTimeout(temporizador);
   const sz=sizeOf(p),{user}=estado;
   estado.cur={p,...matOf(p),cm:sz?sz.base:0};estado.qty=1;
   estado.vm=pintarHoja(p,Store.stock(p.id),!!(user&&Store.favs(user.email).includes(p.id)));
+  if(wood){estado.cur.wood=wood;setMat(estado.vm.el,{...matOf(p),wood})}
   muestras('#swW',WOODS,'wood');muestras('#swF',DOORS,'door',true);medidas(sz);refrescarPrecio();
   hoja.showModal();estado.vm.sc=null;despertar();
   temporizador=setTimeout(()=>{if(estado.vm)estadoPuertas(toggleDoors(estado.vm,true))},1500);
