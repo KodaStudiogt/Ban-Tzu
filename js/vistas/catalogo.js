@@ -26,10 +26,10 @@ export function pintarCatalogo(stockDe){
     const p=prod(card.dataset.id),stage=card.querySelector('.stage'),foto=stage.querySelector('.foto');
     let m=null,quitar=0;
     /* si falta la imagen de un mueble nuevo, la tarjeta usa el 3D de siempre */
-    foto.addEventListener('error',()=>{foto.remove();alVer(stage,()=>{const x=mount(stage,p.m,{...matOf(p),k:.8,relief:true,ry:30,rx:-18});follow(card,x,60)})},{once:true});
+    foto.addEventListener('error',()=>{foto.remove();alVer(stage,()=>{const x=mount(stage,p.m,{...matOf(p),k:.94,relief:true,ry:30,rx:-18});follow(card,x,60)})},{once:true});
     const entrar=()=>{
       clearTimeout(quitar);
-      if(!m&&foto.isConnected){m=mount(stage,p.m,{...matOf(p),k:.8,relief:true,ry:30,rx:-18});m.vis=true;follow(card,m,60);m.hover=true;m.base=m.rest;m.tx=m.rest;card.classList.add('vivo')}
+      if(!m&&foto.isConnected){m=mount(stage,p.m,{...matOf(p),k:.94,relief:true,ry:30,rx:-18});m.vis=true;follow(card,m,60);m.hover=true;m.base=m.rest;m.tx=m.rest;card.classList.add('vivo')}
       if(m)requestAnimationFrame(()=>toggleDoors(m,true));
     };
     const salir=()=>{

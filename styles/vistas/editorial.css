@@ -25,8 +25,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
   linear-gradient(180deg,transparent calc(34% - .5px),rgba(255,250,242,.35) 34%,transparent calc(34% + .5px)),
   linear-gradient(180deg,transparent calc(64% - .5px),rgba(255,250,242,.35) 64%,transparent calc(64% + .5px))}
 .escalon{position:absolute;left:22%;right:var(--gut);top:34%;font-size:clamp(2.8rem,6.4vw,6rem);line-height:.88;letter-spacing:-.045em;text-transform:uppercase;color:var(--hueso)}
-.escalon span{display:block;max-width:9ch}
-.escalon span+span{margin:.55em 0 0 30%;max-width:10ch}
+.escalon>span{display:block;max-width:9ch}
+.escalon>span+span{margin:.55em 0 0 30%;max-width:10ch}
 .portada-p{position:absolute;left:22%;bottom:28px;font-size:.8rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso)}
 .explora{position:absolute;right:22%;bottom:28px;font-size:.75rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso);text-decoration:none;opacity:.9}
 .explora:hover{opacity:1}
@@ -88,8 +88,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 #v-home>section{max-width:none;padding:0}
 #v-home>section+section{margin-top:var(--sec)}
 .historia{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px);padding-right:var(--gut)!important}
-.historia-img{aspect-ratio:16/9;display:grid;place-items:end center}
-.historia-img img{width:auto;height:82%;margin-bottom:4%;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(40,20,10,.35))}
+.historia-img{aspect-ratio:16/9;position:relative}
+.historia-img img{position:absolute;inset:6% 8% 4%;width:84%;height:90%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 24px rgba(40,20,10,.35))}
 .historia-t{max-width:440px}
 .historia-t h2{font-size:clamp(1.8rem,3vw,2.6rem);line-height:1}
 .historia-t p{margin:1.2rem 0 1.6rem;color:var(--soft);line-height:1.55}
@@ -169,7 +169,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 /* ============ Celulares ============ */
 @media (max-width:900px){
   .escalon{left:var(--gut);top:30%;font-size:clamp(2.4rem,11vw,3.6rem)}
-  .escalon span+span{margin-left:18%}
+  .escalon>span+span{margin-left:18%}
   .portada-p{left:var(--gut);bottom:64px}
   .explora{right:var(--gut)}
   .reticula{opacity:.6}
