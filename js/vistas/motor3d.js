@@ -43,7 +43,7 @@ function wardrobe(o){
     const base=T+nd*19+2,hc=lowH-base;
     if(hc>20){const yc=y0+base+hc/2;h+=B(58,hc,3,0,yc,z0+1.5,'w')+B(46,hc-14,1.2,0,yc,z0+3.1,'o')}
   }
-  return{R:H+22,html:h};
+  return{R:H+22,W:W+6,D:D+6,H:HH,html:h};
 }
 function alacena(o){
   const W=90,y0=7,D=48,H1=84,Hu=118;HH=y0+H1+Hu+14;_i=0;
@@ -59,7 +59,7 @@ function alacena(o){
   for(let i=0;i<3;i++)h+=B(hw-2*T,1.4,1.4,-hw/2,yu+Hu-T-8-i*14,Du/2-3,'p');
   /* columna derecha: una sola puerta alta de vidrio con marco */
   h+=DOOR(hw-T,Hu-T,W/2-T,yu+Hu/2,Du/2+1.5,'R');
-  return{R:222,html:h};
+  return{R:222,W:W+6,D:D+6,H:HH,html:h};
 }
 function trinchante(o){
   const W=132,y0=7,D=44,H1=82,Hh=104,Dh=30,niche=o.hutch!=='full',nl=o.low||4;HH=y0+H1+Hh+16;_i=0;
@@ -74,7 +74,7 @@ function trinchante(o){
     h+=B(Wh-2*T,hn,1,0,y2+T+hn/2,-Dh/2+3,'m')+B(Wh-2*T-8,2.4,Dh-10,0,y2+Hh*.42-3,-1,'l')+B(Wh-2*T,2,Dh-6,0,y2+T+1,-1,'w');
     h+=ROW(-Wh/2+T,Wh/2-T,4,Hh*.58-T,y2+Hh*.42+(Hh*.58-T)/2,Dh/2+1.5);
   }else h+=ROW(-Wh/2+T,Wh/2-T,4,Hh-T,y2+Hh/2,Dh/2+1.5);
-  return{R:196,html:h};
+  return{R:196,W:W+6,D:D+6,H:HH,html:h};
 }
 function tocador(o){
   const W=112,y0=7,D=42,H=74;HH=y0+H+90;_i=0;
@@ -88,7 +88,7 @@ function tocador(o){
   h+=B(W-6,mh,4,0,my,-D/2+4,'w')+B(W-18,mh-14,1.4,0,my,-D/2+6.4,'m');
   for(let i=0;i<8;i++)h+=B(4.5,4.5,4.5,-W/2+12+i*(W-24)/7,my+mh/2-4,-D/2+8,'l');
   for(let i=0;i<4;i++)h+=B(4.5,4.5,4.5,-W/2+7,my-mh/2+10+i*18,-D/2+8,'l')+B(4.5,4.5,4.5,W/2-7,my-mh/2+10+i*18,-D/2+8,'l');
-  return{R:176,html:h};
+  return{R:176,W:W+6,D:D+6,H:HH,html:h};
 }
 const MODELS={ropero:wardrobe,alacena,trinchante,tocador};
 
@@ -111,11 +111,21 @@ function mount(stage,key,o={}){
   const el=document.createElement('div');el.className='mdl'+(o.build?' build':'');el.innerHTML=def.html;setMat(el,o);
   stage.appendChild(el);
   const ry0=o.ry??(20+Math.random()*60);
-  const m={el,stage,R:def.R,uses:def.uses||'wo',k:o.k||.62,ry:ry0,rest:ry0,rx:o.rx??-20,rxT:-20,tx:ry0,pop:0,sx:o.sx||1,relief:!!o.relief,speed:o.speed??.35,hover:false,drag:false,vis:false,static:!!o.static,done:false,sc:null};
+  const m={el,stage,R:def.R,W:def.W,D:def.D,H:def.H,uses:def.uses||'wo',k:o.k||.86,ry:ry0,rest:ry0,rx:o.rx??-20,rxT:-20,tx:ry0,pop:0,sx:o.sx||1,relief:!!o.relief,speed:o.speed??.35,hover:false,drag:false,vis:false,static:!!o.static,done:false,sc:null};
   stage.__m=m;M.add(m);io.observe(stage);despertar();return m;
 }
+/* Encuadre: escala para que el mueble entero quepa en su escenario, gire hacia donde gire.
+   De frente ocupa su ancho; al girar, hasta la diagonal de su planta. Visto desde arriba (rx), a la altura se suma
+   la profundidad que asoma por encima. Se toma el peor caso y un margen por la perspectiva y el acercamiento al pasar el mouse. */
+function encuadre(m,w,h){
+  const W=(m.W||m.R*.7)*m.sx,D=m.D||m.R*.3,H=m.H||m.R,planta=Math.hypot(W,D);
+  const a=Math.min(40,Math.abs(m.rx)+8)*Math.PI/180,alto=H*Math.cos(a)+planta*Math.sin(a);
+  /* a lo ancho, más margen: las puertas abiertas sobresalen a los lados */
+  const zoom=m.relief?1.12:1;
+  return Math.min(w*m.k/(planta*1.2*zoom),h*m.k/(alto*1.08*zoom));
+}
 function apply(m){
-  if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=Math.min(w,h)*m.k/m.R;m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
+  if(m.sc==null){const w=m.stage.clientWidth,h=m.stage.clientHeight;if(!w||!h)return;m.sc=encuadre(m,w,h);m.stage.style.perspective=Math.max(w,h)*3.2+'px'}
   const ry=m.ry;
   m.el.style.transform=`translate3d(0,${(-16*m.pop).toFixed(1)}px,${(110*m.pop).toFixed(1)}px) scale(${m.sc}) rotateX(${m.rx}deg) rotateY(${ry}deg) scale3d(${m.sx},1,1)`;
   /* Sombreado por cara. Se redondea a pasos de 0.04 y solo se escribe si cambió: cambiar estas variables obliga a repintar

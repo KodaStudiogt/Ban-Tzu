@@ -10,6 +10,7 @@ import {abrirCuenta,cerrarSesion} from './autenticacion.js';
 import {abrirCarrito} from './carrito.js';
 import {mostrarPanelComprador} from './cuenta.js';
 import {mostrarPanelAdmin} from './admin.js';
+import {conTransicion} from './animaciones.js';
 
 const esAdmin=()=>estado.user&&estado.user.role==='admin';
 
@@ -19,9 +20,14 @@ export function route(){
   if(h===RUTAS.cuenta){if(user)v=esAdmin()?'admin':'account';else{estado.pendingNav=RUTAS.cuenta;abrirCuenta('in','Ingresa para ver tus compras')}}
   if(h===RUTAS.admin){if(esAdmin())v='admin';else{estado.pendingNav=RUTAS.admin;abrirCuenta('in','Ingresa como administrador')}}
   if(PAGINAS[h])v=PAGINAS[h];
-  mostrarVista(v);
-  if(v==='account')mostrarPanelComprador();
-  if(v==='admin')mostrarPanelAdmin();
+  const cambiar=()=>{
+    mostrarVista(v);
+    if(v==='account')mostrarPanelComprador();
+    if(v==='admin')mostrarPanelAdmin();
+  };
+  /* Si cambia de página, con cortina; si es la misma, directo. */
+  const antes=document.querySelector('.view.on');
+  if(antes&&antes.id!=='v-'+v)conTransicion(cambiar);else cambiar();
 }
 export const irASeccion=k=>nav(RUTAS[k]||RUTAS.inicio);
 const irAMiPanel=()=>nav(esAdmin()?RUTAS.admin:RUTAS.cuenta);

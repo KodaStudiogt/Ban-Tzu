@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="styles/vistas/tienda.css">
 <link rel="stylesheet" href="styles/vistas/legal.css">
 <link rel="stylesheet" href="styles/vistas/editorial.css">
+<link rel="stylesheet" href="styles/componentes/animaciones.css">
 <!-- Todos los módulos de la app se piden a la vez, sin esperar a descubrir cada import (tests/revisar-sintaxis.mjs revisa que la lista esté completa).
      Quedan fuera almacen-local.js y datos/demo.js, que solo usan las pruebas. -->
 <link rel="modulepreload" href="js/principal.js">
@@ -62,8 +63,12 @@
 <link rel="modulepreload" href="js/controladores/portada.js">
 <link rel="modulepreload" href="js/controladores/producto.js">
 <link rel="modulepreload" href="js/controladores/vuelo.js">
+<link rel="modulepreload" href="js/controladores/animaciones.js">
+<link rel="modulepreload" href="js/vistas/partir.js">
 </head>
 <body>
+<!-- Pantalla de carga: "Muebles" y "Bán-Tzu" se separan del logo y la cortina sube (js/controladores/animaciones.js) -->
+<div id="precarga" aria-hidden="true"><div class="pc-in"><span class="pc-l">Muebles</span><svg viewBox="0 0 36 26" aria-hidden="true"><path d="M2 20 Q16 6 34 3 L34 8 Q18 11 5 24Z"/><path d="M8 24 Q20 11 34 9 L34 14 Q22 16 12 25Z"/><path d="M15 25 Q26 16 34 15 L34 20 Q27 21 19 26Z"/></svg><span class="pc-r">Bán-Tzu</span></div><b class="pc-n"><span id="pcN">0</span>%</b><i class="pc-barra"></i></div>
 
 <!-- barra superior -->
 <header class="bar" id="bar">
@@ -92,7 +97,7 @@
 <div class="view" id="v-home">
   <!-- Portada: taller en tonos de madera con aserrín y virutas que se mueven al bajar, titular escalonado y una retícula fina. -->
   <section class="cielo portada" aria-labelledby="titulo">
-    <div class="reticula" aria-hidden="true"></div>
+    <div class="reticula" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <h1 id="titulo" class="escalon"><span>Lujo y comodidad</span><span>hechos a tu medida</span></h1>
     <p class="portada-p">Fabricamos muebles en Guatemala desde 1990.</p>
     <a class="explora" href="#inicio">Baja para explorar</a>
@@ -103,14 +108,14 @@
     <div class="vuelo-fija">
       <div class="vuelo-t">
         <p class="proceso-k">— Hecho a la medida</p>
-        <h2 id="vTitulo">El mueble justo para tu espacio.</h2>
-        <p>Eliges ancho, puertas y acabado. Lo giras, lo abres y compruebas que cabe antes de pedirlo.</p>
+        <h2 id="vTitulo" data-anim="titulo">El mueble justo para tu espacio.</h2>
+        <p data-anim="parrafo">Eliges ancho, puertas y acabado. Lo giras, lo abres y compruebas que cabe antes de pedirlo.</p>
       </div>
       <canvas class="vuelo-c" id="vueloC" width="720" height="720" role="img" aria-label="Trinchante Mabel girando y abriendo sus puertas"></canvas>
       <ul class="vuelo-datos" aria-label="Datos del Trinchante Mabel">
-        <li><b>Vitrina con espejo</b><span>Puertas de vidrio y fondo espejo</span></li>
-        <li><b>4 cajones</b><span>Corredera metálica</span></li>
-        <li><b>132 × 44 × 190 cm</b><span>Medida estándar, o la tuya</span></li>
+        <li data-anim="cuadro"><b>Vitrina con espejo</b><span>Puertas de vidrio y fondo espejo</span></li>
+        <li data-anim="cuadro"><b>4 cajones</b><span>Corredera metálica</span></li>
+        <li data-anim="cuadro"><b>132 × 44 × 190 cm</b><span>Medida estándar, o la tuya</span></li>
       </ul>
     </div>
   </section>
@@ -142,8 +147,8 @@
   <section class="historia" aria-labelledby="hTitulo">
     <div class="cielo historia-img"><img src="assets/img/muebles/zambra.webp" alt="" loading="lazy" width="460" height="460"></div>
     <div class="historia-t">
-      <h2 id="hTitulo">Del tablero a tu casa, sin intermediarios</h2>
-      <p>Cortamos, tallamos con CNC, ensamblamos y colocamos espejos y vidrio en nuestro propio taller. Por eso podemos hacer cada mueble a la medida de tu espacio.</p>
+      <h2 id="hTitulo" data-anim="titulo">Del tablero a tu casa, sin intermediarios</h2>
+      <p data-anim="parrafo">Cortamos, tallamos con CNC, ensamblamos y colocamos espejos y vidrio en nuestro propio taller. Por eso podemos hacer cada mueble a la medida de tu espacio.</p>
       <a class="caja" href="#fabrica">Conocer el taller <i aria-hidden="true">↗</i></a>
     </div>
   </section>
@@ -159,15 +164,17 @@
   <section class="mundo" id="mundo" aria-labelledby="mTitulo">
     <h2 id="mTitulo" class="enfoca"><span>El mundo</span><svg viewBox="0 0 36 26" aria-hidden="true"><path d="M2 20 Q16 6 34 3 L34 8 Q18 11 5 24Z"/><path d="M8 24 Q20 11 34 9 L34 14 Q22 16 12 25Z"/><path d="M15 25 Q26 16 34 15 L34 20 Q27 21 19 26Z"/></svg><span>Bán-Tzu</span></h2>
     <div class="mundo-cols">
-      <div><h3>Fabricado en Guatemala</h3><p>Todo el proceso pasa en nuestro taller, desde 1990.</p></div>
-      <div><h3>Diseñado a tu medida</h3><p>Acabado, puertas y medida los eliges tú, con precio al momento.</p></div>
-      <div><h3>Cerca de ti</h3><p>Compra aquí, por Messenger o en Comercial EDEN.</p></div>
+      <div data-anim="cuadro"><h3>Fabricado en Guatemala</h3><p>Todo el proceso pasa en nuestro taller, desde 1990.</p></div>
+      <div data-anim="cuadro"><h3>Diseñado a tu medida</h3><p>Acabado, puertas y medida los eliges tú, con precio al momento.</p></div>
+      <div data-anim="cuadro"><h3>Cerca de ti</h3><p>Compra aquí, por Messenger o en Comercial EDEN.</p></div>
     </div>
   </section>
 
   <!-- Cierre -->
   <section class="cielo cierre" aria-labelledby="cTitulo">
-    <h2 id="cTitulo">Hecho a tu medida.<br>Listo para tu casa.</h2>
+    <div class="cierre-fondo" aria-hidden="true"></div>
+    <div class="reticula" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h2 id="cTitulo" data-anim="titulo">Hecho a tu medida.<br>Listo para tu casa.</h2>
     <a class="caja oscura" id="heroQuote" href="https://m.me/mueblesbantzugt" target="_blank" rel="noopener">Cotizar por Messenger <i aria-hidden="true">↗</i></a>
   </section>
 </div>
@@ -176,7 +183,7 @@
 <div class="view pagina" id="v-sala">
   <section class="sala" id="inventario">
     <div class="inv-head">
-      <h2>Nuestra sala</h2>
+      <h2 data-anim="titulo">Nuestra sala</h2>
       <p class="script">Toca un mueble para abrirlo, personalizarlo y cotizarlo.</p>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por sección"></div>
     </div>
@@ -193,12 +200,12 @@
 <!-- ================= ASÍ LO VIVES ================= -->
 <div class="view pagina" id="v-como">
   <section class="how" id="como">
-    <h2>Así lo vives</h2>
+    <h2 data-anim="titulo">Así lo vives</h2>
     <ol class="steps">
-      <li><b>1</b><h3>Explora en 3D</h3><p>Gira el mueble, ábrelo y mira cómo es por dentro, como en la sala de exhibición.</p></li>
-      <li><b>2</b><h3>Hazlo tuyo</h3><p>Elige acabado, tipo de puertas y medida. El precio cambia al momento.</p></li>
-      <li><b>3</b><h3>Comprueba que cabe</h3><p>Escribe el ancho de tu pared y te decimos si entra y cuánto sobra.</p></li>
-      <li><b>4</b><h3>Pídelo o cotiza</h3><p>Agrégalo al carrito o cotiza directo por Messenger con tu configuración lista.</p></li>
+      <li data-anim="cuadro"><b>1</b><h3>Explora en 3D</h3><p>Gira el mueble, ábrelo y mira cómo es por dentro, como en la sala de exhibición.</p></li>
+      <li data-anim="cuadro"><b>2</b><h3>Hazlo tuyo</h3><p>Elige acabado, tipo de puertas y medida. El precio cambia al momento.</p></li>
+      <li data-anim="cuadro"><b>3</b><h3>Comprueba que cabe</h3><p>Escribe el ancho de tu pared y te decimos si entra y cuánto sobra.</p></li>
+      <li data-anim="cuadro"><b>4</b><h3>Pídelo o cotiza</h3><p>Agrégalo al carrito o cotiza directo por Messenger con tu configuración lista.</p></li>
     </ol>
   </section>
 </div>
@@ -208,7 +215,7 @@
   <section class="made" id="fabrica">
     <div class="made-panel">
       <div class="made-in">
-        <h2>Así nace un mueble Bán-Tzu</h2>
+        <h2 data-anim="titulo">Así nace un mueble Bán-Tzu</h2>
         <p>Somos fabricantes desde 1990. Del tablero al mueble terminado, todo pasa en nuestro taller en Guatemala: cortamos, tallamos con CNC, ensamblamos y colocamos espejos y vidrio. También nos encuentras en Comercial EDEN.</p>
         <div class="made-links"><a class="btn sm" href="https://www.facebook.com/mueblesbantzugt" target="_blank" rel="noopener">Más en Facebook</a><a class="btn sm line" href="https://www.instagram.com/mueblesbantzu/" target="_blank" rel="noopener">Más en Instagram</a></div>
       </div>
@@ -224,10 +231,10 @@
       </div>
     </div>
     <ul class="made-list">
-      <li><b>35+ años</b><span>fabricando en Guatemala, desde 1990.</span></li>
-      <li><b>Melamina y MDF</b><span>Tableros resistentes que duran años.</span></li>
-      <li><b>Tallado CNC</b><span>Paneles y puertas con detalle de ebanistería.</span></li>
-      <li><b>A tu medida</b><span>Puertas y proyectos especiales a pedido.</span></li>
+      <li data-anim="cuadro"><b>35+ años</b><span>fabricando en Guatemala, desde 1990.</span></li>
+      <li data-anim="cuadro"><b>Melamina y MDF</b><span>Tableros resistentes que duran años.</span></li>
+      <li data-anim="cuadro"><b>Tallado CNC</b><span>Paneles y puertas con detalle de ebanistería.</span></li>
+      <li data-anim="cuadro"><b>A tu medida</b><span>Puertas y proyectos especiales a pedido.</span></li>
     </ul>
   </section>
 </div>

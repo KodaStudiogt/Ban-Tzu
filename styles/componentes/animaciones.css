@@ -1,0 +1,100 @@
+/* Animaciones de la página (las controla js/controladores/animaciones.js).
+   Casi todo son transiciones de CSS que se disparan una vez con una clase (.listo en <html>, .visto en cada bloque),
+   así que cuando terminan no queda nada corriendo. */
+
+/* ============ Pantalla de carga ============ */
+#precarga{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--ink);color:var(--hueso);pointer-events:none;
+  clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1) .3s;
+  animation:pc-seguro 0s 4s forwards} /* por si el código no carga: nunca tapa la página más de 4 s */
+@keyframes pc-seguro{to{visibility:hidden}}
+.pc-in{display:flex;align-items:center;gap:.55em;font-size:clamp(1.3rem,3vw,2.3rem);font-weight:600;letter-spacing:-.02em;text-transform:uppercase}
+.pc-in svg{height:1.05em;width:auto;transition:transform .7s cubic-bezier(.76,0,.24,1),opacity .5s}
+.pc-in svg path:nth-child(1){fill:#a98669}.pc-in svg path:nth-child(2){fill:#c9ae80}.pc-in svg path:nth-child(3){fill:var(--hueso)}
+.pc-l,.pc-r{display:inline-block;transition:transform .8s cubic-bezier(.76,0,.24,1),opacity .6s}
+.pc-n{position:absolute;right:var(--gut);bottom:26px;font-size:.75rem;font-weight:600;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.pc-barra{position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--dorado);transform-origin:0 50%;transform:scaleX(var(--v,0))}
+#precarga.fin{clip-path:inset(0 0 100% 0)}
+#precarga.fin .pc-l{transform:translateX(-28vw);opacity:0}
+#precarga.fin .pc-r{transform:translateX(28vw);opacity:0}
+#precarga.fin .pc-in svg{transform:scale(.5) rotate(-20deg);opacity:0}
+
+/* ============ Portada ============ */
+/* Retícula: cuatro líneas finas. En la portada se trazan desde el centro al cargar. */
+.reticula{background:none}
+.reticula i{position:absolute;display:block;background:rgba(255,250,242,.35)}
+.reticula i:nth-child(1),.reticula i:nth-child(2){top:0;bottom:0;width:1px}
+.reticula i:nth-child(3),.reticula i:nth-child(4){left:0;right:0;height:1px}
+.reticula i:nth-child(1){left:var(--x1,22%)}.reticula i:nth-child(2){left:var(--x2,78%)}
+.reticula i:nth-child(3){top:var(--y1,34%)}.reticula i:nth-child(4){top:var(--y2,64%)}
+.portada .reticula i{transition:transform 1.4s cubic-bezier(.76,0,.24,1) .15s}
+html:not(.listo) .portada .reticula i:nth-child(-n+2){transform:scaleY(0)}
+html:not(.listo) .portada .reticula i:nth-child(n+3){transform:scaleX(0)}
+
+/* Titular: las letras salen juntas del centro y se acomodan, cada una a su ritmo. */
+#titulo .pw,#titulo .pm,#titulo .pc{display:inline-block}
+#titulo .pw{white-space:nowrap}
+html.listo #titulo .pc{transition:transform 1.1s cubic-bezier(.87,0,.13,1) calc(.5s + var(--j,0)*.02s),opacity .6s ease calc(var(--az,0)*.4s)}
+html:not(.listo) #titulo .pc{transform:translate(var(--dx,0),var(--dy,0));opacity:0}
+.portada-p,.explora{transition:opacity .8s 1.4s,translate .9s cubic-bezier(.16,1,.3,1) 1.4s}
+html:not(.listo) .portada-p{opacity:0;translate:0 1em}
+html:not(.listo) .explora{translate:0 1.5em}
+
+/* ============ Títulos, párrafos y recuadros que aparecen ============ */
+[data-anim] .pw{display:inline-block;white-space:nowrap}
+[data-anim] .pm{display:inline-block;vertical-align:top}
+[data-anim=titulo] .pm{overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+[data-anim=titulo] .pc{display:inline-block;transform:translateY(1.2em);transition:transform .75s cubic-bezier(.16,1,.3,1) calc(var(--i)*.03s)}
+[data-anim=titulo].visto .pc{transform:none}
+[data-anim=parrafo] .pw{opacity:0;transition:opacity .5s ease calc(.15s + var(--i)*.022s)}
+[data-anim=parrafo].visto .pw{opacity:1}
+
+/* Recuadro: el marco crece desde el centro, se encienden las esquinas y luego entra el texto. */
+[data-anim=cuadro]{position:relative}
+.marco{position:absolute;inset:0;pointer-events:none}
+.marco::before{content:'';position:absolute;inset:0;border:1px solid var(--borde);transform:scale(0);transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.marco i{position:absolute;width:5px;height:5px;background:var(--nogal);opacity:0;transition:opacity .25s}
+.marco i:nth-child(1){left:-2px;top:-2px}.marco i:nth-child(2){right:-2px;top:-2px;transition-delay:.08s}
+.marco i:nth-child(3){right:-2px;bottom:-2px;transition-delay:.16s}.marco i:nth-child(4){left:-2px;bottom:-2px;transition-delay:.24s}
+[data-anim=cuadro].visto .marco::before{transform:none}
+[data-anim=cuadro].visto .marco i{opacity:1;transition-duration:.25s}
+[data-anim=cuadro].visto .marco i:nth-child(1){transition-delay:.45s}
+[data-anim=cuadro] .pc{opacity:0;transition:opacity .35s ease calc(.3s + var(--i)*.025s)}
+[data-anim=cuadro] .pw{transition:opacity .45s ease calc(.5s + var(--i)*.02s)}
+[data-anim=cuadro]>p .pw,[data-anim=cuadro]>span .pw{opacity:0}
+[data-anim=cuadro].visto .pc,[data-anim=cuadro].visto>p .pw,[data-anim=cuadro].visto>span .pw{opacity:1}
+.mundo-cols>[data-anim=cuadro]{padding:20px}
+.mundo-cols>[data-anim=cuadro] h3{border-top:0;padding-top:0}
+
+/* Etapas 00–04: la activa se subraya con una línea que crece. */
+.etapas li{position:relative}
+.etapas li::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.etapas li.on::after{transform:none}
+
+/* ============ Cierre ============ */
+/* El fondo de madera se acerca al bajar y la retícula se abre desde el centro hasta enmarcar el titular. */
+.cierre{overflow:hidden;isolation:isolate}
+.cierre>.cierre-fondo{position:absolute;inset:0;z-index:-1;background:inherit;transform:scale(var(--z,1));will-change:transform}
+.cierre>.reticula{position:absolute;inset:0;opacity:var(--g,0)}
+.cierre .reticula i{background:rgba(255,250,242,.45)}
+
+/* ============ Texto que gira en menú y botones ============ */
+.flip{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25}
+.fl{display:inline-block;white-space:pre;text-shadow:0 1.25em currentColor;transition:transform .5s cubic-bezier(.76,0,.24,1) calc(var(--i)*.018s)}
+:is(a,button):is(:hover,:focus-visible)>.flip .fl{transform:translateY(-1.25em)}
+
+/* ============ Cambio de página ============ */
+#bar{view-transition-name:barra}
+::view-transition-old(root){animation:vt-sale .5s cubic-bezier(.76,0,.24,1) both}
+::view-transition-new(root){animation:vt-entra .65s cubic-bezier(.76,0,.24,1) both}
+@keyframes vt-sale{to{opacity:.4;transform:translateY(-5vh)}}
+@keyframes vt-entra{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+
+/* ============ Sin animaciones ============ */
+@media (prefers-reduced-motion:reduce){
+  #precarga{display:none}
+  #titulo .pc,[data-anim] .pc,[data-anim] .pw,.portada-p,.explora,.reticula i{transform:none!important;translate:none!important;opacity:1!important;transition:none!important}
+  .marco::before{transform:none;transition:none}.marco i{opacity:1;transition:none}
+  .fl{transition:none}
+  .cierre>.reticula{opacity:.6}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}

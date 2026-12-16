@@ -5,6 +5,7 @@
 import {$,$$} from './dom.js';
 import {esc,Q} from './formato.js';
 import {prod,TINT,WOODS} from '../modelos/catalogo.js';
+const reduceMov=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export const PORTADA=['zambra','mabel','santaelena','kala'];
 /* Una línea por mueble bajo su nombre en grande. */
@@ -54,7 +55,8 @@ export function pintarAvance(c,siguiente){
   const texto=c.fase==='armado'?ETAPAS[i][1]:c.fase==='vuelta'?'Míralo por todos lados':c.fase==='abre'||c.fase==='abierto'?'Ábrelo y míralo por dentro':
     c.fase==='cierra'?'Listo para tu casa':siguiente?`Se desarma. Sigue: ${siguiente}`:'Listo para tu casa';
   $('#obraN').textContent=n;
-  const f=$('#obraF');if(f.textContent!==texto)f.textContent=texto;
+  const f=$('#obraF');
+  if(f.textContent!==texto){f.textContent=texto;if(!reduceMov)f.animate([{transform:'translateY(.45em)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.16,1,.3,1)'})}
   $$('#taller .etapas li').forEach((li,j)=>li.classList.toggle('on',j===i));
   $('#taller').classList.toggle('listo',n>=100);
 }
@@ -82,6 +84,9 @@ export function pintarGaleria(lista){
   $('#galMinis').innerHTML=lista.map((p,j)=>`<button aria-pressed="${j===0}" aria-label="${esc(p.n)}"><img src="assets/img/muebles/${p.id}.webp" alt="" width="64" height="64" loading="lazy"></button>`).join('');
 }
 export function mostrarEnGaleria(p){
-  $('#galImg').src=`assets/img/muebles/${p.id}.webp`;$('#galImg').alt=p.n;
+  const img=$('#galImg'),nueva=`assets/img/muebles/${p.id}.webp`,cambia=!img.src.endsWith(nueva);
+  img.src=nueva;img.alt=p.n;
+  /* la imagen nueva entra con una cortina de izquierda a derecha */
+  if(cambia&&!reduceMov)img.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:700,easing:'cubic-bezier(.76,0,.24,1)'});
   $('#galPie').innerHTML=`<b>${esc(p.n)}</b><span>${Q(p.p)}</span>`;
 }

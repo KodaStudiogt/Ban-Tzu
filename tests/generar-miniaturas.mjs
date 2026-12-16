@@ -30,7 +30,7 @@ for(const id of ids){
   await p.evaluate(async id=>{
     const {prod,matOf}=await import('/js/modelos/catalogo.js');const {mount}=await import('/js/vistas/motor3d.js');
     const caja=document.querySelector('#foto');caja.innerHTML='<div class="stage"></div>';
-    const x=prod(id);mount(caja.firstChild,x.m,{...matOf(x),k:.8,ry:30,rx:-18,static:true}).vis=true;
+    const x=prod(id);mount(caja.firstChild,x.m,{...matOf(x),k:.94,ry:30,rx:-18,static:true}).vis=true;
   },id);
   await p.waitForTimeout(300);
   const png=await p.locator('#foto').screenshot({omitBackground:true});
