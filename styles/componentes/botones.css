@@ -1,12 +1,16 @@
-/* Botones: píldoras. Relleno nogal (principal), hueso con borde fino (secundario) y botón de cerrar (.x). */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px;padding:.75rem 1.5rem;border-radius:999px;border:1px solid var(--ink);background:var(--hueso);color:var(--ink);font-weight:600;font-size:.98rem;letter-spacing:-.01em;text-decoration:none;transition:background .2s,color .2s,transform .15s}
-.btn:hover{background:var(--ink);color:var(--hueso)}
-.btn:active{transform:scale(.97)}
-.btn.tan,.btn.deep{background:var(--nogal);border-color:var(--nogal);color:var(--hueso)}
-.btn.tan:hover,.btn.deep:hover{background:var(--ink);border-color:var(--ink)}
+/* Botones: rectángulos con letra pequeña en mayúsculas. Hueso con borde fino (normal), nogal (principal),
+   café oscuro (.oscura, sobre los cielos) y cerrar (.x). */
+.btn,.caja{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:42px;padding:.65rem 1.2rem;border-radius:0;border:1px solid var(--borde);background:var(--hueso);color:var(--ink);font-weight:600;font-size:.78rem;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.btn:hover,.caja:hover{background:var(--ink);border-color:var(--ink);color:var(--hueso)}
+.btn:active,.caja:active{transform:translateY(1px)}
+.caja i{font-style:normal;font-size:.9rem}
+.btn.tan,.btn.deep,.caja.clara{background:var(--nogal);border-color:var(--nogal);color:var(--hueso)}
+.btn.tan:hover,.btn.deep:hover,.caja.clara:hover{background:var(--ink);border-color:var(--ink)}
+.caja.oscura{background:var(--ink);border-color:var(--ink);color:var(--hueso);min-height:56px;padding:1rem 1.8rem}
+.caja.oscura:hover{background:var(--nogal);border-color:var(--nogal)}
 .btn.line{background:transparent}
-.btn.sm{min-height:38px;padding:.45rem 1.1rem;font-size:.9rem}
+.btn.sm{min-height:36px;padding:.45rem 1rem}
 .btn.grow{flex:1}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--hueso);color:var(--ink);border:1px solid var(--line);font-size:1rem;flex:none}
+.x{width:40px;height:40px;border-radius:0;display:grid;place-items:center;background:var(--hueso);color:var(--ink);border:1px solid var(--line);font-size:1rem;flex:none}
 .x:hover{border-color:var(--ink)}

@@ -1,18 +1,20 @@
-/* Barra superior: una tarjeta hueso que flota sobre el lienzo, separada de los bordes. */
-.bar{position:fixed;top:12px;left:var(--gut);right:var(--gut);max-width:var(--max);margin:0 auto;z-index:40;height:60px;display:flex;align-items:center;gap:.4rem;padding:0 .6rem;background:var(--hueso);border-radius:var(--r);transition:box-shadow .3s}
-.bar.scrolled{box-shadow:0 0 0 1px var(--line)}
-.brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;margin-left:.2rem}
-.brand svg{display:block;height:26px;width:auto}
-.brand span{font-size:1.3rem;font-weight:700;letter-spacing:var(--track);color:var(--ink);line-height:1}
-.bar-nav{display:none;gap:.2rem;margin:0 auto}
-.bar-nav a,.bar-nav button{font-weight:500;padding:.45rem .95rem;border-radius:999px;letter-spacing:-.01em}
-.bar-nav a:hover,.bar-nav button:hover{background:var(--lienzo)}
-.bar-nav a[aria-current]{background:var(--ink);color:var(--hueso)}
-.bar-r{margin-left:auto;display:flex;gap:.1rem}
-@media (min-width:900px){.bar-nav{display:flex}.bar-r{margin-left:0}}
-.ico{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
-.ico:hover,.burger:hover{background:var(--lienzo)}
-.ico svg,.fav svg{width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ico b{position:absolute;top:3px;right:1px;min-width:19px;height:19px;border-radius:10px;background:var(--nogal);color:var(--hueso);font-size:.72rem;display:grid;place-items:center;padding:0 5px}
-.burger{width:44px;height:44px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
-.burger i{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
+/* Barra superior: sin fondo sobre la portada; al bajar toma el crema de la página. Páginas en cajitas con borde fino. */
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;height:64px;display:flex;align-items:center;gap:.6rem;padding:0 var(--gut);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.bar.scrolled{background:rgba(239,231,216,.94);border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:.5rem;text-decoration:none}
+.brand svg{display:block;height:24px;width:auto}
+.brand span{font-size:1.25rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);line-height:1}
+.bar-nav{display:none;gap:4px;margin-left:1.2rem}
+.bar-nav a,.bar-nav button{font-weight:600;font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;padding:.35rem .55rem;border:1px solid var(--borde);color:var(--ink)}
+.bar-nav a:hover,.bar-nav button:hover{border-color:var(--ink);background:rgba(255,250,242,.5)}
+.bar-nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--hueso)}
+.bar-r{margin-left:auto;display:flex;align-items:center;gap:.1rem}
+.bar-cot{min-height:32px;padding:.35rem .8rem;margin-right:.4rem}
+@media (min-width:900px){.bar-nav{display:flex}}
+@media (max-width:560px){.bar-cot{display:none}}
+.ico{position:relative;width:42px;height:42px;display:grid;place-items:center}
+.ico:hover,.burger:hover{background:rgba(255,250,242,.5)}
+.ico svg,.fav svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ico b{position:absolute;top:3px;right:1px;min-width:18px;height:18px;background:var(--nogal);color:var(--hueso);font-size:.7rem;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.burger{width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.burger i{display:block;width:20px;height:1.5px;background:var(--ink)}

@@ -5,7 +5,9 @@ import {iniciarPortada} from './portada.js';
 import {iniciarCatalogo} from './catalogo.js';
 import {iniciarBusquedaFoto} from './busqueda-foto.js';
 import {iniciarEfectos} from './efectos.js';
+import {iniciarVuelo} from './vuelo.js';
+import {iniciarAserrin} from '../vistas/aserrin.js';
 
 export function iniciarInicio(){
-  iniciarPortada();iniciarCatalogo();iniciarBusquedaFoto();iniciarEfectos();
+  iniciarAserrin();iniciarPortada();iniciarVuelo();iniciarCatalogo();iniciarBusquedaFoto();iniciarEfectos();
 }

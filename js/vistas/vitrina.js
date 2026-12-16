@@ -37,6 +37,7 @@ export function precargar(id,listo){
   for(let k=0;k<4;k++)sig(); /* cuatro descargas a la vez */
 }
 /* El cuadro pedido o, mientras llega, el más cercano que ya esté cargado. */
+export function cuadro(id,n){return cercano(id,n)}
 function cercano(id,n){const L=cuadros[id];if(!L)return null;for(let d=0;d<TOTAL;d++){if(L[n-d])return L[n-d];if(L[n+d])return L[n+d]}return null}
 
 let ultimo='';
@@ -54,7 +55,7 @@ export function pintarAvance(c,siguiente){
     c.fase==='cierra'?'Listo para tu casa':siguiente?`Se desarma. Sigue: ${siguiente}`:'Listo para tu casa';
   $('#obraN').textContent=n;
   const f=$('#obraF');if(f.textContent!==texto)f.textContent=texto;
-  $$('#obra .obra-bar li').forEach((li,j)=>li.classList.toggle('on',j<=i&&n>0));
+  $$('#taller .etapas li').forEach((li,j)=>li.classList.toggle('on',j===i));
   $('#taller').classList.toggle('listo',n>=100);
 }
 
@@ -68,10 +69,19 @@ export function pintarFicha(i){
   $('#taller').style.setProperty('--tint',TINT[p.id]);
   $('#escenaTitulo').innerHTML=`${esc(p.n.replace(/^\S+ /,''))}<small>${esc(LEMA[p.id]||p.dim)}</small>`;$('#secuencia').setAttribute('aria-label',p.n+' armándose');
   card.classList.add('swap');setTimeout(()=>card.classList.remove('swap'),260);
-  card.innerHTML=`${p.seal?`<span class="pill">${esc(p.seal)}</span>`:''}<h2>${esc(p.n)}</h2><small>${esc(p.dim)}</small>
-    <div class="acab"><p>Acabados</p><div class="acab-sw" role="group" aria-label="Elegir acabado y personalizar">${WOODS.map(([n,c],j)=>`<button style="--c:${c}" data-c="${c}" aria-pressed="${j===(p.w??0)}" aria-label="Personalizar en ${n}" title="${n}"></button>`).join('')}</div><span class="acab-n">${esc(WOODS[p.w??0][0])}</span></div>
+  card.innerHTML=`<p class="hc-k">${esc(p.seal||'En el taller')}</p><h3>${esc(p.n)}</h3>
     <p class="hc-price"><span class="price">${Q(p.p)}</span>${p.old?`<span class="old">${Q(p.old)}</span>`:''}</p>
-    <button class="btn" id="heroSee">Personalizar</button>`;
+    <div class="acab-sw" role="group" aria-label="Elegir acabado y personalizar">${WOODS.map(([n,c],j)=>`<button style="--c:${c}" data-c="${c}" aria-pressed="${j===(p.w??0)}" aria-label="Personalizar en ${n}" title="${n}"></button>`).join('')}</div>
+    <button class="caja clara" id="heroSee">Personalizar <i aria-hidden="true">↗</i></button>`;
   return p;
 }
 export {TOTAL};
+
+/* Galería: una imagen grande del mueble elegido y miniaturas de la sala. */
+export function pintarGaleria(lista){
+  $('#galMinis').innerHTML=lista.map((p,j)=>`<button aria-pressed="${j===0}" aria-label="${esc(p.n)}"><img src="assets/img/muebles/${p.id}.webp" alt="" width="64" height="64" loading="lazy"></button>`).join('');
+}
+export function mostrarEnGaleria(p){
+  $('#galImg').src=`assets/img/muebles/${p.id}.webp`;$('#galImg').alt=p.n;
+  $('#galPie').innerHTML=`<b>${esc(p.n)}</b><span>${Q(p.p)}</span>`;
+}
