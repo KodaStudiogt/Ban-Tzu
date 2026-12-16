@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {iniciarServidor} from './servidor.mjs';
 
 export const MUEBLES=['zambra','mabel','santaelena','kala'];
-const LADO=360,ARMADO=36,VUELTA=24,PUERTAS=12,RY=24,RX=-20,K=.62;
+const LADO=360,ARMADO=36,VUELTA=24,PUERTAS=12,RY=24,RX=-20,K=.9;
 const SALIDA=fileURLToPath(new URL('../assets/secuencias/',import.meta.url));
 const PUERTO=8133;
 

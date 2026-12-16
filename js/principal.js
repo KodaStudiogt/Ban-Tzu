@@ -19,10 +19,11 @@ import {iniciarProducto} from './controladores/producto.js';
 import {iniciarCarrito} from './controladores/carrito.js';
 import {iniciarAutenticacion} from './controladores/autenticacion.js';
 import {actualizarCatalogo} from './controladores/catalogo.js';
+import {iniciarAnimaciones} from './controladores/animaciones.js';
 
 
 (async()=>{
-  iniciarNavegacion();iniciarProducto();iniciarCarrito();iniciarAutenticacion();iniciarInicio();
+  iniciarNavegacion();iniciarProducto();iniciarCarrito();iniciarAutenticacion();iniciarInicio();iniciarAnimaciones();
   estado.cart=cargar();
   const h=location.hash.slice(1),conSesion=h===RUTAS.cuenta||h===RUTAS.admin;
   if(!conSesion){actualizarBarra();actualizarMenu();route()}
