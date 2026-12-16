@@ -1,5 +1,5 @@
 /* Controlador: animaciones de la página.
-   - Pantalla de carga: "Muebles" y "Bán-Tzu" se separan del logo y la cortina sube.
+   - Pantalla de carga: el logo completo al centro, cuenta hasta 100 y la cortina sube.
    - Titular de la portada: las letras salen juntas del centro y se acomodan en su lugar.
    - Títulos: cada letra sube desde una máscara al entrar en pantalla. Párrafos: las palabras aparecen en orden.
    - Columnas: el recuadro se dibuja desde el centro, se encienden las esquinas y luego aparece el texto.

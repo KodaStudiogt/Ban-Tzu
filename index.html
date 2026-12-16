@@ -67,8 +67,9 @@
 <link rel="modulepreload" href="js/vistas/partir.js">
 </head>
 <body>
-<!-- Pantalla de carga: "Muebles" y "Bán-Tzu" se separan del logo y la cortina sube (js/controladores/animaciones.js) -->
-<div id="precarga" aria-hidden="true"><div class="pc-in"><span class="pc-l">Muebles</span><svg viewBox="0 0 36 26" aria-hidden="true"><path d="M2 20 Q16 6 34 3 L34 8 Q18 11 5 24Z"/><path d="M8 24 Q20 11 34 9 L34 14 Q22 16 12 25Z"/><path d="M15 25 Q26 16 34 15 L34 20 Q27 21 19 26Z"/></svg><span class="pc-r">Bán-Tzu</span></div><b class="pc-n"><span id="pcN">0</span>%</b><i class="pc-barra"></i></div>
+<!-- Pantalla de carga: el logo completo al centro, cuenta hasta 100 y la cortina sube (js/controladores/animaciones.js).
+     Más adelante puede ir un video de fondo dentro de #precarga, detrás del logo. -->
+<div id="precarga" aria-hidden="true"><img class="pc-logo" src="assets/img/logo.png" alt="" width="720" height="411" fetchpriority="high"><b class="pc-n"><span id="pcN">0</span>%</b><i class="pc-barra"></i></div>
 
 <!-- barra superior -->
 <header class="bar" id="bar">
