@@ -73,7 +73,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 /* ============ El mueble justo: entra flotando, gira y abre sus puertas ============ */
 .vuelo{height:260svh}
 .vuelo-fija{position:sticky;top:0;height:100svh;overflow:hidden;padding:var(--bar) var(--gut) var(--gut);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;max-width:1400px;margin:0 auto}
-.vuelo-t{max-width:460px;opacity:calc(.25 + var(--p,0)*2);transform:translateY(calc((1 - min(1,var(--p,0)*2))*24px))}
+.vuelo-t{max-width:460px;opacity:.25;transform:translateY(24px)}
 #v-home .vuelo-t h2{font-size:clamp(2.6rem,5.2vw,5rem);line-height:.92;margin:1rem 0 1.2rem}
 .vuelo-t p:last-child{color:var(--soft);line-height:1.55;max-width:38ch}
 .vuelo-c{width:min(78svh,100%);height:auto;aspect-ratio:1;justify-self:center;will-change:transform;filter:drop-shadow(0 30px 30px rgba(43,23,18,.18))}
