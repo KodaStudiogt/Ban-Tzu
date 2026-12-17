@@ -4,7 +4,7 @@
    Cada mueble tiene 72 cuadros:
      00–35  armado: las piezas caen en orden (base, costados, techo, entrepaños, puertas y cajones)
      36–59  una vuelta completa
-     60–71  las puertas y cajones se abren
+     60–71  las puertas (hasta 68°) y los cajones se abren
    El desarmado y el cierre de puertas son los mismos cuadros al revés.
    Uso: node tests/generar-secuencias.mjs   (o CHROMIUM_PATH=/ruta/chromium si Playwright no encuentra su navegador) */
 import {chromium} from 'playwright';
@@ -26,7 +26,10 @@ await p.goto(`http://localhost:${PUERTO}/`);await p.waitForTimeout(800);
 await p.addStyleTag({content:`html,body{background:transparent!important}body>*{visibility:hidden}
   #foto{position:fixed;left:0;top:0;width:${LADO}px;height:${LADO}px;visibility:visible;z-index:999}
   #foto .stage{position:absolute;inset:0}
+  #foto .mdl{--abre:68deg} /* puertas abiertas a 68°: se ven unidas al mueble, no de canto */
   #foto .dr,#foto .dw{transition:none!important}
+  /* solo translate: animar la opacidad aplana las cajas 3D y las piezas se verían despegadas */
+  @keyframes encaja{0%{translate:0 -460px}72%{translate:0 6px}86%{translate:0 -2px}100%{translate:0 0}}
   #foto .build .bx{animation:encaja 1.05s cubic-bezier(.45,0,.3,1) both;animation-delay:calc(var(--i)*var(--paso) + 0s);animation-play-state:paused}
   #foto .shd{outline:1.5px dashed rgba(43,23,18,.45);outline-offset:-12px}
   #foto.listo .shd{outline-color:transparent}`});
@@ -54,7 +57,8 @@ for(const id of MUEBLES){
   /* armado: congela todas las animaciones en el mismo instante */
   for(let f=0;f<ARMADO;f++){
     const t=dura*f/(ARMADO-1);
-    await p.evaluate(([t,ultimo])=>{document.getAnimations().forEach(a=>{a.pause();a.currentTime=t});
+    await p.evaluate(([t,ultimo])=>{document.getAnimations().forEach(a=>{if(ultimo)a.cancel();else{a.pause();a.currentTime=t}});
+      if(ultimo)window.__m.el.classList.remove('build'); /* armado: sin animaciones encima, cada caja queda en 3D */
       window.__m.el.closest('#foto').classList.toggle('listo',ultimo)},[t,f===ARMADO-1]);
     if(f===0)await p.evaluate(async()=>{const {aplicar}=await import('/js/vistas/motor3d.js');window.__aplicar=aplicar;window.__aplicar(window.__m)});
     await p.waitForTimeout(30);peso+=await guardar(nombre());

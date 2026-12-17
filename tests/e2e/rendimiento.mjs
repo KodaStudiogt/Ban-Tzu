@@ -46,7 +46,9 @@ await paso('el ciclo de animación se duerme cuando nada se mueve',async()=>{
   assert.ok(pedidos<5,`la página pidió ${pedidos} cuadros en 1,5 s sin que nada se moviera`);
 });
 await paso('bajar por la página es fluido',async()=>{
-  const r=await medir(async()=>{for(let i=0;i<25;i++){await p.mouse.wheel(0,160);await p.waitForTimeout(160)}});
+  /* Desplazamiento continuo, como un trackpad o la rueda con el desplazamiento suave de la página: un poco en cada cuadro.
+     (Antes eran 25 saltos sueltos de 160 px, que dejaban la mayoría de los cuadros sin trabajo y no se parecían al uso real.) */
+  const r=await medir(async()=>{for(let i=0;i<250;i++){await p.mouse.wheel(0,16);await p.waitForTimeout(16)}});
   console.log(`     hilo principal ocupado ${r.ocupado.toFixed(1)} %, ${r.fps.toFixed(0)} cuadros por segundo`);
   assert.ok(r.ocupado<LIMITE.bajando,`ocupado ${r.ocupado.toFixed(1)} % (límite ${LIMITE.bajando} %)`);
   assert.ok(r.fps>LIMITE.cuadros,`${r.fps.toFixed(0)} cuadros por segundo (mínimo ${LIMITE.cuadros})`);

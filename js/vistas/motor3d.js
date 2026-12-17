@@ -19,7 +19,7 @@ const T=3;
 const DOOR=(w,h,x0,y,zd,hing,ins=1,raise=1)=>{
   const cx=hing==='L'?w/2:-w/2,dir=hing==='L'?-1:1,kx=hing==='L'?w-5:-(w-5);
   const iw=ins===2?Math.max(5,(w-12)*.36):Math.max(6,w-14),ix=ins===2?cx+(hing==='L'?1:-1)*(w-12-iw)/2:cx;
-  return `<div class="gp dr" style="--dir:${dir};transform:translate3d(${x0}px,0,${zd}px) rotateY(calc(var(--door)*var(--dir)*104deg))">`+
+  return `<div class="gp dr" style="--dir:${dir};transform:translate3d(${x0}px,0,${zd}px) rotateY(calc(var(--door)*var(--dir)*var(--abre,104deg)))">`+
     B(w-.8,h,3,cx,y,0,'w')+(raise&&w>12&&h>14?B(w-6,h-7,1.5,cx,y,2,'p'):'')+
     (ins?B(iw,Math.max(6,h-16),1.2,ix,y,3,'o'):'')+B(2.4,Math.min(14,h*.3),2.4,kx,y,3.8,'k')+`</div>`;
 };
