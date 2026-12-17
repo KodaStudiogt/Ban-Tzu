@@ -15,7 +15,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 .cierre>*{position:relative}
 .aserrin{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 /* grano fino de lija sobre la madera */
-.cielo::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+/* sin mix-blend-mode: mezclar el grano con el aserrín, que se redibuja al bajar, costaba un cuadro de cada varios */
+.cielo::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
 
 /* ============ Portada ============ */
 .portada{height:100svh;min-height:560px}
@@ -31,44 +32,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 .explora{position:absolute;right:22%;bottom:28px;font-size:.75rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso);text-decoration:none;opacity:.9}
 .explora:hover{opacity:1}
 
-/* ============ Proceso: la escena mide lo que dura el recorrido y su contenido queda fijo ============ */
-.escena{height:calc(4*150svh + 100svh);margin-top:0!important}
-.escena-fija{position:sticky;top:0;height:100svh;padding:var(--bar) var(--gut) var(--gut)}
-.taller{position:relative;height:100%;max-width:1400px;margin:0 auto}
-/* una luz cálida detrás del mueble, como un escenario */
-.taller::before{content:'';position:absolute;left:30%;right:18%;top:8%;bottom:0;background:radial-gradient(closest-side,rgba(201,162,74,.28),rgba(201,162,74,.08) 60%,transparent);pointer-events:none}
-.secuencia{position:absolute;left:26%;top:6%;width:52%;height:92%;object-fit:contain;object-position:center bottom}
-.proceso{position:absolute;inset:0 auto 0 0;width:26%;display:flex;flex-direction:column;z-index:2;pointer-events:none}
-.etapas{list-style:none;display:flex;gap:.35rem;font-size:.75rem;font-weight:600;letter-spacing:.03em;color:var(--soft);font-variant-numeric:tabular-nums}
-.etapas li{transition:color .3s}
-.etapas li.on{color:var(--crema)}
-.proceso-k{margin-top:1.6rem;font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--crema)}
-.proceso-s{margin-top:.4rem;font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);line-height:1.35}
-.etapa{margin-top:auto;font-size:clamp(2.4rem,4.6vw,4.4rem);line-height:.92;letter-spacing:-.045em;max-width:7ch}
-.obra-n{display:flex;align-items:flex-start;margin-top:1rem;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
-.obra-n b{font-size:1.4rem;font-weight:600}.obra-n small{font-size:.8rem;margin-left:.1rem}
-.taller.listo .etapa{color:var(--nogal)}
-.escena-titulo{position:absolute;z-index:2;top:0;right:0;width:22%;text-align:left;font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--crema);pointer-events:none}
-.escena-titulo small{display:block;margin-top:.4rem;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:400;line-height:1.4;color:var(--soft)}
-/* ficha del mueble, abajo a la derecha */
-.ficha{position:absolute;z-index:3;right:0;bottom:0;width:22%;min-width:250px;display:flex;flex-direction:column;gap:8px}
-.hero-card{padding:18px;border:1px solid var(--line);background:var(--hueso)}
-.hero-card.swap>*{opacity:0}.hero-card>*{transition:opacity .25s}
-.hc-k{font-size:.7rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--nogal)}
-.hero-card h3{font-size:1.5rem;margin-top:.5rem;line-height:1}
-.hc-price{display:flex;align-items:baseline;gap:.6rem;margin-top:.6rem}
-.hero-card .price{font-size:1.3rem;font-weight:500;color:var(--ink)}
-.hero-card .old{color:var(--soft)}
-.acab-sw{display:flex;gap:6px;margin:1rem 0}
-.acab-sw button{width:26px;height:26px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(43,23,18,.2)}
-.acab-sw button[aria-pressed=true]{box-shadow:0 0 0 1px var(--lienzo),0 0 0 2px var(--crema)}
-.hero-card .caja{width:100%}
-.picker{display:flex;flex-wrap:wrap;gap:4px}
-.picker button{font-size:.7rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:.35rem .55rem;border:1px solid var(--borde);color:var(--soft)}
-.picker button:hover{border-color:var(--ink);color:var(--ink)}
-.picker button.on{background:var(--ink);border-color:var(--ink);color:var(--hueso)}
-.baja{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:.72rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);transition:opacity .4s}
-.baja.fuera{opacity:0}
+/* Rótulo pequeño en mayúsculas sobre los titulares de las escenas */
+.proceso-k{font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--crema)}
 
 /* ============ El mueble justo: entra flotando, gira y abre sus puertas ============ */
 .vuelo{height:260svh}
@@ -173,21 +138,6 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
   .portada-p{left:var(--gut);bottom:64px}
   .explora{right:var(--gut)}
   .reticula{opacity:.6}
-  /* el proceso: número y etapa arriba, mueble al centro y ficha compacta abajo */
-  .proceso{inset:0 0 auto 0;width:auto;display:grid;grid-template-columns:1fr auto;align-items:end}
-  .proceso-k,.proceso-s{display:none}
-  .etapa{grid-column:1/-1;grid-row:2;margin-top:.6rem;font-size:2.3rem;max-width:none}
-  .obra-n{grid-column:2;grid-row:1;margin:0}
-  .escena-titulo{display:none}
-  .secuencia{left:2%;width:96%;top:16%;height:56%}
-  .taller::before{left:0;right:0;top:20%;bottom:20%}
-  .ficha{left:0;right:0;width:auto;min-width:0}
-  .hero-card{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:12px 14px}
-  .hc-k,.acab-sw{display:none}
-  .hero-card h3{font-size:1.15rem;margin:0}
-  .hc-price{margin:.2rem 0 0;grid-column:1}
-  .hero-card .caja{grid-column:2;grid-row:1/3;width:auto}
-  .baja{display:none}
   .historia{grid-template-columns:1fr;padding:0 var(--gut)!important}
   .vuelo-fija{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start}
   .vuelo-c{width:min(92vw,52svh);align-self:center}
@@ -199,7 +149,6 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
   .foot-base span{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
-  .escena{height:auto}.escena-fija{position:relative;height:100svh}
   .enfoca span,.enfoca svg{filter:none;opacity:1;letter-spacing:-.02em;transition:none}
   .vuelo{height:auto}.vuelo-fija{position:relative}
 }

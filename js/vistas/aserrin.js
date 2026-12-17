@@ -21,7 +21,7 @@ function crearParticulas(r,n){
 }
 
 function pintar(lienzo,ctx,parts,desde){
-  const w=lienzo.clientWidth,h=lienzo.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+  const w=lienzo.clientWidth,h=lienzo.clientHeight,dpr=Math.min(1.25,devicePixelRatio||1);
   if(lienzo.width!==Math.round(w*dpr)||lienzo.height!==Math.round(h*dpr)){lienzo.width=Math.round(w*dpr);lienzo.height=Math.round(h*dpr)}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   for(const p of parts){
@@ -47,7 +47,7 @@ export function iniciarAserrin(){
     const lienzo=document.createElement('canvas');lienzo.className='aserrin';lienzo.setAttribute('aria-hidden','true');
     sec.prepend(lienzo);
     const ctx=lienzo.getContext('2d'),area=()=>sec.clientWidth*sec.clientHeight;
-    const parts=crearParticulas(azar(7+k*31),Math.round(Math.min(420,Math.max(120,area()/5200))));
+    const parts=crearParticulas(azar(7+k*31),Math.round(Math.min(260,Math.max(120,area()/5200))));
     let visible=false,pendiente=false;
     const dibujar=()=>{pendiente=false;if(!visible)return;pintar(lienzo,ctx,parts,reduce?0:scrollY-sec.offsetTop)};
     const pedir=()=>{if(!pendiente&&visible){pendiente=true;requestAnimationFrame(dibujar)}};

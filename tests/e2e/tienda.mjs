@@ -27,16 +27,21 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.reload();await p.waitForTimeout(500);assert.ok(!(await p.isVisible('#notice')));
   });
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
-  await paso('portada: el mueble se arma solo y la secuencia sigue al scroll',async()=>{
+  await paso('colección: fotos reales, una lámina por mueble y la ficha sigue al scroll',async()=>{
     const top=await p.evaluate(()=>document.querySelector('#inicio').offsetTop);
-    await p.evaluate(y=>scrollTo(0,y),top);await p.waitForTimeout(3600);assert.equal(await p.textContent('#obraN'),'100');
-    const pixel=()=>p.evaluate(()=>{const c=document.querySelector('#secuencia'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let k=3;k<d.length;k+=16)if(d[k])n++;return n});
-    assert.ok(await pixel()>500,'el canvas no dibujó el mueble');
-    const H=await p.evaluate(()=>document.querySelector('#inicio').offsetHeight-innerHeight);
-    await p.evaluate(y=>scrollTo(0,y),top+Math.round(H*.23));await p.waitForTimeout(700);
-    assert.ok(+await p.textContent('#obraN')<100,'al bajar el mueble debía desarmarse');
-    await p.evaluate(y=>scrollTo(0,y),top+Math.round(H*.33));await p.waitForTimeout(700);
-    assert.match(await p.textContent('#heroCard h3'),/Mabel/);
+    await p.evaluate(y=>scrollTo(0,y),top);await p.waitForTimeout(1200);
+    assert.equal(await p.locator('#profPlanos .prof-plano').count(),7);
+    assert.equal(await p.textContent('#profN'),'01');assert.match(await p.textContent('#profNom'),/Zambra/);
+    assert.ok(await p.evaluate(()=>{const i=document.querySelector('#profPlanos img');return i.complete&&i.naturalWidth>0}),'la foto no cargó');
+    /* tercer mueble: la galería llega con su tope de velocidad */
+    const paso=await p.evaluate(()=>{const e=document.querySelector('#inicio');return(e.offsetHeight-innerHeight)/6.5});
+    await p.evaluate(y=>scrollTo(0,y),top+Math.round(paso*2));await p.waitForTimeout(3500);
+    assert.equal(await p.textContent('#profN'),'03');assert.match(await p.textContent('#profNom'),/Arsenio/);
+    assert.match(await p.getAttribute('#profAcc a[href*="comercialeden.com"]','href'),/closeth-arsenio/);
+    /* el mapa lleva a Soloma, que abre el 3D de la sala */
+    await p.click('#profMapa button[data-i="1"]');await p.waitForTimeout(2500);
+    assert.equal(await p.textContent('#profN'),'02');await p.click('#profSala');await p.waitForTimeout(400);
+    assert.match(await p.textContent('#sName'),/Soloma/);await p.click('#sClose');
     await p.evaluate(()=>scrollTo(0,0));
   });
   await paso('cada sección es su propia página',async()=>{

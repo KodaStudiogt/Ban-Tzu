@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="styles/vistas/tienda.css">
 <link rel="stylesheet" href="styles/vistas/legal.css">
 <link rel="stylesheet" href="styles/vistas/editorial.css">
+<link rel="stylesheet" href="styles/vistas/coleccion.css">
 <link rel="stylesheet" href="styles/componentes/animaciones.css">
 <!-- Todos los módulos de la app se piden a la vez, sin esperar a descubrir cada import (tests/revisar-sintaxis.mjs revisa que la lista esté completa).
      Quedan fuera almacen-local.js y datos/demo.js, que solo usan las pruebas. -->
@@ -61,6 +62,9 @@
 <link rel="modulepreload" href="js/controladores/inicio.js">
 <link rel="modulepreload" href="js/controladores/navegacion.js">
 <link rel="modulepreload" href="js/controladores/portada.js">
+<link rel="modulepreload" href="js/controladores/coleccion.js">
+<link rel="modulepreload" href="js/vistas/coleccion.js">
+<link rel="modulepreload" href="js/modelos/coleccion.js">
 <link rel="modulepreload" href="js/controladores/producto.js">
 <link rel="modulepreload" href="js/controladores/vuelo.js">
 <link rel="modulepreload" href="js/controladores/animaciones.js">
@@ -122,26 +126,23 @@
     </div>
   </section>
 
-  <!-- Proceso: una escena que avanza con el scroll. Cada mueble se arma, da la vuelta, abre sus puertas y se desarma
-       para dar paso al siguiente. Son secuencias de imágenes (assets/secuencias), no 3D en vivo. -->
-  <section class="escena" id="inicio" aria-label="Nuestro proceso">
-    <div class="escena-fija">
-      <div class="taller" id="taller">
-        <div class="proceso">
-          <ol class="etapas" aria-hidden="true"><li>00</li><li>01</li><li>02</li><li>03</li><li>04</li></ol>
-          <p class="proceso-k">— Nuestro proceso</p>
-          <p class="proceso-s">Hecho en Guatemala<br>desde 1990</p>
-          <h2 class="etapa" id="obraF" role="status">Corte del tablero</h2>
-          <span class="obra-n" aria-hidden="true"><b id="obraN">0</b><small>%</small></span>
-        </div>
-        <p class="escena-titulo" id="escenaTitulo" aria-hidden="true"></p>
-        <canvas class="secuencia" id="secuencia" width="720" height="720" role="img" aria-label="Mueble armándose"></canvas>
-        <aside class="ficha" aria-label="Mueble en el taller">
-          <div class="hero-card" id="heroCard"></div>
-          <div class="picker" id="picker" role="group" aria-label="Ir a un mueble"></div>
-        </aside>
-        <p class="baja" id="baja" aria-hidden="true">Baja para seguir</p>
+  <!-- La colección: galería con profundidad. Los muebles de Bán-Tzu que vende Comercial EDEN, con sus fotos reales, uno
+       detrás de otro; al bajar la cámara avanza entre ellos a un ritmo que deja ver cada uno (js/controladores/coleccion.js). -->
+  <section class="profundo" id="inicio" aria-labelledby="profT">
+    <div class="prof-fija">
+      <div class="prof-atm" id="profAtm" aria-hidden="true"><i></i><i></i></div>
+      <div class="prof-cab">
+        <p class="proceso-k">— La colección</p>
+        <h2 id="profT">Muebles Bán-Tzu, también en Comercial EDEN</h2>
       </div>
+      <div class="prof-escena" id="profEscena"><div id="profPlanos"></div></div>
+      <div class="prof-chip" id="profChip" aria-live="polite"><span class="prof-n"><b id="profN">01</b> / <span id="profTotal">07</span></span><b class="prof-nom" id="profNom"></b><i class="prof-punto" id="profPunto"></i></div>
+      <div class="prof-ficha">
+        <dl class="prof-datos" id="profDatos"></dl>
+        <div class="prof-acc" id="profAcc"></div>
+      </div>
+      <ol class="prof-mapa" id="profMapa" aria-label="Ir a un mueble"></ol>
+      <p class="prof-vel" aria-hidden="true">Velocidad <span id="profVel">0.00</span></p>
     </div>
   </section>
 
