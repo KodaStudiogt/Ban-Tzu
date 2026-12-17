@@ -15,9 +15,18 @@ function avance(){
   if(reduce||recorrido<=0)return Math.max(0,Math.min(PORTADA.length-.01,Math.floor(-r.top/Math.max(1,recorrido)*PORTADA.length)))+.3;
   return Math.max(0,Math.min(PORTADA.length-.0001,-r.top/recorrido*PORTADA.length));
 }
-function pintar(){
-  pendiente=false;if(!visible||!$('#v-home').classList.contains('on'))return;
-  let v=avance();if(v<.30&&auto>v)v=auto; /* el primer mueble se arma solo al llegar */
+/* La escena no salta al ritmo del scroll: lo sigue con suavidad y con un tope de velocidad, así cada mueble tiene
+   tiempo de armarse, girar y desarmarse aunque se baje muy rápido. */
+const VEL=1.1,RETARDO=.18; /* como mucho 1,1 muebles por segundo; alcanza al scroll en ~0,2 s */
+let mostrado=null,tPrev=0;
+function pintar(ts){
+  pendiente=false;if(!visible||!$('#v-home').classList.contains('on')){mostrado=null;return}
+  let meta=avance();if(meta<.30&&auto>meta)meta=auto; /* el primer mueble se arma solo al llegar */
+  const ahora=ts||performance.now(),dt=Math.min(.05,Math.max(.001,(ahora-tPrev)/1000));tPrev=ahora;
+  if(mostrado==null||reduce)mostrado=meta;
+  else{let d=(meta-mostrado)*(1-Math.exp(-dt/RETARDO));const tope=VEL*dt;mostrado+=Math.max(-tope,Math.min(tope,d))}
+  if(Math.abs(meta-mostrado)<.002)mostrado=meta;else pedir();
+  const v=mostrado;
   const i=Math.floor(v),t=v-i,id=PORTADA[i],ult=i===PORTADA.length-1;
   if(i!==actual){actual=i;const p=pintarFicha(i);conectarFicha(p);precargar(id,pedir);if(PORTADA[i+1])precargar(PORTADA[i+1],pedir)}
   const c=cuadroDe(t,ult);
