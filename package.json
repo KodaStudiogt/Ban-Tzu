@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "node tests/servidor.mjs",
     "check": "node tests/revisar-sintaxis.mjs",
-    "test": "node tests/revisar-sintaxis.mjs && node tests/e2e/tienda.mjs"
+    "test": "node tests/revisar-sintaxis.mjs && node tests/e2e/tienda.mjs && node tests/e2e/rendimiento.mjs",
+    "rendimiento": "node tests/e2e/rendimiento.mjs",
+    "miniaturas": "node tests/generar-miniaturas.mjs",
+    "secuencias": "node tests/generar-secuencias.mjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

@@ -22,8 +22,20 @@ Es un sitio estático, sin build:
 ```bash
 npm run dev        # o: python3 -m http.server 8123
 # abrir http://localhost:8123 (usa ES modules: no funciona abriendo index.html con file://)
-npm install && npm test   # pruebas de punta a punta con Playwright
+npm install && npm test   # pruebas de punta a punta y de rendimiento con Playwright
+npm run rendimiento       # solo las de rendimiento (CPU con la página quieta, fluidez al bajar)
+npm run miniaturas        # regenera las imágenes de los muebles de la sala (assets/img/muebles)
+npm run secuencias        # regenera los cuadros de la portada (assets/secuencias)
 ```
+
+**Rendimiento.** Cada mueble 3D son cientos de caras que el navegador dibuja una por una. Por eso:
+- las tarjetas de "Nuestra sala" muestran una imagen fija del mueble y montan el 3D solo al pasar el mouse;
+- el ciclo de animación del motor 3D se duerme cuando nada se mueve, y ningún mueble gira solo;
+- las secciones fuera de pantalla no se dibujan (`content-visibility`).
+
+Si cambias un mueble o agregas uno nuevo, corre `npm run miniaturas`. Mientras falte su imagen, la tarjeta usa el 3D.
+
+La portada no monta 3D: recorre secuencias de 72 imágenes por mueble al ritmo del scroll (se arma, da la vuelta, abre y cierra sus puertas y se desarma). Los muebles de la portada están en `PORTADA` de `js/vistas/vitrina.js`; si cambias uno, corre `npm run secuencias`.
 
 ## Estructura
 

@@ -1,7 +1,8 @@
-/* Controlador: rutas por hash (#inicio, #catalogo, #cuenta, #admin), barra superior y menú hamburguesa. */
+/* Controlador: rutas por hash, barra superior y menú hamburguesa. Cada apartado es su propia página:
+   #inicio (portada), #catalogo (la sala), #como (así lo vives), #fabrica, #cuenta y #admin. */
 
 import {estado} from './estado.js';
-import {RUTAS} from '../config/app.js';
+import {RUTAS,PAGINAS} from '../config/app.js';
 import {$,$$} from '../vistas/dom.js';
 import {pintarBarra,pintarMenu,mostrarMenu,mostrarVista} from '../vistas/barra.js';
 import {piezas} from '../modelos/carrito.js';
@@ -9,8 +10,8 @@ import {abrirCuenta,cerrarSesion} from './autenticacion.js';
 import {abrirCarrito} from './carrito.js';
 import {mostrarPanelComprador} from './cuenta.js';
 import {mostrarPanelAdmin} from './admin.js';
+import {conTransicion} from './animaciones.js';
 
-const TARGETS={inicio:'#v-home',catalogo:'#inventario',como:'#como',fabrica:'#fabrica'};
 const esAdmin=()=>estado.user&&estado.user.role==='admin';
 
 export function nav(name){if(location.hash==='#'+name)route();else location.hash=name}
@@ -18,15 +19,17 @@ export function route(){
   const h=location.hash.slice(1),{user}=estado;let v='home';
   if(h===RUTAS.cuenta){if(user)v=esAdmin()?'admin':'account';else{estado.pendingNav=RUTAS.cuenta;abrirCuenta('in','Ingresa para ver tus compras')}}
   if(h===RUTAS.admin){if(esAdmin())v='admin';else{estado.pendingNav=RUTAS.admin;abrirCuenta('in','Ingresa como administrador')}}
-  mostrarVista(v);
-  if(h===RUTAS.catalogo)setTimeout(()=>{const el=$(TARGETS.catalogo);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);
-  if(v==='account')mostrarPanelComprador();
-  if(v==='admin')mostrarPanelAdmin();
+  if(PAGINAS[h])v=PAGINAS[h];
+  const cambiar=()=>{
+    mostrarVista(v);
+    if(v==='account')mostrarPanelComprador();
+    if(v==='admin')mostrarPanelAdmin();
+  };
+  /* Si cambia de página, con cortina; si es la misma, directo. */
+  const antes=document.querySelector('.view.on');
+  if(antes&&antes.id!=='v-'+v)conTransicion(cambiar);else cambiar();
 }
-export function irASeccion(k){
-  const go=()=>{const el=$(TARGETS[k]);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
-  if(!$('#v-home').classList.contains('on')){nav(RUTAS.inicio);setTimeout(go,60)}else go();
-}
+export const irASeccion=k=>nav(RUTAS[k]||RUTAS.inicio);
 const irAMiPanel=()=>nav(esAdmin()?RUTAS.admin:RUTAS.cuenta);
 
 export function actualizarBarra(){pintarBarra(estado.user,piezas(estado.cart))}

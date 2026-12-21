@@ -27,14 +27,33 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.reload();await p.waitForTimeout(500);assert.ok(!(await p.isVisible('#notice')));
   });
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
-  await paso('portada con mueble 3D y puertas que abren',async()=>{assert.ok(await p.locator('#hmodel .fc').count()>0);await p.click('#hotDoors');assert.ok(await p.evaluate(()=>document.querySelector('#hmodel .mdl').classList.contains('open')!==null))});
+  await paso('colección: fotos reales, una lámina por mueble y la ficha sigue al scroll',async()=>{
+    const top=await p.evaluate(()=>document.querySelector('#inicio').offsetTop);
+    await p.evaluate(y=>scrollTo(0,y),top);await p.waitForTimeout(1200);
+    assert.equal(await p.locator('#profPlanos .prof-plano').count(),7);
+    assert.equal(await p.textContent('#profN'),'01');assert.match(await p.textContent('#profNom'),/Zambra/);
+    assert.ok(await p.evaluate(()=>{const i=document.querySelector('#profPlanos img');return i.complete&&i.naturalWidth>0}),'la foto no cargó');
+    /* tercer mueble: la galería llega con su tope de velocidad */
+    const paso=await p.evaluate(()=>{const e=document.querySelector('#inicio');return(e.offsetHeight-innerHeight)/6.5});
+    await p.evaluate(y=>scrollTo(0,y),top+Math.round(paso*2));await p.waitForTimeout(3500);
+    assert.equal(await p.textContent('#profN'),'03');assert.match(await p.textContent('#profNom'),/Arsenio/);
+    assert.match(await p.getAttribute('#profAcc a[href*="comercialeden.com"]','href'),/closeth-arsenio/);
+    /* el mapa lleva a Soloma, que abre el 3D de la sala */
+    await p.click('#profMapa button[data-i="1"]');await p.waitForTimeout(2500);
+    assert.equal(await p.textContent('#profN'),'02');await p.click('#profSala');await p.waitForTimeout(400);
+    assert.match(await p.textContent('#sName'),/Soloma/);await p.click('#sClose');
+    await p.evaluate(()=>scrollTo(0,0));
+  });
+  await paso('cada sección es su propia página',async()=>{
+    for(const [h,v] of [['como','v-como'],['fabrica','v-fabrica'],['catalogo','v-sala']]){
+      await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(500);
+      assert.ok(await p.evaluate(x=>document.getElementById(x).classList.contains('on')&&!document.getElementById('v-home').classList.contains('on'),v),h);
+      assert.equal(await p.getAttribute(`.bar-nav a[href="#${h}"]`,'aria-current'),'page',h);
+    }
+  });
   await paso('filtro de la sala por sección',async()=>{
     await p.click('#chips [data-k=cocina]');await p.waitForTimeout(300);
     assert.equal(await p.locator('.cardp:not([hidden])').count(),1);assert.equal(await p.getAttribute('#chips [data-k=cocina]','aria-pressed'),'true');
-  });
-  await paso('el enlace #catalogo lleva a la sala',async()=>{
-    await p.evaluate(()=>location.hash='catalogo');await p.waitForTimeout(900);
-    assert.ok(await p.evaluate(()=>{const r=document.querySelector('#inventario').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}));
   });
   await paso('sala sin desborde horizontal',async()=>assert.equal(await desborde(),0));
   await paso('filtro por sección',async()=>{await p.click('#chips [data-k=comedor]');assert.equal(await p.locator('.cardp:not([hidden])').count(),2);await p.click('#chips [data-k=dormitorio]');assert.equal(await p.locator('.cardp:not([hidden])').count(),5);await p.click('#chips [data-k=todos]')});
