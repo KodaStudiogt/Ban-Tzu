@@ -13,5 +13,5 @@ export function iniciarPortada(){
     $$('#galMinis button').forEach(x=>x.setAttribute('aria-pressed',x===b));mostrarEnGaleria(lista[j]);
   });
   new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visto')}),{threshold:.5}).observe($('#mundo .enfoca'));
-  $('.explora').onclick=e=>{e.preventDefault();desplazarA($('#vuelo').offsetTop,true)};
+  $('.explora').onclick=e=>{e.preventDefault();desplazarA($('#vuelo').offsetTop)};
 }

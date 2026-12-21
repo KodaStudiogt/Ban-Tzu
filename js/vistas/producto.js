@@ -16,11 +16,15 @@ export function pintarHoja(p,stock,esFavorito){
   $('#sAdd').disabled=t==='bad';$('#sAdd').textContent=t==='bad'?'Agotado por ahora':'Agregar al carrito';
   $('#qN').textContent=1;
   $('#sv').style.setProperty('--tint',TINT[p.id]);
-  const vm=mount($('#sStage'),p.m,{...matOf(p),k:.94,speed:0,ry:24,build:true});vm.vis=true;
+  /* El mueble se arma completo de una vez y queda oculto mientras el diálogo se abre; revelarModelo() lo muestra al terminar.
+     Antes cada pieza caía por separado con su propia animación al mismo tiempo que se abría el diálogo, y eso lo trababa. */
+  $('#sStage').classList.remove('lista');
+  const vm=mount($('#sStage'),p.m,{...matOf(p),k:.94,speed:0,ry:24});vm.vis=true;
   $('#fsF').hidden=!vm.uses.includes('o');estadoPuertas(false);$('#wallI').value='';
   marcarFavorito(esFavorito);
   return vm;
 }
+export const revelarModelo=()=>$('#sStage').classList.add('lista');
 export function desmontarModelo(vm){M.delete(vm);vm.el.remove();$('#sStage').__m=null}
 export function pintarMuestras(id,lista,elegido,icono){
   $(id).innerHTML=lista.map(([n,c])=>`<button aria-pressed="${c===elegido}" data-c="${c}"><i ${icono?`class="dp dp-${c}"`:`style="background:${c}"`}></i>${n}</button>`).join('');
