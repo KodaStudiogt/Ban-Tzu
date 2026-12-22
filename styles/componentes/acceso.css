@@ -1,0 +1,38 @@
+/* Ingresar: un solo acceso para todos (tienda y sistema). Panel de marca a la izquierda y formulario a la derecha. */
+#authD.auth-d{width:min(820px,94vw);max-width:none;padding:0;border:0;overflow:hidden;box-shadow:0 30px 80px rgba(43,23,18,.32)}
+#authD.auth-d[open]{display:grid;grid-template-columns:.8fr 1.2fr}
+.au-lado{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:2.2rem 1.8rem 2rem;color:var(--hueso);background:linear-gradient(160deg,rgba(43,23,18,.55),rgba(43,23,18,.82)),#6e4034 url(../../assets/img/madera.webp) center/cover}
+.au-franja{position:absolute;top:0;left:0;right:0;display:flex;height:8px}
+.au-franja i{flex:1}.au-franja i:nth-child(1){background:#fffaf2}.au-franja i:nth-child(2){background:#c9ae80}.au-franja i:nth-child(3){background:#e2d6c3}
+.au-marca{display:flex;flex-direction:column;gap:.5rem}
+.au-marca svg{width:54px;height:auto}
+.au-marca b{font-size:1.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.au-marca small{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;opacity:.8}
+.au-frase{font-family:var(--disp);font-size:1.7rem;line-height:1.1;letter-spacing:var(--track);max-width:12ch}
+.au-form{position:relative;padding:2.2rem 2rem 1.6rem;background:var(--lienzo);max-height:92vh;overflow-y:auto}
+.au-form .x{position:absolute;top:.8rem;right:.8rem}
+.au-form h2{font-family:var(--disp);font-size:2.2rem;letter-spacing:var(--track);line-height:1}
+.au-sub{margin:.5rem 0 1.2rem;color:var(--soft);font-size:.95rem}
+.au-form .tabs{margin:0 0 .4rem;padding:0;background:transparent;border-radius:0;gap:1.6rem;border-bottom:1px solid var(--line)}
+.au-form .tabs button{flex:none;position:relative;padding:.6rem 0;border-radius:0;font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);transition:color .25s}
+.au-form .tabs button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--nogal);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.au-form .tabs button[aria-selected=true]{background:transparent;color:var(--ink)}
+.au-form .tabs button[aria-selected=true]::after{transform:scaleX(1)}
+.au-form .auth{padding:.2rem 0 0}
+.au-fila{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.9rem}
+.au-fila .chk{margin:0;font-size:.85rem}
+.au-link{font-size:.82rem;font-weight:500;color:var(--nogal);text-decoration:underline;text-underline-offset:3px;transition:color .2s}
+.au-link:hover{color:var(--ink)}
+.au-volver{display:block;margin:1rem auto 0}
+.au-caps{margin:.5rem 0 0;font-size:.82rem;color:var(--nogal);font-weight:500}
+.au-aviso{margin-top:1rem;font-size:.78rem;color:var(--soft);text-align:center;line-height:1.4}
+#authD .btn.deep{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1),background .2s}
+#authD .btn.deep:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(43,23,18,.22)}
+#authD .btn:disabled{opacity:.6;cursor:progress}
+@media (max-width:700px){
+  #authD.auth-d[open]{grid-template-columns:1fr}
+  .au-lado{display:none}
+  .au-form{padding:1.8rem 1.4rem 1.4rem}
+}
+@media (prefers-reduced-motion:reduce){.au-form .tabs button::after,#authD .btn.deep{transition:none}}
+.au-koda{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-top:1.4rem}

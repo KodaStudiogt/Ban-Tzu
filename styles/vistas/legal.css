@@ -27,3 +27,5 @@ body.legal-body{background:var(--paper);color:var(--ink);font-family:var(--body)
 .notice a{color:var(--coral)}
 .notice .btn{flex:none}
 @media (max-width:560px){.notice{flex-direction:column;align-items:stretch;text-align:left}}
+
+.foot .koda{display:block;width:100%;text-align:center;margin-top:.8rem;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.45}

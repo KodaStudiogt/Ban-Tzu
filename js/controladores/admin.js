@@ -23,12 +23,12 @@ async function enviar(form,idError,fn){
 export function mostrarPanelAdmin(){
   const mod=estado.admMod;
   pintarAdmin(estado.user,mod,datos());
-  $$('#v-admin .aside button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='_out')return cerrarSesion();if(m==='_store')return nav(RUTAS.catalogo);estado.admMod=m;mostrarPanelAdmin();scrollTo(0,0)});
+  $$('#v-admin [data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='_out')return cerrarSesion();if(m==='_store')return nav(RUTAS.catalogo);estado.admMod=m;mostrarPanelAdmin();scrollTo(0,0)});
 
-  if(mod==='pedidos')$$('.sel').forEach(s=>s.onchange=async()=>{
+  if(mod==='pedidos'||mod==='produccion')$$('.sel').forEach(s=>s.onchange=async()=>{
     s.disabled=true;const r=await Store.setStatus(s.dataset.id,+s.value);s.disabled=false;
     if(r.error){toast(r.error);return mostrarPanelAdmin()}
-    toast(`Pedido ${s.dataset.id}: ${STEPS[+s.value]}`);
+    toast(`Pedido ${s.dataset.id}: ${STEPS[+s.value]}`);if(mod==='produccion')mostrarPanelAdmin();
   });
 
   if(mod==='equipo')$('#fTeam').onsubmit=e=>{e.preventDefault();enviar(e.target,'#eTeam',async()=>{

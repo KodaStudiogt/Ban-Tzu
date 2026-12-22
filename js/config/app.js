@@ -22,9 +22,9 @@ export const CLAVES={
 };
 
 /* Rutas por hash. */
-export const RUTAS={inicio:'inicio',catalogo:'catalogo',como:'como',fabrica:'fabrica',cuenta:'cuenta',admin:'admin'};
+export const RUTAS={inicio:'inicio',catalogo:'catalogo',fabrica:'fabrica',cuenta:'cuenta',admin:'admin'};
 /* Cada ruta pública abre su propia página (vista). */
-export const PAGINAS={catalogo:'sala',como:'como',fabrica:'fabrica'};
+export const PAGINAS={catalogo:'sala',fabrica:'fabrica'};
 
 /* Reglas de negocio ajustables. */
 export const REGLAS={

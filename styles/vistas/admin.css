@@ -77,3 +77,91 @@
 .rng input{flex:1;accent-color:var(--deep);height:28px}
 .rng output{min-width:76px;text-align:right;font-family:var(--disp);font-weight:700;font-size:1.5rem}
 .szn{font-size:.82rem;color:var(--soft);margin-top:.3rem}
+
+/* ============ ERP con el diseño de De-Beny (Koda Suite) en la paleta de Bán-Tzu ============
+   Barra oscura de chocolate, módulos en pestañas, fichas con filete de color, tablas limpias. Todo bajo #v-admin. */
+#v-admin{--a-bar:#2b1712;--a-acc:#6e4034;--a-acc-d:#55302a;--a-acc-s:#f1e6dd;--a-gold:#c9ae80;--a-bg:#f4efe6;--a-surf:#fff;--a-surf2:#faf6ef;--a-line:#e6dfd3;--a-ink:#2b1712;--a-mut:#6f6560;--a-ok:#1f7a4a;--a-ok-s:#e3f3e9;--a-warn:#8a5a00;--a-warn-s:#fdf0d7;--a-bad:#b3261e;--a-bad-s:#fbe4e2;--a-info:#2f5e8c;--a-info-s:#e5edf6;
+  background:var(--a-bg);color:var(--a-ink);font:14px/1.45 var(--body);letter-spacing:0}
+#v-admin .adm{display:flex;flex-direction:column;min-height:100vh}
+#v-admin .a-top{height:52px;background:var(--a-bar);color:#f3ede6;display:flex;align-items:center;gap:12px;padding:0 16px;position:sticky;top:0;z-index:20}
+#v-admin .a-marca{display:flex;align-items:center;gap:10px}
+#v-admin .a-marca svg{width:34px;height:auto}
+#v-admin .a-marca b{display:block;font-size:15.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+#v-admin .a-marca small{display:block;font-size:11.5px;color:#b9aea5}
+#v-admin .a-der{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px}
+#v-admin .a-user{display:flex;flex-direction:column;text-align:right;line-height:1.15;margin-right:6px}
+#v-admin .a-user small{font-size:11px;color:#b9aea5}
+#v-admin .a-btn{min-height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:6px;color:#f3ede6;font-size:12.5px;transition:background .2s,border-color .2s}
+#v-admin .a-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+#v-admin .a-mods{background:var(--a-surf);border-bottom:1px solid var(--a-line);display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:19}
+#v-admin .a-mods button{flex:none;padding:12px 14px 10px;color:#4a403b;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px;transition:color .2s,border-color .25s}
+#v-admin .a-mods button:hover{color:var(--a-ink);border-bottom-color:var(--a-line)}
+#v-admin .a-mods button.on{color:var(--a-ink);font-weight:700;border-bottom-color:var(--a-acc)}
+#v-admin .amain{padding:16px 24px 24px;width:100%;max-width:1180px;margin:0 auto;flex:1}
+#v-admin .a-pie{text-align:center;font-size:11px;letter-spacing:.04em;color:#a59a90;padding:14px 0 22px}
+/* encabezado de cada módulo */
+#v-admin .abar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px}
+#v-admin .abar h1{font:700 22px/1.1 var(--body);letter-spacing:-.01em;margin:0}
+#v-admin .abar p{font-size:12.5px;color:var(--a-mut);margin-top:4px;max-width:70ch}
+/* fichas y KPI */
+#v-admin .akpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+#v-admin .kpi{padding:14px 16px;background:var(--a-surf);border:1px solid var(--a-line);border-top:3px solid var(--a-acc);border-radius:10px;text-align:left}
+#v-admin .kpi.c{border-top-color:var(--a-gold)}#v-admin .kpi.d{border-top-color:var(--a-ok)}
+#v-admin .kpi small{display:block;font-size:12.5px;color:var(--a-mut)}
+#v-admin .kpi strong{display:block;font:700 24px/1.1 var(--body);margin:4px 0 2px;letter-spacing:-.01em}
+#v-admin .kpi strong.txt{font-size:17px}
+#v-admin .kpi.neg strong{color:var(--a-bad)}
+#v-admin .pan{background:var(--a-surf);border:1px solid var(--a-line);border-top:3px solid var(--a-acc);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+#v-admin .two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+#v-admin .two>.pan,#v-admin .two>div>.pan:last-child{margin-bottom:14px}
+#v-admin .pan h2{font:700 13.5px/1.2 var(--body);text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--a-line)}
+#v-admin .pan.tw{padding:0;overflow-x:auto}
+#v-admin .pan.tw>h2{padding:14px 18px 10px;margin:0}
+/* tablas */
+#v-admin .tbl{font-size:14px}
+#v-admin .tbl th{background:var(--a-surf2);color:var(--a-ink);font-weight:600;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--a-line);white-space:nowrap}
+#v-admin .tbl td{padding:10px 12px;border-bottom:1px solid var(--a-line)}
+#v-admin .tbl tr:hover td{background:var(--a-surf2)}
+#v-admin .tbl td small,#v-admin .pn small{color:var(--a-mut);font-size:12px}
+#v-admin .pn .th{border-radius:8px;background:#e9dfcf}
+#v-admin .empty{padding:28px;text-align:center;color:var(--a-mut)}
+/* etiquetas, campos y botones */
+#v-admin .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--a-info-s);color:var(--a-info)}
+#v-admin .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#v-admin .tag.ok,#v-admin .tag.s3{background:var(--a-ok-s);color:var(--a-ok)}
+#v-admin .tag.warn,#v-admin .tag.s1{background:var(--a-warn-s);color:var(--a-warn)}
+#v-admin .tag.bad{background:var(--a-bad-s);color:var(--a-bad)}
+#v-admin .tag.s0{background:var(--a-acc-s);color:var(--a-acc)}
+#v-admin .tag.s2{background:var(--a-info-s);color:var(--a-info)}
+#v-admin label{font-size:13px;font-weight:600;margin:12px 0 4px}
+#v-admin .in,#v-admin .sel,#v-admin .num{min-height:34px;padding:6px 10px;border:1px solid #d7d0c5!important;border-radius:6px!important;background:#fff;font-size:14px}
+#v-admin .in:focus,#v-admin .sel:focus,#v-admin .num:focus{outline:2px solid var(--a-acc);outline-offset:1px;border-color:var(--a-acc)!important}
+#v-admin .btn{min-height:34px;border-radius:6px!important;font-size:12.5px;letter-spacing:.02em}
+#v-admin .btn.deep{background:var(--a-acc);border-color:var(--a-acc);color:#fff;font-weight:700;text-transform:uppercase;transition:background .2s}
+#v-admin .btn.deep:hover{background:var(--a-acc-d);border-color:var(--a-acc-d)}
+#v-admin .btn.line{background:#fff;border:1px solid #d7d0c5;color:var(--a-ink)}
+#v-admin .btn.sm{min-height:28px;padding:0 10px}
+#v-admin .err{font-size:13px}
+#v-admin .bars2 .v{background:var(--a-acc)}#v-admin .bars2 .g{background:var(--a-gold)}
+#v-admin .ley i.v{background:var(--a-acc)}#v-admin .ley i.g{background:var(--a-gold)}
+/* Producción: tablero por estado */
+#v-admin .kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+#v-admin .kcol{background:var(--a-surf2);border:1px solid var(--a-line);border-top:3px solid var(--a-acc);border-radius:10px;padding:10px;min-height:160px}
+#v-admin .kcol.k1{border-top-color:var(--a-gold)}#v-admin .kcol.k2{border-top-color:var(--a-info)}#v-admin .kcol.k3{border-top-color:var(--a-ok)}
+#v-admin .kcol h2{display:flex;justify-content:space-between;align-items:center;font:700 13px/1 var(--body);text-transform:uppercase;letter-spacing:.02em;margin:2px 2px 10px}
+#v-admin .kcol h2 b{min-width:22px;height:22px;display:grid;place-items:center;border-radius:99px;background:var(--a-surf);border:1px solid var(--a-line);font-size:12px}
+#v-admin .kcard{background:var(--a-surf);border:1px solid var(--a-line);border-radius:8px;padding:10px 12px;margin-bottom:8px;transition:box-shadow .25s,transform .25s}
+#v-admin .kcard:hover{box-shadow:0 6px 14px rgba(43,23,18,.1);transform:translateY(-1px)}
+#v-admin .kcard header{display:flex;justify-content:space-between;align-items:baseline}
+#v-admin .kcard header small{color:var(--a-mut);font-size:12px}
+#v-admin .kcard .kn{font-weight:600;margin:4px 0 2px}
+#v-admin .kcard ul{list-style:none;color:var(--a-mut);font-size:12.5px;margin-bottom:8px}
+#v-admin .kcard footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#v-admin .kcard footer .sel{min-height:30px;padding:3px 6px;font-size:12.5px}
+@media (max-width:1000px){#v-admin .kanban{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){#v-admin .two{grid-template-columns:1fr}#v-admin .amain{padding:12px 12px 20px}#v-admin .a-user{display:none}}
+@media (max-width:560px){#v-admin .kanban{grid-template-columns:1fr}#v-admin .a-btn:first-of-type{display:none}}
+@media (prefers-reduced-motion:reduce){#v-admin .kcard,#v-admin .a-mods button{transition:none}#v-admin .kcard:hover{transform:none}}
+#v-admin .kpi strong,#v-admin .kpi.c strong,#v-admin .kpi.d strong{color:var(--a-ink)}
+#v-admin .kpi small,#v-admin .kpi.c small,#v-admin .kpi.d small{color:var(--a-mut)}
+#v-admin .kpi.neg strong{color:var(--a-bad)}
