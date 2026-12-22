@@ -79,7 +79,6 @@ function prepararScroll(){
     el.querySelector('#titulo').style.transform=`translate3d(0,${(s*.35).toFixed(1)}px,0)`;
     el.querySelector('.portada-p').style.transform=`translate3d(0,${(s*.2).toFixed(1)}px,0)`;
   });
-  agregar($('.historia-img img'),(r,el)=>{el.style.transform=`scale(${fit(paso(r),0,.7,1.14,1).toFixed(3)})`});
   agregar($('#galImg'),(r,el)=>{el.style.transform=`scale(${fit(paso(r),0,.8,1.12,1).toFixed(3)})`});
   /* Cierre: el fondo se acerca y la retícula se abre desde el centro hasta enmarcar el titular.
      Se mueven directamente el fondo y cada línea (transform y opacity). Antes se cambiaban variables CSS en toda la
