@@ -7,8 +7,9 @@ import {iniciarBusquedaFoto} from './busqueda-foto.js';
 import {iniciarEfectos} from './efectos.js';
 import {iniciarVuelo} from './vuelo.js';
 import {iniciarColeccion} from './coleccion.js';
+import {iniciarHistoria} from './historia.js';
 import {iniciarAserrin} from '../vistas/aserrin.js';
 
 export function iniciarInicio(){
-  iniciarAserrin();iniciarPortada();iniciarVuelo();iniciarColeccion();iniciarCatalogo();iniciarBusquedaFoto();iniciarEfectos();
+  iniciarAserrin();iniciarPortada();iniciarVuelo();iniciarColeccion();iniciarHistoria();iniciarCatalogo();iniciarBusquedaFoto();iniciarEfectos();
 }

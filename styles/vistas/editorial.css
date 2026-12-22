@@ -52,8 +52,17 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 #v-home>section{max-width:none;padding:0}
 #v-home>section+section{margin-top:var(--sec)}
 .historia{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px);padding-right:var(--gut)!important}
-.historia-img{aspect-ratio:16/9;position:relative}
-.historia-img img{position:absolute;inset:6% 8% 4%;width:84%;height:90%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 24px rgba(40,20,10,.35))}
+/* el closet va directo sobre el fondo de la página, sin recuadro */
+.historia-img{aspect-ratio:1/1;max-height:74svh;width:100%;position:relative;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.historia-img .stage{position:absolute;inset:0}
+/* armado: cada pieza espera su turno oculta y entra a su lugar; la propiedad translate se suma a la posición 3D */
+.historia-img .mdl{visibility:hidden}
+.historia-img .mdl.armar{visibility:visible}
+.historia-img .mdl.armar>:is(.bx,.gp){animation:pieza .7s cubic-bezier(.23,1,.32,1) backwards;animation-delay:calc(var(--j)*55ms)}
+.historia-img .mdl.armar>.gp{animation-name:frente;animation-delay:calc(var(--j)*35ms + .35s)}
+@keyframes pieza{from{visibility:hidden;translate:var(--dx) var(--dy) 0}}
+@keyframes frente{from{visibility:hidden;translate:0 0 130px}}
+@media (prefers-reduced-motion:reduce){.historia-img .mdl.armar>:is(.bx,.gp){animation:none}}
 .historia-t{max-width:440px}
 .historia-t h2{font-size:clamp(1.8rem,3vw,2.6rem);line-height:1}
 .historia-t p{margin:1.2rem 0 1.6rem;color:var(--soft);line-height:1.55}
