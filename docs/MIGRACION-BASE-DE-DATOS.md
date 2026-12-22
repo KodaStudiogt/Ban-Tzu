@@ -20,7 +20,7 @@ El modo `local` (todo en el navegador, con datos de demo) sigue existiendo para 
 ## Roles
 
 - Quien se registra en la tienda queda como **cliente** (trigger en la base; solo para registros con `app = 'ban-tzu'`).
-- Al ingresar, el **administrador** va directo al ERP (`#admin`) y el **cliente** a la tienda (`#catalogo`).
+- Al ingresar, el **equipo** (administrador, ventas, taller, bodega, finanzas) va directo al ERP (`#admin`) y el **cliente** a la tienda (`#catalogo`).
 - Un administrador da o quita acceso desde **Equipo** (`bt_cambiar_rol`): la persona primero crea su cuenta en la tienda.
 - El **primer administrador** se crea a mano: registrarse en la tienda y cambiar su `rol` a `admin` en `bt_perfiles`
   (SQL Editor o Table Editor de Supabase).
@@ -36,4 +36,4 @@ El modo `local` (todo en el navegador, con datos de demo) sigue existiendo para 
 ## Pendiente
 
 - Catálogo administrable desde el panel (hoy los muebles y sus modelos 3D están en `js/modelos/catalogo.js`; la base tiene la misma lista en `bt_productos`).
-- Pago en línea, roles cajero y bodeguero, punto de venta.
+- Pago en línea y punto de venta.

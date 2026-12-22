@@ -15,6 +15,8 @@ Carpetas de apoyo: `js/config/` (constantes en `app.js`, conexión en `entorno.j
 - **`modelos/catalogo.js`** — `WOODS`, `FABS`, `CATS`, `STEPS`, `P` y reglas de precio por medida.
 - **`modelos/almacen.js`** — objeto `Store` (API de datos). Elige `almacen-supabase.js` (publicado) o `almacen-local.js` (pruebas) según `js/config/entorno.js`.
 - **`modelos/carrito.js`** — agregar respetando existencias, cambiar cantidad, quitar, totales.
+- **`modelos/permisos.js`** — roles y qué módulos ve cada uno. **`modelos/contacto.js`** — a dónde va "Cotizar" (WhatsApp o Messenger).
+- **`modelos/erp.js`** — reglas del ERP (saldos, vigencia, alertas, reportes, validaciones); sus datos en `erp-supabase.js` y `erp-local.js`. Pantallas en `vistas/erp/` y eventos en `controladores/erp/modulos.js`.
 - **`vistas/motor3d.js`** — motor 3D en CSS. Cada mueble se arma con cajas de 6 caras (`transform-style: preserve-3d`); JS rota por frame y sombrea caras con variables CSS (`--pf/--pk/--pr/--pl`). Un `IntersectionObserver` anima solo los modelos visibles. Modo `relief:true`: estático en reposo; al hover `pop` va de 0→1 (`translate3d(0,-16px,110px)`) y sigue al cursor. Nunca animar `opacity` en elementos 3D (aplana el 3D).
 - **`controladores/navegacion.js`** — router por hash (`#inicio`, `#catalogo`, `#cuenta`, `#admin`; nombres planos), barra y menú.
 - Una vista y un controlador por pantalla: `inicio` (solo información de la empresa, sin 3D), `catalogo` (vitrina 3D, filtros y tarjetas; vista `vitrina.js` para el mueble grande), `producto`, `carrito`, `autenticacion`, `cuenta` (comprador) y `admin`.
@@ -44,9 +46,9 @@ Las lecturas son síncronas (salen de una copia en memoria); las escrituras son 
 
 ## Roles al ingresar
 
-- **Administrador** → `#admin`, el ERP: Resumen (ventas, gastos y utilidad del mes, valor del inventario), Inventario, Gastos, Pedidos, Clientes y Equipo.
+- **Equipo** → `#admin`, el ERP. El administrador ve todo; ventas, taller, bodega y finanzas ven solo sus secciones, según `js/modelos/permisos.js`.
 - **Cliente** → `#catalogo`, la tienda; su panel de compras está en `#cuenta`.
-- La seguridad no depende de la pantalla: la RLS de Supabase solo deja al admin leer gastos, movimientos y usuarios.
+- La seguridad no depende de la pantalla: la RLS de Supabase solo deja a cada rol leer y escribir lo suyo.
 
 ## Medidas y precio
 

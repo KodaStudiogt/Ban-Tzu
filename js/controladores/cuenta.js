@@ -12,7 +12,7 @@ import {cerrarSesion} from './autenticacion.js';
 
 export function mostrarPanelComprador(){
   const {user}=estado;
-  pintarCuenta(user,Store.mine(user.email),Store.favs(user.email).map(prod).filter(Boolean));
+  pintarCuenta(user,Store.mine(user.email),Store.favs(user.email).map(prod).filter(Boolean),Store.entregas());
   $$('#v-account .fv').forEach(f=>f.onclick=()=>abrirProducto(prod(f.dataset.id)));
   const g=$('#acGo');if(g)g.onclick=()=>nav(RUTAS.catalogo);
   $('#acOut').onclick=cerrarSesion;

@@ -19,6 +19,7 @@ export const CLAVES={
   movimientos:'bt_movs',
   precios:'bt_precios',     // precios cambiados desde el ERP (modo local)
   cambiosPrecio:'bt_cambios_precio',
+  cotizaciones:'bt_cotizaciones',pagos:'bt_pagos',proveedores:'bt_proveedores',materiales:'bt_materiales',movsMaterial:'bt_movs_material',entregas:'bt_entregas',
 };
 
 /* Rutas por hash. */
@@ -32,7 +33,18 @@ export const REGLAS={
   largoMinContrasena:8,
   prefijoPedido:'BT-',
   primerPedido:1001,
+  diasAtraso:21,           // un pedido sin terminar después de estos días sale en las alertas
+  diasVigencia:15,         // vigencia que se propone al cotizar o renovar
 };
+
+/* Contacto. whatsapp: el número real del negocio, con código de país y sin espacios (ejemplo: '50255550000').
+   Mientras esté vacío no se muestra WhatsApp en la tienda (abriría un chat sin destinatario) y todo va a Messenger. */
+export const CONTACTO={
+  whatsapp:'',
+  messenger:'https://m.me/mueblesbantzugt',
+  saludo:'Hola Bán-Tzu, quiero cotizar un mueble',
+};
+export const TELEFONO_PAIS='502';
 
 /* Interfaz. */
 export const UI={duracionAviso:2800}; // ms que se ve el aviso flotante
@@ -43,3 +55,9 @@ export const CATEGORIAS_GASTO={
   transporte:'Transporte y entregas',publicidad:'Publicidad',mantenimiento:'Mantenimiento',otros:'Otros',
 };
 export const TIPOS_MOVIMIENTO={entrada:'Entrada',salida:'Salida',ajuste:'Ajuste (conteo físico)',venta:'Venta'};
+
+/* ERP: cobros, materiales y entregas (mismos valores que la base de datos). */
+export const METODOS_PAGO={efectivo:'Efectivo',transferencia:'Transferencia',tarjeta:'Tarjeta'};
+export const CATEGORIAS_MATERIAL={melamina:'Melamina',mdf:'MDF',herrajes:'Herrajes',vidrio_espejo:'Vidrio y espejo',otros:'Otros'};
+export const TIPOS_MATERIAL={compra:'Compra',salida:'Usado en el taller',ajuste:'Ajuste (conteo físico)'};
+export const ESTADOS_ENTREGA={programada:'Programada',en_ruta:'En ruta',entregada:'Entregada'};

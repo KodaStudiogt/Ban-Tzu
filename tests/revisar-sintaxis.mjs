@@ -8,7 +8,7 @@ for(const f of archivos){try{execFileSync(process.execPath,['--check',f],{stdio:
 console.log(`${archivos.length-mal}/${archivos.length} archivos sin errores de sintaxis`);
 /* index.html pide de una vez (modulepreload) todos los módulos que usa la tienda publicada. Si se agrega un módulo y no se
    pone en esa lista la app sigue funcionando, pero abre más lento: por eso se revisa aquí. */
-const html=readFileSync('index.html','utf8'),soloPruebas=['js/modelos/almacen-local.js','js/datos/demo.js'];
+const html=readFileSync('index.html','utf8'),soloPruebas=['js/modelos/almacen-local.js','js/modelos/erp-local.js','js/datos/demo.js'];
 const faltan=archivos.map(f=>f.split(sep).join('/')).filter(f=>!soloPruebas.includes(f)&&!html.includes(`<link rel="modulepreload" href="${f}">`));
 const sobran=[...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m=>m[1]).filter(f=>!archivos.map(a=>a.split(sep).join('/')).includes(f));
 if(faltan.length)console.log('✗ Faltan en los modulepreload de index.html:',faltan.join(', '));

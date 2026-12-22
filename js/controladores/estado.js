@@ -11,5 +11,7 @@ export const estado={
   pendingCheckout:false, // confirmar pedido después de crear cuenta
   pendingNav:null,    // ruta a abrir después de ingresar
   admMod:'resumen',   // módulo abierto del panel admin
+  cotLineas:[],       // muebles de la cotización que se está armando
+  rep:{tipo:'mes',anio:String(new Date().getFullYear())}, // reporte abierto
   admMes:null,admPrecio:null,        // mes elegido en Gastos (AAAA-MM); null = mes actual
 };

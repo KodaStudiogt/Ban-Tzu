@@ -32,7 +32,8 @@ export function iniciarColeccion(){
   const pintar=ts=>{
     pendiente=false;if(!visible)return;
     const ahora=ts||performance.now(),dt=Math.min(.05,Math.max(.001,(ahora-tPrev)/1000));tPrev=ahora;
-    const k=meta(),a=1-Math.exp(-dt/RETARDO);
+    /* con movimiento reducido no hay recorrido: cada mueble aparece quieto en su lugar */
+    const k=reduce?Math.round(meta()):meta(),a=1-Math.exp(-dt/RETARDO);
     if(c==null||reduce){c=k;vel=0}
     else{const antes=c;c+=(k-c)*a;if(Math.abs(k-c)<.0005)c=k;vel+=((c-antes)/dt-vel)*Math.min(1,dt*8)}
     /* intensidad y deriva siguen a la velocidad con suavidad; el mouse también */
@@ -68,6 +69,8 @@ export function iniciarColeccion(){
   sec.addEventListener('pointerleave',()=>{mx=my=0;pedir()});
   new IntersectionObserver(es=>{
     visible=es[0].isIntersecting;sec.classList.toggle('activa',visible);
+    /* en celular las burbujas taparían los botones de la ficha; aquí ya hay uno para cotizar */
+    $('.burbujas').classList.toggle('aparte',visible);
     if(visible){medir();tPrev=performance.now();pedir()}else{c=null;e=der=0}
   }).observe(sec);
   addEventListener('hashchange',()=>setTimeout(()=>{medir();pedir()},60));

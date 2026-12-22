@@ -115,7 +115,8 @@ function prepararScroll(){
 /* Envuelve el cambio de vista en una transición: la página que sale sube y la nueva entra con una cortina. */
 export function conTransicion(cambiar){
   if(reduce||!document.startViewTransition||!raiz.classList.contains('listo')){cambiar();return}
-  document.startViewTransition(cambiar);
+  /* si el navegador cancela la cortina (por ejemplo, al girar el teléfono) la página igual cambia: no es un error */
+  const t=document.startViewTransition(cambiar);t.ready.catch(()=>{});t.finished.catch(()=>{});
 }
 
 export function iniciarAnimaciones(){

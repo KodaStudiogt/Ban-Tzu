@@ -115,7 +115,8 @@
 #v-admin .two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
 #v-admin .two>.pan,#v-admin .two>div>.pan:last-child{margin-bottom:14px}
 #v-admin .pan h2{font:700 13.5px/1.2 var(--body);text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--a-line)}
-#v-admin .pan.tw{padding:0;overflow-x:auto}
+/* relative: sin esto, los textos solo para lector de pantalla (.sr) de la última columna ensanchan la página en celular */
+#v-admin .pan.tw{padding:0;overflow-x:auto;position:relative}
 #v-admin .pan.tw>h2{padding:14px 18px 10px;margin:0}
 /* tablas */
 #v-admin .tbl{font-size:14px}
@@ -165,3 +166,43 @@
 #v-admin .kpi strong,#v-admin .kpi.c strong,#v-admin .kpi.d strong{color:var(--a-ink)}
 #v-admin .kpi small,#v-admin .kpi.c small,#v-admin .kpi.d small{color:var(--a-mut)}
 #v-admin .kpi.neg strong{color:var(--a-bad)}
+/* Módulos nuevos: formularios en columnas, acciones por fila, alertas, reportes y recibo */
+#v-admin .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+#v-admin .campos .ancho{grid-column:1/-1}
+#v-admin .campos .in,#v-admin .tres .in{width:100%}
+#v-admin .linea{margin:16px 0;padding:4px 14px 14px;border:1px solid var(--a-line);border-radius:8px;background:var(--a-surf2)}
+#v-admin .linea legend{padding:0 6px;font-weight:700;font-size:13px}
+#v-admin form.pan .linea .btn{width:auto;margin-top:12px}
+#v-admin .tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 14px;align-items:start}
+#v-admin .acc{display:flex;flex-wrap:wrap;gap:6px}
+#v-admin .acc .btn{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;text-transform:none}
+#v-admin .lista{list-style:none;margin-top:14px;padding-top:10px;border-top:1px solid var(--a-line)}#v-admin .lista li{padding:4px 0}
+#v-admin .ayuda{font-size:12.5px;color:var(--a-mut)}
+#v-admin .filtros{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-left:auto}
+#v-admin .total td{font-weight:700;background:var(--a-surf2)}
+#v-admin .chk{display:flex;font-weight:400}
+#v-admin .alertas{list-style:none}
+#v-admin .alertas li+li{border-top:1px solid var(--a-line)}
+#v-admin .alertas button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:6px 4px;text-align:left;color:inherit}
+#v-admin .alertas button:hover{background:var(--a-surf2)}
+#v-admin .alertas i{margin-left:auto;font-style:normal;color:var(--a-mut)}
+#v-admin .roles{margin-top:16px;padding-top:12px;border-top:1px solid var(--a-line);font-size:12.5px}
+#v-admin .roles dt{font-weight:700}#v-admin .roles dd{margin:0 0 8px;color:var(--a-mut)}
+#v-admin .recibo{width:min(460px,94vw);margin:auto;padding:24px;background:#fff;color:var(--a-ink);border:1px solid var(--a-line)}
+#v-admin .recibo img{width:130px;height:auto}
+#v-admin .recibo h2{font:700 20px/1.2 var(--body);margin:14px 0}
+#v-admin .recibo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}#v-admin .recibo dt{color:var(--a-mut)}#v-admin .recibo dd{margin:0;text-align:right}
+#v-admin .recibo p{margin:16px 0;font-size:12px;color:var(--a-mut)}
+/* En celular los controles del sistema también se tocan con el dedo: 44 px y texto de 16 px (iOS no hace zoom al escribir). */
+@media (max-width:900px){
+  #v-admin .in,#v-admin .sel,#v-admin .num,#v-admin .kcard footer .sel{min-height:44px;font-size:16px}
+  #v-admin .btn,#v-admin .btn.sm,#v-admin .a-btn,#v-admin .alertas button{min-height:44px}
+  #v-admin .a-mods button{min-height:44px}
+}
+/* Al imprimir con el recibo abierto sale solo el recibo. */
+@media print{
+  body:has(#recibo[open]) *{visibility:hidden}
+  body:has(#recibo[open]) :is(#recibo,#recibo *){visibility:visible}
+  body:has(#recibo[open]) :is(.adm>:not(main),#amain>:not(#recibo),.foot,.burbujas){display:none!important}
+  #v-admin .recibo{position:static;border:0;width:100%}#v-admin .recibo .acc{display:none}
+}

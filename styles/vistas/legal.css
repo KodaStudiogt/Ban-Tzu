@@ -22,10 +22,10 @@ body.legal-body{background:var(--paper);color:var(--ink);font-family:var(--body)
 .foot .legal{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin:.2rem 0 .9rem}
 .foot .legal a{display:inline;margin:0}
 .dr-legal{flex-basis:100%;font-size:.88rem;margin-bottom:.4rem}
-.notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;width:min(640px,94vw);display:flex;gap:1rem;align-items:center;background:var(--white);color:var(--ink);padding:1rem 1.2rem;border:1px solid var(--line);border-radius:12px;font-size:.9rem}
+.notice{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:.4rem 1rem;align-items:center;justify-content:center;background:var(--white);color:var(--ink);padding:.3rem var(--gut);border-top:1px solid var(--line);font-size:.8rem;line-height:1.3}
 .notice[hidden]{display:none}
 .notice a{color:var(--coral)}
 .notice .btn{flex:none}
-@media (max-width:560px){.notice{flex-direction:column;align-items:stretch;text-align:left}}
+@media (max-width:560px){.notice{justify-content:space-between;font-size:.76rem}.notice .btn{padding-inline:.9rem}}
 
 .foot .koda{display:block;width:100%;text-align:center;margin-top:.8rem;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.45}

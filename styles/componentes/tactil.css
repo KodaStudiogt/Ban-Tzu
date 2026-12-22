@@ -1,0 +1,11 @@
+/* Pantallas táctiles: todo lo que se toca mide al menos 44 px. Va al final para ganar a cada componente. */
+@media (pointer:coarse),(max-width:700px){
+  .ico,.burger,.x,.drawer .x,.fav,.eye{width:44px;height:44px}
+  .btn,.btn.sm,.caja,.prof-acc .caja,.bar-cot,.chip,.ph-open,.hot,.sw button,.tabs button,.au-form .tabs button{min-height:44px}
+  .qty button,.ci .qty button{width:44px;height:44px}
+  .ci .rm,.prof-vista,.au-link,.dr-contacto a,.dr-legal,.foot-in a,.foot-base a,.explora{display:inline-flex;align-items:center;min-height:44px}
+  .foot-in a{display:flex;margin-bottom:0}
+  .prof-mapa{gap:0}.prof-mapa button{min-width:44px;min-height:44px}
+  .chk{min-height:44px}
+  .in,.sel{font-size:16px} /* con menos, iOS acerca la página al escribir */
+}

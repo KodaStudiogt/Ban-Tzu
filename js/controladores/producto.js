@@ -5,7 +5,8 @@ import {$,$$,toast} from '../vistas/dom.js';
 import {hoja,pintarHoja,revelarModelo,desmontarModelo,pintarMuestras,marcarMuestra,pintarMedidas,pintarPrecio,pintarCantidad,marcarFavorito,estadoPuertas,pintarEncaje} from '../vistas/producto.js';
 import {setMat,toggleDoors,despertar} from '../vistas/motor3d.js';
 import {Q} from '../vistas/formato.js';
-import {WOODS,DOORS,MESSENGER,sizeOf,matOf,unitPrice} from '../modelos/catalogo.js';
+import {hayWhatsApp,enlaceCotizar} from '../modelos/contacto.js';
+import {WOODS,DOORS,sizeOf,matOf,unitPrice} from '../modelos/catalogo.js';
 import {Store} from '../modelos/almacen.js';
 import {agregar} from '../modelos/carrito.js';
 import {actualizarBarra} from './navegacion.js';
@@ -71,7 +72,9 @@ export function iniciarProducto(){
   $('#sQuote').onclick=()=>{
     const {p,wood,door,cm}=estado.cur,w=WOODS.find(x=>x[1]===wood),d=DOORS.find(x=>x[1]===door),u=unitPrice(p,cm);
     const msg=`Hola Bán-Tzu, quiero cotizar: ${p.n}${cm?' de '+cm+' cm de ancho':''}, acabado ${w?w[0]:''}${estado.vm.uses.includes('o')&&d?', puertas de '+d[0].toLowerCase():''}, cantidad ${estado.qty}. Precio de referencia en la web: ${Q(u*estado.qty)}.`;
+    if(hayWhatsApp){window.open(enlaceCotizar(msg),'_blank','noopener');return}
+    /* Messenger no acepta el mensaje en el enlace: se copia para pegarlo en el chat */
     (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Copiamos tu configuración. Pégala en el chat de Messenger.'),()=>toast('Abrimos Messenger. Cuéntanos qué mueble quieres.'));
-    window.open(MESSENGER,'_blank','noopener');
+    window.open(enlaceCotizar(),'_blank','noopener');
   };
 }

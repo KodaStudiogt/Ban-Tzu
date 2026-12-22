@@ -1,17 +1,21 @@
-/* Controlador: panel del administrador (ERP): inventario, gastos, pedidos, clientes y equipo. */
+/* Controlador: panel del sistema (ERP): inventario, gastos, pedidos, clientes y equipo. Los demás módulos se conectan en erp/modulos.js. */
 
 import {estado} from './estado.js';
 import {$,$$,toast} from '../vistas/dom.js';
 import {Q} from '../vistas/formato.js';
-import {pintarAdmin,leerEquipo,leerGasto,leerMovimiento,leerPrecio,llenarPrecio,pintarVistaPrecio,pintarEstadoFila} from '../vistas/admin.js';
+import {pintarAdmin,modulosDe,leerEquipo,leerGasto,leerMovimiento,leerPrecio,llenarPrecio,pintarVistaPrecio,pintarEstadoFila} from '../vistas/admin.js';
 import {STEPS,prod} from '../modelos/catalogo.js';
 import {Store} from '../modelos/almacen.js';
 import {nav} from './navegacion.js';
 import {RUTAS} from '../config/app.js';
 import {cerrarSesion} from './autenticacion.js';
+import {ROLES} from '../modelos/permisos.js';
+import {conectar} from './erp/modulos.js';
 import {actualizarStockCatalogo,actualizarCatalogo} from './catalogo.js';
 
-const datos=()=>({orders:Store.orders(),users:Store.users(),stock:Store.stock,gastos:Store.gastos(),movimientos:Store.movimientos(),cambiosPrecio:Store.cambiosPrecio(),mes:estado.admMes});
+const datos=()=>({orders:Store.orders(),users:Store.users(),stock:Store.stock,gastos:Store.gastos(),movimientos:Store.movimientos(),cambiosPrecio:Store.cambiosPrecio(),mes:estado.admMes,
+  cotizaciones:Store.cotizaciones(),pagos:Store.pagos(),proveedores:Store.proveedores(),materiales:Store.materiales(),movsMaterial:Store.movimientosMaterial(),entregas:Store.entregas(),
+  rol:estado.user.role,yo:estado.user.email,rep:estado.rep});
 
 /* Envía un formulario con el botón desactivado; si falla, muestra el error en el párrafo indicado. */
 async function enviar(form,idError,fn){
@@ -21,21 +25,32 @@ async function enviar(form,idError,fn){
 }
 
 export function mostrarPanelAdmin(){
+  /* si el módulo abierto no es de su rol, se abre el primero que sí */
+  const mios=modulosDe(estado.user.role).map(m=>m[0]);
+  if(!mios.includes(estado.admMod))estado.admMod=mios[0];
   const mod=estado.admMod;
   pintarAdmin(estado.user,mod,datos());
   $$('#v-admin [data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='_out')return cerrarSesion();if(m==='_store')return nav(RUTAS.catalogo);estado.admMod=m;mostrarPanelAdmin();scrollTo(0,0)});
 
-  if(mod==='pedidos'||mod==='produccion')$$('.sel').forEach(s=>s.onchange=async()=>{
+  if(conectar[mod])conectar[mod]({enviar,repintar:mostrarPanelAdmin});
+
+  if(mod==='pedidos'||mod==='produccion')$$('#amain .sel').forEach(s=>s.onchange=async()=>{
     s.disabled=true;const r=await Store.setStatus(s.dataset.id,+s.value);s.disabled=false;
     if(r.error){toast(r.error);return mostrarPanelAdmin()}
     toast(`Pedido ${s.dataset.id}: ${STEPS[+s.value]}`);if(mod==='produccion')mostrarPanelAdmin();
   });
 
-  if(mod==='equipo')$('#fTeam').onsubmit=e=>{e.preventDefault();enviar(e.target,'#eTeam',async()=>{
+  if(mod==='equipo'){$('#fTeam').onsubmit=e=>{e.preventDefault();enviar(e.target,'#eTeam',async()=>{
     const {email,rol}=leerEquipo();const r=await Store.setRole(email,rol);
-    if(!r.error){toast(rol==='admin'?`${r.user.email} ya puede entrar al ERP`:`${r.user.email} ahora solo ve la tienda`);mostrarPanelAdmin()}
+    if(!r.error){toast(`${r.user.email} ya puede entrar al ERP: ${ROLES[rol]}`);mostrarPanelAdmin()}
     return r;
   })};
+  $$('[data-quitar-acceso]').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.confirmar!=='1'){b.dataset.confirmar='1';b.textContent='¿Seguro?';return}
+    b.disabled=true;const r=await Store.setRole(b.dataset.quitarAcceso,'cliente');
+    if(r.error){toast(r.error);b.disabled=false;return}
+    toast(`${r.user.email} ahora solo ve la tienda`);mostrarPanelAdmin();
+  })}
 
   if(mod==='inventario'){
     /* Al cambiar existencias en la tabla solo se actualiza la fila: volver a pintar todo durante el blur rompía el DOM. */
@@ -50,6 +65,7 @@ export function mostrarPanelAdmin(){
       if(!r.error){toast(`${prod(pid).n}: quedan ${r.final}`);actualizarStockCatalogo();mostrarPanelAdmin()}
       return r;
     })};
+    if(!$('#fPrecio'))return; // solo la administración cambia precios
     /* Precio y descuento: al elegir un mueble se cargan sus valores; la vista previa cambia mientras se escribe. */
     const pP=$('#pP');
     if(estado.admPrecio&&prod(estado.admPrecio))pP.value=estado.admPrecio;
