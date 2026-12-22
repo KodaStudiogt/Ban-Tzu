@@ -7,16 +7,15 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 .pill,.stamp{border-radius:0;background:var(--nogal);color:var(--hueso);text-transform:uppercase;font-size:.68rem;letter-spacing:.03em}
 
 /* ============ Taller: fondo de madera con veta y aserrín (el aserrín lo dibuja js/vistas/aserrin.js) ============ */
-.cielo{position:relative;isolation:isolate;overflow:hidden;background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 600' preserveAspectRatio='none'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .06' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .16 0 0 0 0 .1 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E") center/cover,
-  radial-gradient(ellipse 70% 60% at 30% 35%,rgba(246,227,191,.45),transparent 70%),
-  linear-gradient(180deg,#c99a66 0%,#a8703f 48%,#7c4b31 82%,#4e2c20 100%)}
+.cielo{position:relative;isolation:isolate;overflow:hidden;background:#a8703f url(../../assets/img/madera.webp) center/100% 100%}
+/* La madera es una imagen ya dibujada (assets/img/madera.webp, la misma veta de antes). Antes era un filtro SVG que el
+   navegador volvía a calcular cada vez que el fondo cambiaba de tamaño, y eso trababa el cierre al acercarlo. */
 .cielo>:not(.aserrin){z-index:1}
 .cierre>*{position:relative}
 .aserrin{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 /* grano fino de lija sobre la madera */
 /* sin mix-blend-mode: mezclar el grano con el aserrín, que se redibuja al bajar, costaba un cuadro de cada varios */
-.cielo::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+.cielo::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.12;background:url(../../assets/img/grano.webp)}
 
 /* ============ Portada ============ */
 .portada{height:100svh;min-height:560px}

@@ -9,6 +9,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/logo.png" type="image/png">
 <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/img/madera.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="styles/base/fuentes.css">
 <!-- Conexiones que la tienda va a necesitar: base de datos y librería de Supabase. -->
 <link rel="preconnect" href="https://dglmtxbkfwjchxigmavc.supabase.co" crossorigin>
@@ -126,23 +127,24 @@
     </div>
   </section>
 
-  <!-- La colección: galería con profundidad. Los muebles de Bán-Tzu que vende Comercial EDEN, con sus fotos reales, uno
-       detrás de otro; al bajar la cámara avanza entre ellos a un ritmo que deja ver cada uno (js/controladores/coleccion.js). -->
+  <!-- Los más elegidos: galería con profundidad, al estilo de una "depth gallery". Un mueble a la vez: al bajar, la cámara
+       avanza, el mueble de enfrente pasa junto a ella y se desvanece mientras el siguiente llega desde el fondo, y el
+       ambiente toma el color de cada uno (js/controladores/coleccion.js). Son los muebles de Bán-Tzu que vende Comercial EDEN. -->
   <section class="profundo" id="inicio" aria-labelledby="profT">
     <div class="prof-fija">
       <div class="prof-atm" id="profAtm" aria-hidden="true"><i></i><i></i></div>
       <div class="prof-cab">
-        <p class="proceso-k">— La colección</p>
-        <h2 id="profT">Muebles Bán-Tzu, también en Comercial EDEN</h2>
+        <p class="proceso-k">— Los más elegidos</p>
+        <h2 id="profT">Los muebles que más se llevan a casa</h2>
       </div>
       <div class="prof-escena" id="profEscena"><div id="profPlanos"></div></div>
       <div class="prof-chip" id="profChip" aria-live="polite"><span class="prof-n"><b id="profN">01</b> / <span id="profTotal">07</span></span><b class="prof-nom" id="profNom"></b><i class="prof-punto" id="profPunto"></i></div>
-      <div class="prof-ficha">
+      <div class="prof-ficha" id="profFicha">
         <dl class="prof-datos" id="profDatos"></dl>
         <div class="prof-acc" id="profAcc"></div>
       </div>
       <ol class="prof-mapa" id="profMapa" aria-label="Ir a un mueble"></ol>
-      <p class="prof-vel" aria-hidden="true">Velocidad <span id="profVel">0.00</span></p>
+      <p class="prof-pista" aria-hidden="true">Baja para recorrer</p>
     </div>
   </section>
 
