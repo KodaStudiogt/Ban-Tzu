@@ -1,5 +1,5 @@
-
-
+// Files for a plain web project. The example changes one real local selection.
+// The host application owns its state. The animation never sets a control.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { draw } from './mascot-svg.mjs';

@@ -1,6 +1,6 @@
-
-
-
+// Optional visual interaction checks for a trusted, self-contained static prototype.
+// No JavaScript, URLs, filenames, delays or commands in the step language. Selector and
+// text arguments cross into the page as JSON values. Keep them out of terminal output.
 import { readFileSync, statSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 
@@ -44,8 +44,8 @@ export function readTask(file) {
   return steps;
 }
 
-
-
+// Additional guard for local fixtures. Only the skill's static service should receive
+// browser requests during the task. This is not a sandbox for running untrusted code.
 export async function localRequests(browser, tab, url) {
   const origin = new URL(url).origin;
   let blocked = 0;
@@ -67,8 +67,8 @@ export async function localRequests(browser, tab, url) {
   return { stop, blocked: () => blocked };
 }
 
-
-
+// Serialized into the isolated world. No project values are returned, only coordinates
+// and short diagnostics. A successful "see" requires actual viewport intersection.
 async function locate({ step, center }) {
   const [op, query, expected] = step;
   const active = document.activeElement;
@@ -101,7 +101,7 @@ async function locate({ step, center }) {
     return r.width > 0 && r.height > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
   const clean = s => s.replace(/\s+/g, ' ').trim();
-
+  // Focus can pan the visual viewport within a larger layout viewport.
   const v = visualViewport;
   const clip = r => ({
     left: Math.max(v.offsetLeft, r.left), top: Math.max(v.offsetTop, r.top),
@@ -110,20 +110,20 @@ async function locate({ step, center }) {
   const exposed = (el, rect, focus = false) => {
     const { left: l, right: r, top: t, bottom: b } = clip(rect);
     if (r <= l || b <= t) return false;
-
-
+    // A native checkbox can sit invisibly over a text span in its label.
+    // Require that exact span immediately underneath. Do not forgive other covers.
     const hit = (x = .5, y = .5) => {
       const px=l+x*(r-l), py=t+y*(b-t), top=document.elementFromPoint(px,py);
       return el.contains(top) || (top && el.closest('label')?.control===top &&
         top.matches('input[type=radio],input[type=checkbox]') && getComputedStyle(top).opacity==='0' &&
         el.contains(document.elementsFromPoint(px,py)[1]));
     };
-
-
+    // A dial can surround a second control. For keyboard focus only, all
+    // four edges can show the outer control even if the centre is covered.
     if (getComputedStyle(el).pointerEvents !== 'none') return hit() ||
       (focus && el === active && el.matches(':focus-visible') &&
         hit(.1, .5) && hit(.9, .5) && hit(.5, .1) && hit(.5, .9));
-
+    // Captions can pass taps to the picture below. Probe stacking synchronously.
     const sheet = new CSSStyleSheet();
     sheet.replaceSync('*{pointer-events:auto!important}');
     document.adoptedStyleSheets.push(sheet);
@@ -141,7 +141,7 @@ async function locate({ step, center }) {
       const lines = [...range.getClientRects()].map(r => exposed(parent, r));
       if (!lines.some(Boolean)) continue;
       if (lines.every(Boolean)) { parts.push(n.data); continue; }
-
+      // One text node can span the last visible line and a hidden continuation.
       for (const word of n.data.matchAll(/\S+|\s+/g)) {
         const [value] = word;
         if (!value.trim()) { parts.push(' '); continue; }
@@ -186,8 +186,8 @@ async function locate({ step, center }) {
     }
   }
   const r = target.getBoundingClientRect();
-
-
+  // Explicit positions use the entire target, including any part below the fold.
+  // Never silently move a requested point onto a different part of a picture.
   const at = (size, pct) => Math.min(size - 0.5, Math.max(0.5, size * pct / 100));
   const relative = (x, y) => ({ x: r.left + at(r.width, x), y: r.top + at(r.height, y) });
   const box = clip(r);
@@ -205,7 +205,7 @@ async function locate({ step, center }) {
   }
   for (const point of path) {
     const { x, y } = point;
-
+    // Hit testing uses layout coordinates. CDP input starts at the visible corner.
     point.x -= v.offsetLeft;
     point.y -= v.offsetTop;
     const hit = point.x >= 0 && point.x < v.width && point.y >= 0 && point.y < v.height &&
@@ -218,8 +218,8 @@ async function locate({ step, center }) {
   return { path, slider: target.matches('input[type="range"]') };
 }
 
-
-
+// Check the state the viewer actually lands on. Framework updates and RAF-driven
+// counters can continue after the expected text first appears. Bound the wait on live pages.
 async function rest() {
   await new Promise(resolve => {
     let quiet;
@@ -270,8 +270,8 @@ async function pointer(call, path, mobile) {
     if (mobile) await touch('touchMove', point);
     else await mouse('mouseMoved', point, { button: 'left', buttons: 1 });
   }
-
-
+  // Finish a deliberate drag at rest. With an immediate lift a range could
+  // reach its endpoint yet Chromium dropped the next tap's click on touch.
   if (mobile && path.length > 1) await pause(225);
   if (mobile) await touch('touchEnd');
   else await mouse('mouseReleased', path.at(-1), down);
@@ -309,8 +309,8 @@ export async function tryTask({ call, run, reopen, mobile, steps, capture, clock
       await capture(at, true);
       break;
     }
-
-
+    // Touch can change a native range without focusing it. Observe, never
+    // manufacture focus. Home/End can pan away from the result. Explain a failed check.
     missed = slider && op === 'key' && /^(Home|End|Arrow)/.test(arg) && !target.slider;
     slider = mobile && (op === 'tap' || op === 'drag') && target.slider;
     if (op === 'tap' || op === 'drag') await pointer(call, target.path, mobile);

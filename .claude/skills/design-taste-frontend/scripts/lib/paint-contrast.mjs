@@ -1,5 +1,5 @@
-
-
+// Run after fitting the words. Project their bounds onto the centered cover
+// crop across several screen shapes. Only return scoped CSS, never pixels.
 import './help.mjs';
 
 export function expose(proof,anchor) {
@@ -22,10 +22,10 @@ export function expose(proof,anchor) {
     }
     return out;
   };
-
-
-
-
+  // A tiny object can pass behind a word between two measured windows.
+  // Read one still. Project each line back onto its source at both ends
+  // of the CSS range. With a centered cover crop each coordinate is
+  // monotone. One axis stays fixed on either side of the image ratio.
   const aspect=img.naturalWidth/img.naturalHeight;
   const scale=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
   const w=canvas.width=Math.ceil(img.naturalWidth*scale),h=canvas.height=Math.ceil(img.naturalHeight*scale);
@@ -72,7 +72,7 @@ export function expose(proof,anchor) {
     for (const [w,h] of sizes)sample(w,h,rows,min,max);
     return Object.entries(rows).filter(([,r])=>r.count).map(([role,entry])=>({role,...entry}));
   }
-
+  // Below 761px these layouts already place the text on paper.
   const groups=[
     [' and (aspect-ratio < 6/5)',[[761,1390],[761,635],[820,1120],[960,920],[1150,960],[1440,1600]]],
     [' and (6/5 <= aspect-ratio < 19/10)',[[761,634],[761,401],[960,506],[1040,776],[1280,674],[1440,1199],[1920,1011]]],
@@ -95,12 +95,12 @@ export function expose(proof,anchor) {
     const level=group.reduce((n,r)=>n+r.total/Math.max(1,r.count),0)/group.length;
     return white*(.14+level)<black*(1.16-level+Math.min(black*.47,.2));
   }
-
-
+  // With a CSS corner direction, the two opposite corners lie on the
+  // halfway color. Distances stay in source proportions across aspect ratios.
   const directions=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]];
-
-
-
+  // A middle title can sit below a bright sky. Also try fading in two
+  // dimensions so the sky and a distant menu keep their original light.
+  // 'rise' is the ellipse's vertical radius in units of picture height.
   const mid=anchor.startsWith('mid');
   if(mid) for(const rise of [.38,.5,.7,1])directions.push([anchor.endsWith('left')?1:-1,0,rise]);
   function project(group,white,other) {
@@ -124,8 +124,8 @@ export function expose(proof,anchor) {
       const start=clean(stops[0][1]*1.05);
       stops.unshift([0,start]);
       if(end>last)stops.push([end,0]);
-
-
+      // Approximate photo area affected at each strength. A corner stop
+      // reaches less of the picture than the same stop across an edge.
       let cost=.014;
       for(let i=1;i<stops.length;i++) {
         const [u,p]=stops[i-1],[v,q]=stops[i];

@@ -1,5 +1,5 @@
-
-
+// Public, ornamental light studies. Only the explicit colors, generated
+// shapes and their seeds ever reach light.js. No text, URLs or project code.
 import './help.mjs';
 import { optics } from './light-optics.mjs';
 import { landing } from './light-arrival.mjs';
@@ -36,8 +36,8 @@ export function lighting(options, kind, facts) {
   const focus=/\b(search\w*|scan\w*|cameras?|lenses|lens|photo\w*|film\w*|zoom|suche|kamera\w*|foto\w*)\b/iu.test(facts);
   const flow=/\b(tracing|trace\w*|latency|sequence|route\w*|timeline|stream\w*|ablauf|fluss|latenz)\b/iu.test(facts);
   const pool = 'iris fan bridge turn comb folios stack'.split(' ');
-
-
+  // Weight by what the piece can express and by the proportions of the opening.
+  // Restoring one draw only needs its own effective seed and the original brief.
   const bins = new Map();
   for (const id of ids) {
     if(id==='spectrum'){bins.set(id,forms);continue}
@@ -119,8 +119,8 @@ async function illustrate(picks,files,tab,arrange){
     const note='Keep light*.webp by the HTML.'+(moving.length?' Defer light.js for hover and focus.':'')+link.note;
     file.cue+=' '+note;
     file.fragment='<!-- '+note+' -->\n'+file.fragment;
-
-
+    // Inline only our own trusted art in the offline editor. Saved fragments
+    // use relative paths and retain intrinsic width and height in both crops.
     file.art=file.fragment.replace(/"(light[-a-z]*\.webp)"/g,(_,name)=>'"'+assets[name]+'"');
     if(moving.length)file.assets['light.js']='('+animate+')('+JSON.stringify(moving)+','+optics+','+swatches+link.script+');\n';
     if(id==='track')Object.assign(p,{

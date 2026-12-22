@@ -1,5 +1,5 @@
-
-
+// An offline bench. Source previews stay in this document.
+// Every exported file is derived from the chosen screens.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { castFonts } from './cast-source.mjs';
@@ -62,8 +62,8 @@ function bench(original,initial,inkScreen,inkSource,isStill,preview,bundle){
     for(let i=0;i<2;i++)page.children[i].style.visibility=n===-1||n===i?'visible':'hidden';
   }
   views.forEach(el=>el.onclick=()=>view(+el.dataset.layer));
-
-
+  // Use one patch of actual artwork in every choice. Prefer an edge
+  // with some intermediate tones so line and dot spacing are visible.
   function crop({w,h,plates}){
     const size=Math.min(112,w,h);
     let at,best=-1;
@@ -177,7 +177,7 @@ function bench(original,initial,inkScreen,inkSource,isStill,preview,bundle){
       if(selection.length>2)throw Error('Choose one picture or two plates.');
       const inputs=[];
       for(const f of selection){
-
+        // Some system file pickers leave the type blank for WebP and AVIF.
         const type=f.type||'image/'+f.name.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg');
         const mime=type.slice(6);
         if(!type.startsWith('image/')||!['jpeg','webp','avif','png'].includes(mime)||

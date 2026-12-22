@@ -1,7 +1,7 @@
-
-
-
-
+// Plan once when the layout changes. The path consists of straight segments
+// in centre X, centre Y and width. Its edges therefore also travel in straight
+// lines. Check the entire sweep of each segment, including the turn between
+// samples. An obstructed layout keeps its two complete stills.
 import './help.mjs';
 
 export function sweep(from,to,aspect,width,boxes) {
@@ -12,7 +12,7 @@ export function sweep(from,to,aspect,width,boxes) {
   const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t});
   const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,(a.w-b.w)*Math.max(1.8,aspect));
 
-
+  // The box is hit only when all four edges overlap at the same time.
   function clear(a,b) {
     for(const z of walls){
       let lo=0,hi=1;
@@ -76,7 +76,7 @@ export function sweep(from,to,aspect,width,boxes) {
   let path;
   if(clear(from,to))path=[from,to];
   else{
-
+    // Leave room to round bends without cutting across a label.
     const extra=Math.min(width*.05,travel*.033);
     const room=(p,z)=>Math.max(0,z.t-p.y-p.w*half,p.y-p.w*half-z.b,z.l-p.x-p.w/2,p.x-p.w/2-z.r);
     walls=boxes.map(z=>{
@@ -88,8 +88,8 @@ export function sweep(from,to,aspect,width,boxes) {
     path??=find();
   }
   if(!path)return null;
-
-
+  // Use two moving averages along the real distance travelled. Reduce
+  // the radius until every new chord clears every protected rectangle.
   function parameterize(nodes){
     let d=0;
     const times=nodes.map((p,i)=>i?d+=length(nodes[i-1],p):0);
@@ -115,7 +115,7 @@ export function sweep(from,to,aspect,width,boxes) {
       if(curve.every((p,i)=>!i||clear(curve[i-1],p))){path=curve;break}
     }
   }
-
+  // Arc length prevents a sudden sideways jump around a tall caption.
   const at=parameterize(path);
   return t=>{
     t=Math.min(1,Math.max(0,t));

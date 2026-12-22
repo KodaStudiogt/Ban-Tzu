@@ -1,8 +1,8 @@
-
+// Color and geometry for gradient.mjs. The editor runs these same pure functions offline.
 export const forms = ['fold', 'sky', 'glass', 'fan', 'pleat', 'tide', 'veil', 'prism'];
 
-
-
+// Use the sRGB transfer curve and Oklab as defined in CSS Color 4.
+// Interpolate along the path through the supplied colors, never via a third hue preset.
 export function swatches(colors) {
   function lab(s) {
     const [r, g, b] = s.match(/../g).map(h => {
@@ -31,8 +31,8 @@ export function swatches(colors) {
   return bytes;
 }
 
-
-
+// Keep one patch of exactly uniform color for real lettering. Measure ink
+// against the final 8-bit values. The rest of the picture is unrestricted.
 export function reserve(options, narrow) {
   if (options.at === 'none') return null;
   const [v, h] = options.at.split('-');
@@ -55,8 +55,8 @@ export function reserve(options, narrow) {
     contrast: Math.floor(ratio(matte)*100)/100 };
 }
 
-
-
+// x and y measure distance from the chosen focal point. Pair a wide field with
+// a separately rendered phone view, so circular edges stay circular.
 export function shading({ shape, seed }) {
   const { abs, sin, cos, sqrt, exp, atan2, floor, PI } = Math;
   const turn = 2*PI;
@@ -168,8 +168,8 @@ export function paint(o, width, height) {
   const bytes = new Uint8ClampedArray(width * height * 4);
   const [r,g,b] = safe?.matte || [0,0,0];
   const [l,t,right,bottom] = safe?.rect.map(x => x*.01) || [0,0,0,0];
-
-
+  // Radiate from just outside the requested edge. The quiet part ends on
+  // a gentle arc through the farthest corner, without a blurred rectangle.
   const cx = right < .5 ? -.12 : l > .5 ? 1.12 : .5;
   const cy = bottom < .5 ? -.12 : t > .5 ? 1.12 : .5;
   const ax = width * (cx === .5 ? narrow ? .29 : .52 : 1), ay = height * (cy === .5 ? narrow ? 1 : .66 : 1);
@@ -203,7 +203,7 @@ export function paint(o, width, height) {
   return { bytes, width, height, focus:[fx,fy], safe };
 }
 
-
+// Select by viewport shape. Ink values apply only inside the measured edges.
 export function surfaceCSS(o) {
   const safe = reserve(o, false);
   const fill = safe ? safe.matte.map(v=>v.toString(16).padStart(2,'0')).join('') : o.colors[0];

@@ -1,4 +1,4 @@
-
+// Check editable copy and colors before typesetting or exporting a file.
 import './help.mjs';
 
 export function wording(title,weight) {

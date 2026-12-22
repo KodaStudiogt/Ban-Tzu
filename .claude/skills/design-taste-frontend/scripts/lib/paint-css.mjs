@@ -1,5 +1,5 @@
-
-
+// Export the same CSS in an independent study and a real start.
+// Accept only known keys and values. The selector comes from the catalogue.
 import './help.mjs';
 export function colorCSS(colors,selector=':root',scene=false) {
   const names=['paper','ink','mark','next','other'];

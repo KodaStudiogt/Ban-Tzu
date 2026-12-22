@@ -1,5 +1,5 @@
-
-
+// Application compositions. T task, C scope, N controls, W work,
+// S supporting information and A action. The containing app owns any shell.
 import './help.mjs';
 
 export const deskParts = {
@@ -45,8 +45,8 @@ const inner = (map,order,roles,cue,rules,small={},when=810) => ({
   order,roles,cue,rules,small,breakpoint:when
 });
 
-
-
+// A browser can leave the focused value half under a sticky key. Request
+// the closest view explicitly so the table’s scroll padding takes effect.
 export const tableFocus = `document.querySelectorAll('.ts-ledger-room > .work').forEach(area => {
   area.addEventListener('focusin', event => {
     if (event.target.closest('td')) {

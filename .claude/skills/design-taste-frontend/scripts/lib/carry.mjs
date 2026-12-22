@@ -1,5 +1,5 @@
-
-
+// A moving picture stays in its own wrapper. No clones, focus changes or
+// updates to the user's data. Both resting views also work without script.
 import './help.mjs';
 import { sweep } from './carry-route.mjs';
 
@@ -88,8 +88,8 @@ export function mountCarry(root,useTrigger){
       Math.abs(start.h/start.w*end.w-end.h)>1||
       Math.abs(art.offsetWidth-start.w)>1||Math.abs(art.offsetHeight-start.h)>1)
       return restore('slots');
-
-
+    // Keep clips inside the picture. A transformed or sticky ancestor can
+    // change the coordinates or cut the object off between the two markers.
     for(const node of [from,to,...nodes]){
       if(!node.getClientRects().length)continue;
       for(let el=node;el;el=el.parentElement){

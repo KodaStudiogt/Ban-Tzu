@@ -1,5 +1,5 @@
-
-
+// An idle drawing costs no frames. One playhead runs through fixed poses in
+// either direction. A change of intent never resets the rig to a start frame.
 import './help.mjs';
 import { rig } from './mascot-rig.mjs';
 import { pose } from './mascot-svg.mjs';

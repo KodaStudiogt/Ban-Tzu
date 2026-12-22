@@ -1,5 +1,5 @@
-
-
+// Separate connected regions of light, shadow or one sampled colour.
+// This function also runs inside the local editor and the blank measurement tab.
 import './help.mjs';
 
 export function aperture(input) {
@@ -14,8 +14,8 @@ export function aperture(input) {
     return ctx.getImageData(0,0,w,h);
   }
 
-
-
+  // Maximise separation between the two groups. Place the boundary in the
+  // gap for flat colours, rather than one shade away from the darker group.
   function between(hist,count) {
     let mass=0,sum=0,total=0,max=-1,split=128;
     for(let i=0;i<256;i++)total+=i*hist[i];
@@ -43,7 +43,7 @@ export function aperture(input) {
     }
   }
 
-
+  // Convex hull from row extrema. Keeps straight edges through detail in a pane.
   function envelope(queue,n,w,mask) {
     const lo=new Map(),hi=new Map();
     for(let j=0;j<n;j++){
@@ -107,7 +107,7 @@ export function aperture(input) {
       if(data[4*i+3]>=32&&((tone[i]>=level)===(mode==='light')))selected[i]=1;
     }
 
-
+    // Four-way neighbours keep adjacent openings separate at a shared corner.
     const queue=new Int32Array(size),mask=new Uint8Array(size);
     const limit=Math.max(2,Math.ceil(boxSize*min/100));
     function paint(start,arr,from,to) {
@@ -163,8 +163,8 @@ export function aperture(input) {
       if(percent<1.6)review.push('Small detail. Watch for blur when enlarged.');
       if(density>7||parts>24)review.push('Many edges. Check for stray flecks on a phone.');
     }
-
-
+    // Start the reveal in a tone from outside the cut. For a sampled
+    // colour choose the opposite lightness. Hosts still own their text colours.
     const night=sample?toneAt(at)>125:mode==='light';
     function toneAt(i){return (.21*data[i]+.72*data[i+1]+.07*data[i+2])}
     const base=[0,0,0];let pixels=0;

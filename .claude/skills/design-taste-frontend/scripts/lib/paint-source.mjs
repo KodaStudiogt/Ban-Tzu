@@ -1,4 +1,4 @@
-
+// Only the paint editor and opt-in --embed proofs retain previews.
 import './help.mjs';
 import { paintTools } from './paint-engine.mjs';
 import { roles } from './paint-roles.mjs';

@@ -1,5 +1,5 @@
-
-
+// A 320px tab with larger browser fonts. Leave CSS, tab size and
+// page controls alone. Keep the report free of copy, data and selectors.
 import './help.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 

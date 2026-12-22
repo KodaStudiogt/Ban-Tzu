@@ -1,15 +1,15 @@
-
-
+// Opt-in playback of a short scroll or action on a trusted offline page. Capture in the
+// measured tab. Encode in a separate blank tab after the project has closed.
 import { setTimeout as pause } from 'node:timers/promises';
 
-
-
+// A synthetic "touch" scroll can report success without moving. Send individual
+// strokes, lift at rest and measure the remaining distance after each one.
 async function swipe(call, run, start, end, height) {
   const sign = Math.sign(end - start);
   let y = start;
   for (let i = 0; i < 6 && (end - y) * sign > 22; i++) {
     const point = await run(down => {
-
+      // A full-width control can cover one row without blocking a swipe.
       for (const row of [.76, .64, .86, .58, .92]) {
         const y = Math.round(innerHeight * (down ? row : 1 - row));
         for (const fraction of [.56, .28, .81, .12, .68]) {
@@ -41,8 +41,8 @@ async function swipe(call, run, start, end, height) {
   }
 }
 
-
-
+// Reserve a bounded number of images for the contact sheet. Use actual capture
+// times so a slow frame or pause doesn't get the same weight as a fast flash.
 export function samples(frames, count) {
   if (frames.length <= count) return frames;
   const step = frames.at(-1).ms / (count - 1);
@@ -101,7 +101,7 @@ export async function record({ browser, tab, run, move, view, range, name, act }
     stop();
     await call('Page.stopScreencast');
   }
-
+  // Keep the final available pose if it fell inside the sampling interval.
   if (frames.length > 1 && last !== frames.at(-1)) frames[frames.length - 1] = last;
   if (!act && (motion.end - start) * Math.sign(target - start) < 12) {
     hint('The gesture did not move the document. Check nested scrolling, touch targets or snap positions.');
@@ -121,8 +121,8 @@ export async function record({ browser, tab, run, move, view, range, name, act }
   return { frames, file: motion.file };
 }
 
-
-
+// Serialized into about:blank. Only the browser's own JPEG frames go through
+// canvas. A solid backing yields an opaque VP8 image, including on odd sizes.
 async function compress(batch) {
   const c = document.createElement('canvas');
   const g = c.getContext('2d', { alpha: false });
@@ -139,8 +139,8 @@ async function compress(batch) {
   return result;
 }
 
-
-
+// Full, opaque frames. No external video encoder or temporary files.
+// See the WebP Container Specification, extended file format and animation.
 function chunk(type, data) {
   const out = Buffer.alloc(8 + data.length + data.length % 2);
   out.write(type, 0, 4, 'ascii');
@@ -159,7 +159,7 @@ export async function encode(empty, frames) {
       const still = Buffer.from(encoded, 'base64');
       if (still.toString('ascii', 8, 12) !== 'WEBP' || still.readUInt32LE(4) !== still.length - 8)
         throw Error('Expected a WebP frame in this browser.');
-
+      // Chrome may include an extended header and the canvas color profile.
       let image;
       for (let p = 12; p + 8 <= still.length;) {
         const type = still.toString('ascii', p, p + 4);

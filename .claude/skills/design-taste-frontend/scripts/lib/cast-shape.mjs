@@ -1,5 +1,5 @@
-
-
+// Form a relief directly from font coverage. The same solver can run in
+// a local worker without a font, WebGL or a copy of the word.
 import './help.mjs';
 
 export function surface() {
@@ -24,9 +24,9 @@ export function surface() {
     sweep(temp,buf,w,h);
   }
 
-
-
-
+  // Solve the Poisson equation with pressure inside each stroke and zero
+  // on the contour. Coarse grids carry pressure across the entire letter.
+  // Relax in alternating directions on each finer grid to recover detail.
   function pressure(a,w,h,depth=0) {
     const u=floats(a.length);
     let pass=28;
@@ -35,8 +35,8 @@ export function surface() {
       for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++)
         coarse[(y>>1)*cw+(x>>1)]+=.25*a[i];
       const prev=pressure(coarse,cw,ch,depth+1);
-
-
+      // Double the scale, so the solution scales by four. Interpolate
+      // between the centers of the coarser cells.
       for(let y=2;y<h-2;y++) {
         const upper=(y>>1)*cw, lower=upper+((y&1)?cw:-cw);
         for(let x=2,i=y*w+2;x<w-2;x++,i++) {
@@ -66,7 +66,7 @@ export function surface() {
     const sw=Math.min(9,Math.max(1,Math.round(px*.006)));
     let peak=0;
     for(let i=0;i<u.length;i++) {
-
+      // A long straight stroke now has a round cross section.
       const z=Math.sqrt(2*u[i]);
       if(z>peak)peak=z;
       u[i]=z;
@@ -116,9 +116,9 @@ export function imprint({title,weight,tracking,width,material,round,depth},face,
   const alpha=new Float32Array(w*h);
   for(let i=0;i<alpha.length;i++)alpha[i]=rgba[4*i+3]/255;
 
-
-
-
+  // Keep the original contour when rounding would erase a small mark or
+  // cut through a stroke. Use the spare red and green bytes of the black
+  // mask as visit flags for the two connected-component walks.
   function preserve() {
     const queue=new Int32Array(alpha.length),check=new Int32Array(alpha.length);
     function walk(start,list,after) {
@@ -149,8 +149,8 @@ export function imprint({title,weight,tracking,width,material,round,depth},face,
     }
   }
 
-
-
+  // Small repeated steps round a corner without closing the holes of
+  // a letter. Preserve the union of the original counters and spaces.
   const r=Math.min(Math.round(px*round*.000175*(weight===400?1:Math.min(1,weight/805))),Math.floor(Math.min(w,h)/20));
   if(r>1) {
     for(let n=0;n<7;n++) {

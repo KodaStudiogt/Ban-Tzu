@@ -1,5 +1,5 @@
-
-
+// Color the type on its own plane. Mixing text and box clips on one
+// element hides the label in some engines. A single native name remains.
 import './help.mjs';
 
 export function inkPress(fill,ink,corner){

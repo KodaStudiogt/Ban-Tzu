@@ -1,5 +1,5 @@
-
-
+// Joint coordinates are in viewBox units. Serialize a complete static pose
+// even when JS is unavailable. No links, images, fonts or external code.
 import './help.mjs';
 import { rig } from './mascot-rig.mjs';
 

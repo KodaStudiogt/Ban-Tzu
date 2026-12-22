@@ -1,5 +1,5 @@
-
-
+// Rotate what the color does, never invent a client's identity.
+// Restrict the choices where the composition already calls for a light or dark field.
 import './help.mjs';
 export const roles = {
   paper:'Keep the page white. Use a color from the picture for links.',

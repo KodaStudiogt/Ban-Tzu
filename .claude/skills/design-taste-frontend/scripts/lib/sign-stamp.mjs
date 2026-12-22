@@ -1,4 +1,4 @@
-
+// Hand-drawn mixed case for short public names. Coordinates in 100 cap units.
 import './help.mjs';
 
 export function stamp(){

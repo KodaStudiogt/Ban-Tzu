@@ -1,6 +1,6 @@
-
-
-
+// Separate one picture by tone or read two greyscale plates as supplied.
+// Keep the screens colourless. A visitor can change either ink in CSS
+// without a redraw, a shader, another picture or a network request.
 import './help.mjs';
 
 export function inkScreen() {
@@ -10,8 +10,8 @@ export function inkScreen() {
   const table=new Map();
   function screen(key) {
     if(table.has(key))return table.get(key);
-
-
+    // Rank an elliptical spot function by area. An input of 30% covers
+    // about 30% of each cell. The two axes join at different densities.
     const n=size*size;
     const rank=new Float32Array(n);
     const hist=new Uint32Array(4096);
@@ -84,8 +84,8 @@ export function inkScreen() {
           const t=dust?noise:rank[((floor(v)&mask)<<8)|(floor(u)&mask)];
           z=clamp(.5+(weight-t+(dust?0:(noise-.5)*rough*.22))/soft);
           z=z*z*(3-2*z);
-
-
+          // At either end a smoothed cell spills beyond the tone scale.
+          // Correct the area using the integral of the cubic edge.
           const near=min(weight,1-weight);
           if(near<soft*.5){
             const x=.5+near/soft;
@@ -142,8 +142,8 @@ export function inkScreen() {
       return ctx.canvas;
     });
   }
-
-
+  // White is unprinted. Screen over the ink, then multiply onto paper.
+  // This is a screen preview. Real inks and stocks will behave differently.
   function combine(images,{inks,paper},active=-1){
     const {width:w,height:h}=images[0],ctx=blank(w,h);
     ctx.fillStyle=paper;

@@ -1,7 +1,7 @@
-
-
-
-
+// Font metrics alone do not tell us whether two lines touch. A descender
+// only needs more room when there is ink directly below it. Compare the
+// actual line breaks and horizontal positions in the proof with the ascent
+// and descent of the current glyphs. Export just a line height, without JS.
 import { stack } from './lettering-stack.mjs';
 import { phrase } from './lettering-lines.mjs';
 
@@ -58,9 +58,9 @@ function leading(title,rows,resize,edge,screen,selector) {
   return rule(true)+rule(false);
 }
 
-
-
-
+// First use any spare column width. On a variable face, use a real narrower
+// drawing before reducing cap height. Reserve the narrowest drawing for a
+// word that cannot fit even at the reading floor.
 function fit({title,inspect,resize,size,limit,stop,axis},rows) {
   let cap=Infinity, stretch, tracking;
   const styles=title.style;
@@ -103,7 +103,7 @@ function fit({title,inspect,resize,size,limit,stop,axis},rows) {
   return rules;
 }
 
-
+// Both the offline editor and the command run this exact code in a blank tab.
 export function proofScript(render,fold) {
   return `((draw,ink,fit,fold,stack,phrase)=>(source,view)=>draw(source,view,ink,fit,fold,
     (...args)=>stack(...args)||phrase(...args)))(${render},${leading},${fit},${fold},${stack},${phrase})`;

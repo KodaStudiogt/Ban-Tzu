@@ -1,11 +1,11 @@
-
-
+// Choose a headline for the actual space and subject. Body text and controls
+// keep the reading face. The same font never has to play every role.
 import './help.mjs';
 import { weightBand } from './style-type.mjs';
 
 const designs = {
-
-
+  // Gaps in thousandths of an em. Check the contours, counters, spaces and
+  // accents in tests/field/lettering.mjs. Use true width masters only.
   condensed: ['Anybody', [490,610,720], [-10,-5,0], 1.04, [75,78,79]],
   stacked: ['Anybody', [480,595,730], [-18,-15,-12], 1.04],
   wide: ['Anybody', [390,515,700], [-40,-40,-30], 1.04, [129,123,116]],
@@ -35,7 +35,7 @@ export function withDisplay(type, role) {
   return { ...type, display, note };
 }
 
-
+// Test the Latin subset, then Tenor's smaller set below. Never save the title.
 function latin(text) {
   return !/[^\u0020-\u007e\u00a0-\u00a3\u00a5-\u00ac\u00ae-\u00ffŒœı–—‘’‚“”„•…‹›€™−\n]/u.test(text.normalize('NFC'));
 }
@@ -68,8 +68,8 @@ export function lettering(kind, facts, { type, media, display, title }) {
   const dense = media === 'ui' || media === 'data';
 
   return ({ family, shape, id }) => {
-
-
+    // A vertical word, a working screen or a long sentence needs room
+    // for the original reading rhythm. A serif requires an explicit brief.
     if (id === 'threshold' || long || formal || dense) return [];
     const small = !length || length <= 34;
     const portrait = family === 'photographic' || family === 'space';

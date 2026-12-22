@@ -1,5 +1,5 @@
-
-
+// Colour and space in camera units. Project every leaf independently and
+// keep the camera fixed through the whole throw, including the return.
 import './help.mjs';
 
 export function optics(config, ramp, aspect) {
@@ -142,14 +142,14 @@ export function optics(config, ramp, aspect) {
     ctx.save();
     ctx.clearRect(0,0,w,h);
     const leaves=project(p);
-
-
+    // Keep the detail view on a moving leaf. The main and close cameras
+    // use exactly the same geometry at the same instant.
     const {x,y}=config.strip?leaves[Math.floor(leaves.length*.56)]:{x:cx,y:cy};
     ctx.translate(w/2-(.62*x+.38*cx)*scale,h/2-y*scale);ctx.scale(scale,scale);
     if(kind==='iris'){
-
-
-
+      // A shutter has cyclic occlusion. Split at a device pixel boundary.
+      // Begin each half on the far side. A clear leaf has to be drawn
+      // exactly once at every point, even when it crosses the diameter.
       const m=ctx.getTransform(), cut=Math.round(m.e), n=leaves.length;
       for(let part=0;part<2;part++){
         ctx.save();ctx.resetTransform();

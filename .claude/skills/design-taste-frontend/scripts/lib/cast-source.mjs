@@ -1,5 +1,5 @@
-
-
+// The CLI, local editor and exported script use the same coverage,
+// projection and light chart. No user font or remote source is opened.
 import './help.mjs';
 import { readFileSync } from 'node:fs';
 import { surface,imprint } from './cast-shape.mjs';
@@ -22,7 +22,7 @@ export function castTools(kit={}) {
     glass:['solid','#087255','#d8fae8',83,117],
     wool:['condensed','#eae60f','#211f25',68,96]
   };
-
+  // Bundled family, weight, tracking in thousandths, width master.
   const cuts={
     wide:[0,815,-10,122], solid:[0,805,-5,100], condensed:[0,810,8,79],
     rounded:[1,775,0], poster:[2,400,12]
@@ -91,7 +91,7 @@ export function castTools(kit={}) {
       const g=chart.getContext('2d');
       if(motion) {
         const atlas=await webp(chart,.94);
-
+        // Match the exact chart the worker will decode.
         const bmp=await createImageBitmap(new Blob([bytes(atlas)],{type:'image/webp'}));
         g.clearRect(0,0,n,n);
         g.drawImage(bmp,0,0);

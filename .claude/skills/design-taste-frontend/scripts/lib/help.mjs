@@ -1,6 +1,6 @@
-
-
-
+// --help (or -h) on any script of the skill: print its usage, the comment at its top, and exit 0 before it reads,
+// writes, serves or launches anything. Every script imports this module first, so its check never runs on --help
+// (r9: --help ran a check, and two indexers rewrote their files). The script is the one node was started with.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,7 +13,7 @@ if (argv.includes('--help') || argv.includes('-h')) {
   process.exit(0);
 }
 
-
+// the comment at the top of a script, without its comment marks; a module with none says what it is
 export function usage(src, name) {
   const text = String(src || '').replace(/^﻿/, '').replace(/^#!.*\r?\n/, '');
   const block = text.match(/^\s*\/\*([\s\S]*?)\*\//);

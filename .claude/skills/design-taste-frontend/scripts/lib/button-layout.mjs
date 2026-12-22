@@ -1,5 +1,5 @@
-
-
+// Fit a single public action in its assigned column. The wrapper supplies
+// space for a long word before the container query can see its final width.
 import './help.mjs';
 import { adorned } from './button-shapes.mjs';
 
@@ -9,8 +9,8 @@ export function actionCSS(slot,shape,family){
   const line=shape==='underline';
   const size=line?'clamp(1rem, min(.9rem + .55vw, 7.8cqi), 1.65rem)':'clamp(1rem, min(.95rem + .27vw, 7.15cqi), 1.375rem)';
   const flat=adorned(shape);
-
-
+  // When the job is clear from the words, lose the icon before splitting
+  // a word. Keep the same native element, press feedback and focus ring.
   const pad=line?'':' padding-inline: var(--ts-side);';
   const seat=flat?' background: var(--ts-fill); border-radius: .36em;':
     ['oval','cushion','cuff'].includes(shape)?' border-radius: .5em;':'';

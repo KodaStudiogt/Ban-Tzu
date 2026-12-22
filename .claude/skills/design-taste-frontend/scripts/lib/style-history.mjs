@@ -1,5 +1,5 @@
-
-
+// Optional, local and bounded. A fresh copy of the skill can still avoid the
+// previous project's direction. Keep only style, position, lead, size bucket, color role, font, weight, display, button and art IDs.
 import './help.mjs';
 import { lstatSync, readFileSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,8 +27,8 @@ function load(file, valid) {
   return result;
 }
 
-
-
+// A read for the shortlist never reserves a style. Serialize read + draw + save,
+// including across different projects. Contended or read-only caches are optional.
 export function withHistory({ enabled, write, valid }, draw) {
   if (!enabled || process.env.TASTE_SKILL_RECENT === 'off') return draw(fresh());
   const uid = process.getuid?.();

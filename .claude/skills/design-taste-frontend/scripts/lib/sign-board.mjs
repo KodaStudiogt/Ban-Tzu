@@ -1,4 +1,4 @@
-
+// Offline workbench. The editor uses the same layout, paths and CSS as sign.mjs.
 import './help.mjs';
 import { signProfile } from './sign-profile.mjs';
 import { ruler, rulerCSS, rulerHTML } from './sign-ruler.mjs';

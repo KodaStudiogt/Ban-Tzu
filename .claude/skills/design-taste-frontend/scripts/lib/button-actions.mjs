@@ -1,4 +1,4 @@
-
+// Small physical gestures. Keep the label, its space and the hit area still.
 import './help.mjs';
 
 export function actionPress(fill,shape,firm,down){
@@ -15,7 +15,7 @@ export function actionPress(fill,shape,firm,down){
   }
 
 
-
+  // Swatch leaves share a punched pivot. Only their angle changes.
   const strip='width: .64em; height: 1.38em; left: 1.39em; top: calc(50% - .69em); border-radius: .1em; transform-origin: 50% 78%; background: radial-gradient(circle at 50% 78%, '+fill+' .07em, transparent .095em), linear-gradient(currentColor 32%, '+fill+' 32% 40%,currentColor 40%); box-shadow: 0 0 0 .065em '+fill+';';
   const turn=a=>'transform: rotate('+a+'deg);';
   const card='linear-gradient('+fill+' 0 0) 30% 42% / 59% .07em no-repeat, linear-gradient('+fill+' 0 0) 22% 64% / 46% .08em no-repeat, currentColor;';

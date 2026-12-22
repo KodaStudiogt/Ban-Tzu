@@ -8,8 +8,8 @@ export function landing(id){
   };
 }
 
-
-
+// Optional bridge between an illustration and the next graphic. Only empty
+// colored spans take part. Text, controls and values stay where they are.
 export function arrival(still,root,media,art,take,resume) {
   const panel=root.nextElementSibling;
   const selector='div[data-ts-landing][aria-hidden="true"]';
@@ -66,7 +66,7 @@ export function arrival(still,root,media,art,take,resume) {
     const start=max(0,round(a.top+dy+a.height*.5-innerHeight*.69));
     const stop=min(document.documentElement.scrollHeight-innerHeight,round(b.top+dy+b.height*.5-innerHeight*.46));
     if(stop-start<100||b.top-a.bottom>max(220,innerHeight*.42))return;
-
+    // Leave the scroll route free of copy, links and controls.
     for(const node of [still,end]){
       const until=node===still?root:panel;
       for(let child=node;child;child=child.parentElement){
@@ -129,8 +129,8 @@ export function arrival(still,root,media,art,take,resume) {
     draw(ctx,p,(leaves,surface,cx,cy,dx,dy,iris)=>{
       const scale=.96*min(source.width/dx,source.height/dy);
       const sorted=leaves.map((g,i)=>({i,x:g.x,y:g.y})).sort((a,b)=>a.x-b.x||a.y-b.y);
-
-
+      // Match in reading order. Surplus planes merge, extras emerge from a
+      // neighbour. Choose the closest orientation of the same rectangle.
       const list=[],n=max(leaves.length,marks.length);
       let prev=-1,dest=-1;
       for(let j=0;j<n;j++){
@@ -160,7 +160,7 @@ export function arrival(still,root,media,art,take,resume) {
           ctx.globalAlpha*=fade;ctx.fillStyle=m.color;ctx.fill();ctx.restore();
         }
       };
-
+      // Keep the shutter woven as it opens. The two halves meet on a pixel.
       if(iris){
         const cut=round(source.x*canvas.width/width);
         for(let part=0;part<2;part++){

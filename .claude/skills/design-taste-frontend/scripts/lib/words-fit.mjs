@@ -4,8 +4,8 @@ import { proofScript } from './lettering-ink.mjs';
 
 export const widths = [320,360,390,430,540,650,760,761,820,900,901,1024,1280,1440,1920];
 
-
-
+// Insert literal text in the heading. Leave destinations
+// and controls to the builder, even when the editor has preview labels.
 export function openingWords(fragment,words) {
   const escape = s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const [first,second]=words.title.split('\n').map(escape);
@@ -44,8 +44,8 @@ export function checkWords(input,type) {
   return result;
 }
 
-
-
+// Runs in a blank local frame, both in the editor and in a headless check.
+// The only markup and styles here come from frame-engine, never the copy file.
 export const makeProof=proofScript(render,routes);
 async function render(source, view, ink, fit, fold, stack) {
   const {id, desk, css, fontCSS, fragment, type, navigation, photos} = source;
@@ -140,8 +140,8 @@ async function render(source, view, ink, fit, fold, stack) {
   let edge, large, small, wide, map;
   for (const rule of base.sheet.cssRules) {
     if (rule.selectorText===selector && rule.style.fontSize) large=rule;
-
-
+    // Fit the two base grids. Ignore a second drawing or a compact tool
+    // layout with its own heading size on short landscape screens.
     const bp=/^(not all and )?\(max-width:\s*(\d+)px\)$/.exec(rule.conditionText);
     if(!bp)continue;
     const rules=Array.from(rule.cssRules);
@@ -179,7 +179,7 @@ async function render(source, view, ink, fit, fold, stack) {
     }
     return {broken,lines:lines.size,size:parseFloat(win.getComputedStyle(el).fontSize)};
   }
-
+  // Fit the static links first, even if the editor can fold the menu.
   function review(width,height,compact) {
     resize(width,height);
     if(compact)arrange?.();
@@ -208,8 +208,8 @@ async function render(source, view, ink, fit, fold, stack) {
     const rules=fit({title,inspect,resize,size,limit,stop,axis},data);
     return !rules.length?'':`@media ${screen(narrow)} {\n  ${selector} {\n    ${rules.join('\n    ')}\n  }\n}\n`;
   }
-
-
+  // A compound word can be longer than the entire column at the reading
+  // floor. Give it its own line without dropping or covering a neighbour.
   const grid=rows=>rows.map(row=>'"'+row.join(' ')+'"').join(' ');
   const part='.'+root.className;
   const areas=()=>Array.from(map.gridTemplateAreas.matchAll(/"([^"]+)"/g),m=>m[1].split(' '));
@@ -221,7 +221,7 @@ async function render(source, view, ink, fit, fold, stack) {
     const lost=adjacent.filter(x=>!rows.some((r,j)=>i!==j&&r.includes(x)));
     const pair=rows[i], full=x=>Array(pair.length).fill(x);
     rows[i]=full('title');
-
+    // Let an isolated paragraph follow the wider title.
     const next=rows[i+1]?.filter(k=>k!=='.');
     if(next?.length===1 && next[0]==='context')rows[i+1]=full('context');
     const below=lost.length===1 && lost[0]==='work' && map.gridTemplateRows.split(' ').every(v=>v==='auto');
@@ -239,8 +239,8 @@ async function render(source, view, ink, fit, fold, stack) {
       '  '+selector+' { max-inline-size: 100%; inline-size: auto; box-sizing: border-box; }'
     ].join('\n');
   }
-
-
+  // A full-width label only needs to move the tracks that touch it.
+  // Keep the picture and unrelated rows in their original places.
   function separate(trouble) {
     const rows=areas();
     const sizes=map.gridTemplateRows.match(/\w+\([^)]*\)|\S+/g);

@@ -1,6 +1,6 @@
-
-
-
+// An optional local worker rebuilds the surface from a small alpha mask.
+// Only a lookup and a pixel copy remain in the animation loop. The page
+// starts with a complete image and keeps it whenever animation is unavailable.
 import './help.mjs';
 
 export function expose({w,h,nx,ny,nz,alpha},canvas,{w:size,b},light) {
@@ -12,8 +12,8 @@ export function expose({w,h,nx,ny,nz,alpha},canvas,{w:size,b},light) {
   const keep=new Uint32Array(new Uint8Array([0,0,0,255]).buffer)[0];
   for(let i=0;i<count;i++) {
     if(!alpha[i])continue;
-
-
+    // Equal-area projection. The small view offset keeps two identical
+    // letters from catching exactly the same reflection.
     const m=1/(1.8*Math.sqrt(2*(nz[i]+1)));
     const x=.5+nx[i]*m-.028*(i%w/w-.5)-.00025*light;
     const y=.5+ny[i]*m-.03*((i/w|0)/h-.5)+.0001*light;
@@ -69,8 +69,8 @@ export function lamp(surface,expose) {
       const [{w,h,b},chart]=await Promise.all([unpack(mask),unpack(atlas)]);
       const alpha=new Float32Array(w*h);
       for(let i=0;i<alpha.length;i++)alpha[i]=b[4*i+3]/255;
-
-
+      // Downsample in the worker. A full-size canvas scaled only with CSS
+      // loses fine highlights on smaller displays.
       const sheet=new OffscreenCanvas(w,h);
       const project=expose(surface().relief({w,h,alpha,depth,px}),sheet,chart,light);
       const g=canvas.getContext('2d',{alpha:true,willReadFrequently:true});
@@ -156,8 +156,8 @@ export function mount(mark,script,payload) {
   return dispose;
 }
 
-
-
+// The worker contains only the three fixed functions below. Its input
+// travels separately as image data and numbers.
 export function lightScript(id,assets,surface,expose,worker,main) {
   const code='('+worker+')('+surface+','+expose+');';
   return 'void ('+main+')(document.querySelector(\'[data-cast="'+id+'"]\'),'+

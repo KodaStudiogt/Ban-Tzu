@@ -1,14 +1,14 @@
-
-
-
+// Compositions for real material. The rows use T for title, C for context,
+// N for menu, W for the main work, S for its counterpart and A for action.
+// fit lets one wide-screen word expand its column up to that many em.
 import './help.mjs';
 
 const single = 'minmax(0, 1fr)';
 const equal = 'repeat(2, minmax(0, 1fr))';
 const fittedEdge = '--space: clamp(.75rem, 50vw - 9.4rem, max(1.25rem, 3.8vw)); column-gap: .55rem;';
 const flank = 'minmax(min-content,4fr) 6fr';
-
-
+// Let a name take the space it needs up to a short measure. Leave room
+// for the portrait or sample even if the longest word is wider.
 const sideMenu = 'overflow-wrap: break-word; max-inline-size: 32vw;';
 const sideTitle = 'overflow-wrap: break-word; max-inline-size: 56vw;';
 const shortName = 'overflow-wrap: break-word; inline-size: max-content; max-inline-size: min(6.75em,56vw);';
@@ -348,8 +348,8 @@ export const siteFrames = {
   },
   threshold:{
     cue:'Use a short name. If it wraps, set it horizontally above the opening.',
-
-
+    // Cap vertical type by viewport height. Keep its one-word measure
+    // proportional to the face when a phone turns sideways.
     level:[5.6,9],heightLimit:10,order:'TWNCA',breakpoint:900,
     wide:['auto 1fr 1.85fr','TCW/TAW/.NN','1fr 1fr auto'],
     narrow:['auto 1fr 1fr','TCC/TWW/AAA/NNN','auto 1fr auto auto'],
@@ -767,8 +767,8 @@ export const siteFrames = {
   },
 };
 
-
-
+// A shared full scene replaces the W area only on wide screens. The foreground
+// is still in flow so long words, translation and zoom can all grow the view.
 const anchors = {
   'low-left': {
     map:['4fr 1fr 2fr','NNN/TT./C.A','1fr auto auto'],
@@ -804,8 +804,8 @@ const anchors = {
   }
 };
 
-
-
+// Keep the anchor at phone width. Place text on adjacent paper. Check the
+// crop at the inside edge where the scene continues under the text.
 const scenes = {
   horizon:['Keep the skyline unbroken. Check text contrast and keep the subject clear of any inset.',7.4,11.3],
   macro:['Keep one junction in the crop. Put the words in clear space, off the texture.',5.3,9.3],

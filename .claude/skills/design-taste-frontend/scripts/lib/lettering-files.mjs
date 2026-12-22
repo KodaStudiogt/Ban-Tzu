@@ -1,5 +1,5 @@
-
-
+// Generate a reading face and, when chosen, one display face. Files are
+// resolved from a closed list. Keep the actual data out of opening.css.
 import './help.mjs';
 import { readFileSync } from 'node:fs';
 import { font } from './style-type.mjs';

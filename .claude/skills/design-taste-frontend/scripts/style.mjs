@@ -72,7 +72,7 @@ const family = item => index.get(item.id).family;
 const menu = item => item.position ? positions[item.position][1] : index.get(item.id).nav;
 const move = item => index.get(item.id).motion;
 
-
+// Compare phone reading order without captions, actions and repeated spans.
 const covers = Object.keys(positions).map(p => [p, scene(p, 'horizon')]);
 const actions = new Set([...Object.entries(siteFrames), ...Object.entries(deskFrames), ...covers]
   .filter(([, frame])=>frame.wide[1].includes('A') || frame.narrow[1].includes('A')).map(([id])=>id));
@@ -80,11 +80,11 @@ const narrow = new Map([...Object.entries(siteFrames), ...covers].map(([id, fram
   const rows = frame.narrow[1].replace(/[.CA]/g, '').replace(/([TNWS])\1+/g, '$1');
   return [id, rows.split('/').filter(Boolean).join('/')];
 }));
-
+// The order of scope and commands matters for a task, so keep both.
 for (const [id, desk] of Object.entries(deskFrames)) narrow.set(id, desk.narrow[1]);
 const phone = row => narrow.get(row.position || row.id) || row.id;
 
-
+// Draw the shape first, then one of its treatments.
 function ordered(rows, seed, score, group = byId) {
   const draws = new Map();
   function draw(label) {
@@ -96,14 +96,14 @@ function ordered(rows, seed, score, group = byId) {
       a.row.id.localeCompare(b.row.id)).map(x => x.row);
 }
 
-
+// Check subject details like gaze against the actual image.
 export function compatible(task, { media, single = false } = {}) {
   return styles.filter(row => row.kinds.includes(task.kind) &&
     (!row.media || row.media.includes(media || 'none')) && !(single && row.multiple) &&
     (!row.tasks || (task.cues.length && row.tasks.includes(task.id))));
 }
 
-
+// Boost clear requests only within compatible tasks and media.
 const names={
   foldout:/\b(fold ?outs?|concertina|accordion (?:book|print)|facing pages|leporellos?|faltbuch|faltblatt|faltbogen)\b/,
   proofs:/\b(contact sheet|kontaktbogen)\b/,diptych:/\b(diptych|diptychon)\b/,
@@ -121,7 +121,7 @@ function requested(facts) {
   return r=>names[r.id]?.test(wants)||wants.includes(' layout '+r.id.replaceAll('-',' ')+' ');
 }
 
-
+// Mix matches with alternatives. Draw independently of list order.
 function propose(pool, task, options, history, seed, facts) {
   if (options.all) return { shown: pool };
   const named = new Set(pool.filter(requested(facts)));
@@ -130,21 +130,21 @@ function propose(pool, task, options, history, seed, facts) {
   const selected = [], families = new Set(), shapes = new Set();
   const phones = new Set(), menus = new Set(), moves = new Set();
   const matches = r => r.tasks || (task.cues.length && r.when?.includes(task.id));
-
-
+  // Once a good match has been used, keep its peers ahead of unrelated
+  // openings. Otherwise the fifth site may be fresh but miss the task.
   const match = pool.some(r => matches(r) && seen.has(r.id)) ? 30 : 12;
   function fit(r) {
     const job = matches(r);
     const related = task.link && r.when?.includes(task.link.id);
-
+    // A dedicated picture layout can make more of a supplied image.
     const material = r.media && options.media ? (r.media.includes('none') ? 1 : 3) : 0;
     return (job ? match : related ? 4 : 0) + material;
   }
   const scores = new Map(pool.map(r => [r, fit(r)]));
   const size = Math.min(12, pool.length);
   for (let i = 0; i < size; i++) {
-
-
+    // Favor different grids, reading orders, menus and motion first.
+    // Shuffle the whole menu, including the editable starting set.
     const mix = i < 5, range = 5;
     const ranks = new Map();
     let best = -Infinity;
@@ -173,7 +173,7 @@ function propose(pool, task, options, history, seed, facts) {
   return { shown, mix: shown.filter(r => five.includes(r)).map(byId) };
 }
 
-
+// Choose an unused ID first. On a short list prefer the least recent of the last four.
 function recency(history) {
   const tail = history.slice(-4).map(byId);
   const seen = recent(history, 10, byId);
@@ -200,7 +200,7 @@ function placements(row, requested, history, batch, seed, required) {
   const last = recent(history.filter(x => x.position), 6, x => x.position);
   const nav = recent(history, 4, menu);
   const phones = recent(history, 4, phone);
-
+  // A full list may force several styles with the same wide shape later.
   for (const other of required) phones.add(phone(other));
   const pool = Object.keys(positions).filter(id => !used.has(id)).map(id => ({ id }));
   return ordered(pool, seed + '/position', p =>
@@ -208,7 +208,7 @@ function placements(row, requested, history, batch, seed, required) {
     .map(p => ({ ...row, position: p.id }));
 }
 
-
+// Try pairs in draw order. Reserve a phone order for every remaining wide shape if possible.
 function pair(order, history, batch, left) {
   const cost = recency(history);
   const first = cost(order[0]);
@@ -251,8 +251,8 @@ function pair(order, history, batch, left) {
   return result;
 }
 
-
-
+// For an open identity, suggest one construction. A supplied identity always wins.
+// The two independent digits refer only to these fixed sets, never user content.
 const namesForPrint = [
   'set it upright in the reading face',
   'modify a single letter to echo the work',
@@ -272,7 +272,7 @@ const shots = [
 ];
 const drawing = seed => key(seed,'art') % 64;
 
-
+// Replay the effective seed without history to keep artwork and type in sync.
 function subject(kind, plan, options, history, seed, initial, row, batch) {
   const dense = kind === 'dashboard' || ['data','ui'].includes(options.media);
   const fonts = recent(history, dense ? 2 : 3, x => x.font);
@@ -281,10 +281,10 @@ function subject(kind, plan, options, history, seed, initial, row, batch) {
   const lastFaces = recent(history, 4, x => x.display);
   const controls = actions.has(row.position || row.id) ? options.buttons(row) : [];
   const lastControls = controls.length && recent(history.filter(x=>x.button), Math.min(4,new Set(controls).size-1), x=>x.button);
-
+  // Reserve known positions inside a batch, even for files of similar size.
   const used = options.pool && recent(batch, options.pool - 1, x => x.lead);
   const leads = options.pool ? recent(history, Math.min(4, options.pool - 1), x => x.lead) : new Set();
-
+  // Buckets survive reordering and renaming. Fall back to order on a tie.
   const bins = options.bins;
   const last = history.slice(-4).map(h=>h.bin);
   const ranks = bins?.map(bin=>last.lastIndexOf(bin));
@@ -292,8 +292,8 @@ function subject(kind, plan, options, history, seed, initial, row, batch) {
   const ordinal = !bins || new Set(bins).size < bins.length;
   const colors = colorChoices(row,options.media);
   const recentPaint = recent(history, Math.min(4, Math.max(0,colors.length-1)), x => x.paint);
-
-
+  // Some photo pools cannot avoid both an ordinal and a size repeat.
+  // Stop as soon as the best possible cost for this pool is reached.
   const light=options.lightForm;
   const forms=light && batch.map(b=>light(b.id,b.seed));
   const identity = !!headlines?.length && !headlines.includes('contrast') && !headlines.includes('serif');
@@ -308,8 +308,8 @@ function subject(kind, plan, options, history, seed, initial, row, batch) {
       (ordinal && leads.has(lead) ? 8 : 0));
   const minimum = options.pool ? Math.min(...costs.slice(1)) : 0;
   let best, paint, display, button, penalty = Infinity;
-
-
+  // By the fourth site, the last free lead, menu, face, weight and action
+  // may only coincide in a small fraction of trials. Stop at the first clean draw.
   const limit = (identity || shot) && old.length >= 2 ? 3072 : colors.length > 1 ? 1024 : 256;
   for (let i = 0; i < limit; i++) {
     const trySeed = i ? key(seed, 'font/' + i) : seed;
@@ -320,7 +320,7 @@ function subject(kind, plan, options, history, seed, initial, row, batch) {
     const cost = (identity && marks.has(art % 8) ? 1.125 : 0) +
       (shot && angles.has(art >> 3) ? .875 : 0) +
       (light && forms.includes(light(row.id,trySeed)) ? 12 : 0) +
-
+      // Prefer a new color role to a fresh weight on the same font.
       (colors.length > 1 && recentPaint.has(role) ? 3 : 0) +
       (headlines?.length > 1 && candidate && lastFaces.has(candidate) ? .75 : 0) +
       (control && lastControls.has(control) ? 1 : 0);
@@ -339,8 +339,8 @@ function subject(kind, plan, options, history, seed, initial, row, batch) {
     ...(display && { type: withDisplay(chosen.type, display) }), seed: best, paint, button };
 }
 
-
-
+// An unsupported visual guess is fine for a sketch. It must not turn a
+// generic site into an exhibition or a report in the story editor.
 const taskId = task => task.kind === 'site' && !task.cues.length ? 'friction' : task.id;
 
 function assemble(task, row, position) {
@@ -395,8 +395,8 @@ export function style(kind, facts, options = {}) {
     const history = saved[lane(kind)];
     if (!pick) {
       const { shown, mix } = propose(list, brief, options, history, seed, facts);
-
-
+      // Label drafts are often written before the second command. Give one angle
+      // now. Never rewrite a supplied line or turn the angle into a claim.
       const copy=mix && kind==='product' && [
         'what the maker does to one part',
         'one choice and where it appears',
@@ -415,7 +415,7 @@ export function style(kind, facts, options = {}) {
       const available = rows.filter(r => !picks.some(p => r.id === p.id));
       const other = available.filter(r => !picks.some(p => r.shape === p.shape));
       const ranked = fixed ? rows : priority(other.length ? other : available, history, nonce);
-
+      // Keep the first draw identical to a single draw with the same seed.
       const required = i && count === rows.length ? available : [];
       const order = (i ? ranked : [ranked[0]])
         .flatMap(row => placements(row, at, history, picks, nonce, required));
@@ -423,8 +423,8 @@ export function style(kind, facts, options = {}) {
       const { position } = row;
       const task = subject(kind, plan, input, history, nonce, i ? null : brief, row, picks);
       const item = assemble(task, row, position);
-
-
+      // A requested configurable sample is distinct from a price, specification, default or stock fact.
+      // Keep choices out of history and derive them solely from the replayable effective seed.
       if (type && !pool && !media && !invent && !options.lightForm && ['site','product','software'].includes(kind) &&
           /\b(custom(?!er)|personali[sz]|konfigur|configur|colou?rs\b|farb|gestalt)/i.test(facts)) {
         const d=key(task.seed,'demo'), a=d%5;

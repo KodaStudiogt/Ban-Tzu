@@ -1,5 +1,5 @@
-
-
+// An ink drawing peeking out of the lower edge. The glass turns around
+// the paw. Its center reaches the one visible eye at the last key.
 import './help.mjs';
 import { path as p, line as l, oval as e, joint as g } from './mascot-rig.mjs';
 

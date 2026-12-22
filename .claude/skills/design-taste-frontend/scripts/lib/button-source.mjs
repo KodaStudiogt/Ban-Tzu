@@ -1,5 +1,5 @@
-
-
+// The same validation, contrast calculation and native markup run on
+// the command line and in the editor. Nothing here resolves a destination.
 import './help.mjs';
 
 export function pressTools(buttons,paint){

@@ -1,5 +1,5 @@
-
-
+// Load a drawing created locally with the mascot editor. Validate its paths,
+// joints and palette with checkArt before drawing it or building a player.
 import './help.mjs';
 import { lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

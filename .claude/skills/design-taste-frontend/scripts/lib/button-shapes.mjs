@@ -1,5 +1,5 @@
-
-
+// Leave the label, hit area and focus ring in place. Move the surface or
+// one small part behind it. Each export contains only its chosen treatment.
 import './help.mjs';
 import { actionPress } from './button-actions.mjs';
 import { inkPress } from './button-ink.mjs';
@@ -85,8 +85,8 @@ export function buttonKit(surfaces=inkPress,actions=actionPress){
     const ease='cubic-bezier(.23,1,.32,1)';
     const before='::before',after='::after';
     const active=root+':not(:disabled, [aria-disabled="true"])';
-
-
+    // Percentage padding on the control changes a shrink-to-fit grid's
+    // intrinsic width. Cap the sides as type grows and move both icon parts.
     const side=t.icon?'left':t.end?'right':'';
     const icon=side?'margin-'+side+': var(--ts-shift); ':'';
     const pseudo=icon+'content: ""; position: absolute; box-sizing: border-box; pointer-events: none; z-index: -1; ';
@@ -115,7 +115,7 @@ export function buttonKit(surfaces=inkPress,actions=actionPress){
         'cursor: pointer; touch-action: manipulation;',t.box,
         side&&'--ts-shift: clamp(-.8em, 24px - 1.42em, 0px); padding-'+side+': calc('+(t.icon||t.end)+' + var(--ts-shift));'
       ].filter(Boolean).join(' ')),
-
+      // Standalone links can otherwise inherit the site's link color on their own fill.
       ...(root.includes(' > ')?[]:[media('screen and (forced-colors: none)',[
         rule(root+':is(:any-link,:hover,:focus,:active)',colors)
       ])]),
@@ -145,8 +145,8 @@ export function buttonKit(surfaces=inkPress,actions=actionPress){
 
 export const {buttonCSS,treatmentsList,needsSpan,adorned}=buttonKit();
 
-
-
+// Keep the actual declarations in one place. A proof only carries a second
+// surface if changing an action could leave a misleading symbol behind.
 export function proofShapes(id,button){
   const root='.ts-'+id+' > .action > .ts-button';
   return [buttonCSS(button,{root}),buttonCSS('solid',{root})];

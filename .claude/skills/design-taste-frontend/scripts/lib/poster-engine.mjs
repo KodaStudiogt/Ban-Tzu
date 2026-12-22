@@ -1,6 +1,6 @@
-
-
-
+// Compare arrangements of the same words and subject at three reading
+// sizes. Search the real silhouette in both directions. No random styling,
+// horizontal letter scaling, fixed baselines or clipping a long headline.
 import './help.mjs';
 import { hash, ranked } from './style-random.mjs';
 import { guard, contact, phrases, fittingCode } from './poster-fit.mjs';
@@ -50,8 +50,8 @@ function set(data,preferred) {
   for(const q of phrases(data)){
     const {lines}=q;
 
-
-
+    // Set each row against the object independently. A row outside the
+    // picture's projection can come back in, but preserve reading order.
     if(lines.length<=3||q.h/q.w<1.6){
       for(const depth of [.65,.9,1.08,1.44,1.96])for(const offset of [0,.5,1]){
         const s=h*depth/q.h;
@@ -67,8 +67,8 @@ function set(data,preferred) {
       }
     }
 
-
-
+    // Above and below. Set the block as a whole, leaving optical room
+    // around accents and descenders even when the baseline passes the art.
     for(const span of [.68,.82,1,1.19,1.48,1.86,2.38]){
       const s=w*span/q.w;
       const xs=lines.map(r=>(w-r.w*s)/2);
@@ -84,8 +84,8 @@ function set(data,preferred) {
     if(lines.length!==2)continue;
     const [a,b]=lines;
 
-
-
+    // An L built from two phrases. Seek a common outer edge, tuck the
+    // short phrase into the silhouette and wrap the longer one around it.
     for(const fold of [true,false]){
       const [short,long]=fold?[a,b]:[b,a];
       if(long.w<short.w*1.25)continue;
@@ -104,8 +104,8 @@ function set(data,preferred) {
       }
     }
 
-
-
+    // Opposite corners. Tuck each fragment into its own gap. Protect
+    // vertical progress even if the picture has a very deep notch.
     for(const extra of [.06,.21,.43,.68])for(const reach of [.51,.68,.85]){
       const s=w*(1+extra*2)*reach/q.w;
       for(const reverse of [false,true]){
@@ -117,8 +117,8 @@ function set(data,preferred) {
       }
     }
 
-
-
+    // In a natural word space. Give both fragments the same baseline
+    // even if only one of them has a descender.
     const top=r=>r.parts[0].shape.y-r.parts[0].y;
     for(const factor of [.28,.38,.52,.67,.91,1.15,1.5]){
       const s=h*factor/em;

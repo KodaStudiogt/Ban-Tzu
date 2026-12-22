@@ -1,6 +1,6 @@
-
-
-
+// An optional local change of width. Work in each line's drawing units.
+// The same horizontal map moves outlines, dots and the ends of shared posts.
+// Anchors stay put at both ends. The original paths always come back.
 import './help.mjs';
 
 export function signMotion(root) {

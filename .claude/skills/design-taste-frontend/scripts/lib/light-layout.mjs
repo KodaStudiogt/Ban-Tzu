@@ -1,6 +1,6 @@
-
-
-
+// Fitted paper objects can use different amounts of the page from a
+// screenshot, film or real comparison. Apply these plans before measuring
+// type and menu. Never crop an actual product to make room for a control.
 import './help.mjs';
 
 const left='justify-self: start; text-align: start;';

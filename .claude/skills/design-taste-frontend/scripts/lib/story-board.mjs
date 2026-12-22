@@ -1,5 +1,5 @@
-
-
+// An offline editing view, never part of site output. The preview runs
+// the same pose and easing functions as the selected site export.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { coast, crossing } from './story-art.mjs';
@@ -59,7 +59,7 @@ function editor({book,patterns,moves,drivers,poses,art,crossing,extra}) {
   }
   el('undo').onclick=()=>{
     if(!previous)return;
-
+    // Keep edits to existing steps when undoing only their order.
     book.steps=previous.steps;
     active=previous.active;
     book.target=previous.target;
@@ -84,7 +84,7 @@ function editor({book,patterns,moves,drivers,poses,art,crossing,extra}) {
     box.select();
   };
   const labelFor=k=>k[0].toUpperCase()+k.slice(1).replace(/[A-Z]/g,c=>' '+c.toLowerCase());
-
+  // A map of real exported grid areas. Mirroring never changes phone order.
   function miniature(step,index){
     const node=make('span','mini');
     node.setAttribute('aria-hidden','true');

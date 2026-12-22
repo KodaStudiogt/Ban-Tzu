@@ -1,5 +1,5 @@
-
-
+// Compile a single direction to ordinary CSS and semantic slots. No page
+// content, project scan, external assets or runtime dependency.
 import './help.mjs';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -23,9 +23,9 @@ const siteParts = {
   A:['action','div','One next step']
 };
 
-
-
-
+// Each character is a grid area. A dot leaves the space open. The output
+// uses full names. A left and right example of the same size need different
+// arrangements on narrow screens, so supply a second explicit map.
 function grid([columns,rows,sizes],parts) {
   const names = rows.split('/').map(row => [...row].map(c=>c==='.'?c:parts[c][0]).join(' '));
   return 'grid-template-columns: '+columns+';\n  grid-template-rows: '+sizes+';\n  grid-template-areas:\n    "'+
@@ -59,8 +59,8 @@ export function frame(id, position, type, button, layout) {
   const keys = [...(order || 'NTCWSA')].filter(k => used.has(k));
   const target = key => key==='page' ? root : root+' > .'+parts[key[0]][0]+key.slice(1);
   const inline = (k,r) => r[k] || '';
-
-
+  // A wide plan may need a second projection on a tall screen. Keep
+  // both drawings optional, with a single set of controls outside them.
   const tall=design.tall;
   const span = needsSpan(button);
   const hint = button && used.has('A') ? ' Use .ts-button on the main link or button.'+(span?' Wrap the label in one span.':'') : '';
@@ -104,8 +104,8 @@ export function frame(id, position, type, button, layout) {
       grid(wide,parts),inline('page',rules)].filter(Boolean).join('\n  ')),
     block(root+' > *','margin: 0; min-inline-size: 0;'),
     ...(desk?[block(root+' :where(label, button, input, select, textarea)','min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;')]:[]),
-
-
+    // A height attribute reserves space before load. Release it when the
+    // column narrows, but let a photo-specific crop take precedence.
     block(':where('+root+' :is(img, video, svg, canvas))','display: block; max-inline-size: 100%; block-size: auto; object-fit: contain;'),
     ...main, ...extra(rules),
     ...(desk?[]:['@media not all and '+phoneWidth+' {\n  '+root+' > :is(.menu,.context) { min-inline-size: auto; overflow-wrap: break-word; }\n'+

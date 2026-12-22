@@ -1,5 +1,5 @@
-
-
+// Review automatic breaks in short public headings. Keep the text intact
+// and return only CSS for the opening. Use --title or --words in style.mjs.
 import './help.mjs';
 
 export function phrase(source,title,selector,change,rows,review) {
@@ -13,8 +13,8 @@ export function phrase(source,title,selector,change,rows,review) {
   const node=title.firstChild;
   const link=/^(mit|für|at|by|in|am|im|and|und|of|to|on|for|von|is|ist)$/i;
   const proper=s=>/^\p{Lu}\p{Ll}/u.test(s);
-
-
+  // Compare likely names and quantities across a break. Penalize an
+  // isolated ending after an article and a very short last line.
   function cost() {
     const lines=[];
     for(const {0:s,index} of tokens){
@@ -55,8 +55,8 @@ export function phrase(source,title,selector,change,rows,review) {
       }
     }
     for(const sheet of doc.styleSheets)active(sheet);
-
-
+    // In a two-column layout a little space can come from the image.
+    // Keep an identical score at full height ahead of a smaller setting.
     const trials=[];
     const share={portrait:'6.35fr 5.65fr',library:'5.65fr 6.35fr',window:'5.5fr 4.5fr'}[id];
     const head=body=>selector+' { '+body+' }';
@@ -71,7 +71,7 @@ export function phrase(source,title,selector,change,rows,review) {
       if(base)trials.push(head(scale));
       if(base&&(axis||room))trials.push(head(room+axis+scale));
     }
-
+    // Test the whole width range before keeping an improvement.
     const start=change.textContent;
     const tests=group.map(r=>{review(r.width);return cost()});
     let best='',score=0;

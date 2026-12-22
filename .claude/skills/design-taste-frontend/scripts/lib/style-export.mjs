@@ -1,5 +1,5 @@
-
-
+// Local download for the editors. Small UTF-8 files and WebP or PNG artwork with fixed names.
+// This is the stored method of ZIP. No external runtime or upload.
 import './help.mjs';
 
 export function bundle(files) {

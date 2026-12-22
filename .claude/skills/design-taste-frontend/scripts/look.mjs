@@ -108,8 +108,8 @@ async function serve({ target, root }) {
     if (!local(url) || root !== undefined) throw Error('Use a localhost or loopback URL without --root.');
     return { url: url.href };
   }
-
-
+  // A literal filename wins. Only attach the URL suffix after checking and
+  // encoding the HTML path. A fragment may itself contain slashes and '?'.
   const route = /\.html?([?#][^\r\n]*)$/i.exec(target)?.[1];
   const suffix = route && !existsSync(target) ? route : '';
   const file = path.resolve(target.slice(0, target.length - suffix.length));
@@ -157,7 +157,7 @@ function observe(browser, tab) {
   return { stop, findings, loaded: (id) => loads.has(id) };
 }
 
-
+// Run the probe in an isolated world. The page supplies data and geometry, never JS to this script.
 async function settle(wait) {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
@@ -167,7 +167,7 @@ async function settle(wait) {
   const animations = document.getAnimations().filter(a => a.playState === 'running' && a.timeline === document.timeline);
   const left = animations.map(a => a.effect?.getComputedTiming().endTime - a.currentTime).filter(Number.isFinite);
   await sleep(Math.min(1100, Math.max(50, ...left)) + wait);
-
+  // Wait for large visible loaders such as a decoding model.
   const loading = () => {
     for (const el of document.querySelectorAll('[aria-busy="true" i]')) {
       const r = el.getBoundingClientRect();
@@ -188,8 +188,8 @@ async function settle(wait) {
   return { busy, url: location.origin, offset: Math.max(0, Math.round(scrollY)), fontsPending: document.fonts.status === 'loading' };
 }
 
-
-
+// Read authored media boundaries in the isolated world. Resize only after
+// capture, so the opening and the interaction checks keep their own state.
 function edgeWidths() {
   const widths = new Set([320, 360, 600, 1280, 1920]);
   let left = 4000;
@@ -258,8 +258,8 @@ async function measure(browser, tab, url, size, options, pass, photos, clock, ne
   try {
     const start = await open();
     clock.step(width + 'px inspection');
-
-
+    // Intermediate widths get a still. Check the opening there too, without
+    // building a section inventory or replaying the scroll at each width.
     const opening = !!options.full && !task;
     const view = await run(inspectPage, { width, kind: options.kind, offline: !!(options.task || options.motion),
       opening, full: opening && shots });
@@ -277,7 +277,7 @@ async function measure(browser, tab, url, size, options, pass, photos, clock, ne
         const capture = async (step, failed) => {
           const { data } = await call('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
           frames.push({ width, height, step, failed, data });
-
+          // Check changed states after capturing them. Leave a timed task alone.
           if (!failed && options.motion !== 'task') {
             for (const f of await run(inspectPage, { width, checkpoint: true })) {
               if (view.findings.some(g => g.code === f.code && g.what === f.what)) continue;
@@ -302,7 +302,7 @@ async function measure(browser, tab, url, size, options, pass, photos, clock, ne
         if (point === 0 && pass.name === 'story') photos[image] = Buffer.from(data, 'base64');
         frames.push({ width, height, y, data, hold, ink, ...(task && { step: 0 }) });
         view.frames.push(y);
-
+        // Record before other scroll positions have triggered a one-time entrance.
         if (!point && (task ? options.motion === 'task' : Array.isArray(options.motion))) {
           clock.step(width + 'px motion');
           const { record, samples } = await import('./lib/look-motion.mjs');
@@ -383,14 +383,14 @@ async function run(options) {
       await tab.call('Page.setLifecycleEventsEnabled', { enabled: true });
       return tab;
     };
-
+    // A repeat fragment navigation can keep the previous document.
     const shared = options.task || options.edges || options.motion || service.url.includes('#') ? null : await tabFor();
     const batch = options.task && !options.motion && availableParallelism() >= 4 ? 2 : 1;
     readyMs = Date.now() - start;
     for (const size of options.at ? [options.at] : options.quick ? sizes.slice(0, 2) : sizes) {
       const workflows = [];
       let view;
-
+      // Isolate storage for each task, viewport and scroll sample pass.
       const visit = async pass => {
         let context;
         try {
@@ -404,12 +404,12 @@ async function run(options) {
           if (context) await browser.call('Target.disposeBrowserContext', { browserContextId: context });
         }
       };
-
+      // Keep input sequential within each isolated context. Merge in file order.
       const checks = sequence(options, size[0]) ? passes : [passes[0]];
       for (let i = 0; i < checks.length; i += batch) {
         const part = checks.slice(i, i + batch);
         const results = await Promise.allSettled(part.map(visit));
-
+        // Report one interval per batch. Do not double count overlapping work.
         let elapsed = 0, inspected = 0;
         for (const [j, result] of results.entries()) {
           if (result.status === 'rejected') throw result.reason;
@@ -442,7 +442,7 @@ async function run(options) {
     }
     sampledMs = Date.now() - start;
     if (shared) await shared.close();
-
+    // Render outside the inspected project.
     const empty = await openTab(browser);
     for (const view of views) {
       const { swatches, image } = view;

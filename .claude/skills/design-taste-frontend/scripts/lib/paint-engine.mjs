@@ -1,6 +1,6 @@
-
-
-
+// One implementation for the CLI and the local color study.
+// Oklab and linear sRGB conversion, https://www.w3.org/TR/css-color-4/
+// Distances choose samples. Contrast always uses the final 8-bit values.
 import './help.mjs';
 
 export function paintTools() {
@@ -41,7 +41,7 @@ export function paintTools() {
         -1.268438005*l+2.609757401*m-.341319397*s,
         -.004196086*l-.703418615*m+1.707614701*s];
     };
-
+    // Ease chroma only, preserving hue and lightness at the gamut boundary.
     const inside=values=>values.every(x=>x>=-1e-6&&x<=1.000001);
     let lo=0,hi=1;
     if(inside(rgb(1)))lo=1;
@@ -76,8 +76,8 @@ export function paintTools() {
     }
     if(!total)throw Error('Choose a picture with opaque detail.');
     const samples=[...buckets.values()];
-
-
+    // Start with a common color. Admit distant recurring shades, including
+    // small vivid details that a simple frequency sort loses.
     const seeds=[best(samples,f=>f.n).p];
     while(seeds.length<9){
       const last=seeds.at(-1);
@@ -105,10 +105,10 @@ export function paintTools() {
     }
     return groups.map((g,i)=>{
       if(g.n<total*.005)return;
-
+      // The chip and its crosshair refer to the same actual source sample.
       const f=best(g.members,f=>-distance(f.p,seeds[i]));
-
-
+      // Effective area. A red seal clustered in one corner should rarely
+      // decide the entire backdrop. Repeated flecks have a larger reach.
       const tiles=new Array(25).fill(0);
       for(const entry of g.members)entry.blocks.forEach((v,i)=>{tiles[i]+=v;});
       const reach=g.n**2/(25*tiles.reduce((t,n)=>t+n*n,0));
@@ -126,7 +126,7 @@ export function paintTools() {
     const end=contrast(background,black)>contrast(background,white)?0:1;
     const edge=end?white:black;
     if(contrast(background,edge)<min)return edge;
-
+    // Search from the high-contrast end back toward the material.
     let lo=0,hi=1,answer=edge;
     const aim=lab(decode(pigment))[0];
     for(let n=0;n<12;n++){
@@ -139,11 +139,11 @@ export function paintTools() {
     if(!Array.isArray(samples)||!samples.length)throw Error('No visible colors.');
     const points=samples.map(c=>({...c,p:lab(decode(c.color))}));
     const base=points[0].color;
-
-
+    // Favor colors which describe the subject across the picture. Soften
+    // near-white borders and tiny concentrated logos when filling a screen.
     const weight=s=>Math.min(1,Math.sqrt(s.share*(s.reach??1)/.043))*Math.min(1,s.share/.04);
-
-
+    // Compare the pigment to the picture's cast, not pure gray. This gives
+    // the water a chance even when a print has yellowed with age.
     const axis=k=>points.reduce((u,s)=>u+s.share*s.p[k],0);
     const a=axis(1), b=axis(2);
     const pigment=s=>(chroma(s.p)+.8*Math.hypot(s.p[1]-a,s.p[2]-b)+.012)*weight(s)*(1-.55*s.edge);

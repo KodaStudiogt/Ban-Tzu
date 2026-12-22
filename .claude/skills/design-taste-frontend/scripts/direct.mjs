@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 export const directions = JSON.parse(readFileSync(new URL('../library/directions.json', import.meta.url), 'utf8'));
 
-
+// Each works with one still.
 const photos = [
   'Let one word cross the frame. Check contrast.',
   'Align shots with type, largest in the middle.',
@@ -39,7 +39,7 @@ const photos = [
   'Match two shots in scale or pair a shot with a detail.'
 ];
 
-
+// Pair each film cue with its composition.
 const film = {
   span: 'Fit type to an edge in the film. Check pause and poster.',
   anchor: 'Hold one point across two stills.',
@@ -169,7 +169,7 @@ const studies = {
   ]
 };
 
-
+// A visitor enters a physical size to get a price.
 const measures = [
   'Edit size above a full-width sample and price.',
   'Pull both ends apart. Put size and price in the gap.',
@@ -192,7 +192,7 @@ function dimension(kind, facts) {
     facts.match(/ (made to measure|measure(?= (?:the|your|each) )) /)?.[1];
 }
 
-
+// A public event with no pictures. Show the activity through its own timing.
 const sessions = [
   'Fit the name to a pause. Resume on input.',
   'Move the activity through large start-time digits.',
@@ -206,7 +206,7 @@ const sessions = [
   'Arrange parts around the name. Let visitors play one.'
 ];
 
-
+// Show the curatorial idea in the work.
 const exhibits = [
   'Title between two details. Pull back.',
   'Follow a line from the title into a second work.',
@@ -220,7 +220,7 @@ const exhibits = [
   'Hang a work from one letter. Extend one color.'
 ];
 
-
+// Services without supplied pictures.
 const services = [
   'Fit a sentence to the outline. Pull back.',
   'Input above, result below. Pause at the change.',
@@ -248,7 +248,7 @@ const schedules = [
   'Hold a preview still. Shift time below it to test new slots.'
 ];
 
-
+// A shared supply can run out.
 const allocations = [
   'One balance per supply, claims in order. Mark the first shortfall.',
   'Open on one shortage. Show its balance and numbered claims in the full order.',
@@ -262,7 +262,7 @@ const allocations = [
   'Group blocked work by priority. Show the smallest fix per block.'
 ];
 
-
+// Match the layout to the comparison.
 const readings = [
   'Align zeroes across periods. Mark and explain the biggest gap.',
   'For additive counts step from old total to new, one group per step. Remove one from both periods.',
@@ -276,7 +276,7 @@ const readings = [
   'Rank by impact. Expand one row to explain its share of the change.'
 ];
 
-
+// Settings may apply at several levels.
 const rules = [
   'Pair a control with a live example. List other affected cases.',
   'Read across from rule to exception to result. Preserve order on phones.',
@@ -303,7 +303,7 @@ const crops = [
   'Expand one output in reading order. Keep tools and size beside it.'
 ];
 
-
+// A single approval need not have revisions.
 const revisions = [
   'List changes with pairs of equal-scale details. Open the work in place.',
   'Fill the view with one detail. Navigate on the whole. Match points on switch.',
@@ -317,7 +317,7 @@ const revisions = [
   'Expand a marked region into a comparison. Keep it visible. Label versions.'
 ];
 
-
+// Invent only what the brief leaves open.
 const sources = {
   portfolio: [
     'Reveal the subject only where two pale inks overlap.',
@@ -398,7 +398,7 @@ function invention(kind, seed, variant, id, pool, lead) {
   if (kind === 'portfolio') {
     const rule = 'Only for a requested graphic study. Label each proposal. Skip the first symbol the title suggests. Turn a visitor’s action into the graphic. ';
     if (!pool) return rule + at(0);
-
+    // Always include the lead. Give each piece its own technique in brief order.
     const group = Array.from({ length: Math.min(pool, 3) }, (_, i) => (lead - 1 + i) % pool + 1);
     return rule + 'In brief order. ' + group.sort((a, b) => a - b).map((n, i) => n + '. ' + at(i)).join(' ');
   }
@@ -418,8 +418,8 @@ const material = {
   type: 'Start on one letter. Recompose for narrow screens. Verify variable axis tags and limits in the font.'
 };
 
-
-
+// Drop explicit exclusions before matching topics. Preserve the subject
+// on either side of the clause and expressions like "no-code".
 export function intent(text) {
   const veto = /(?:^|[\s,(:])(?:no(?![ -]code\b)|not(?! (?:only|just)\b)|avoid|without|kein(?:e[nmrs]?)?|ohne|nicht(?! nur\b))\s+/iu;
   if (!veto.test(text)) return text;
@@ -430,7 +430,7 @@ export function intent(text) {
 
 const normalize = (value) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-
+// An event in a room can be the reason to visit. A room for hire is a different task.
 function session(kind, media, facts) {
   if (media || !['site', 'place'].includes(kind) ||
       / (hire|private|overnight|training|rental|book a room|therapy|appointments?|repairs?) /.test(facts) ||
@@ -440,7 +440,7 @@ function session(kind, media, facts) {
       facts.match(/ (sessions?|events?|gatherings?|show|workshops?|performances?|screenings?|demonstration|veranstaltung|hörabend) /)?.[1]);
 }
 
-
+// Comparing pictures in an exhibition is a viewing task, even with an index.
 function exhibition(kind, media, facts) {
   const online = kind === 'place' && / (online|virtual|virtuelle) (?:art |kunst)?(?:exhibitions?|gallery|ausstellung|galerie) /.test(facts) &&
     !/ (visits?|venue|admission|hours|opening|führungen|öffnungszeiten) /.test(facts);
@@ -451,9 +451,9 @@ function exhibition(kind, media, facts) {
     facts.match(/ (prints?|photos?|photographs?|pictures?|paintings?|drawings?|illustrations?|artworks?|works|woodcuts?|fotos|drucke|bilder|gemälde|werke) /)?.[1];
 }
 
-
+// Check ambiguous single cues in context.
 function relevant(row, rows, facts) {
-
+  // A music lesson still needs a way to practise.
   if (row.id === 'audio' && / (lessons?|tutorial|learn to|learn how|unterricht|lernen) /.test(facts)) return false;
   if (row.hits.length !== 1) return true;
   const has = id => rows.some(r => r.id === id);
@@ -483,7 +483,7 @@ function relevant(row, rows, facts) {
       if (has('repair') || (has('process-led') && / repairs? /.test(facts))) return false;
       return !has('calendar') || !/ (talks|programme|program|schedule|dates|attend|join) /.test(facts) ||
         / (inside|visit|tour|through) (?:the |our |a )?(?:\w+ )?workshop /.test(facts);
-
+    // A photography show can be the client for a book or an invitation.
     case 'photography':
     case 'fotografie':
       return !rows.some(r => r !== row && r.hits.some(h => r.makers?.includes(h))) ||
@@ -500,12 +500,12 @@ function relevant(row, rows, facts) {
   }
 }
 
-
+// Distinguish the maker from the subject. A school can be an architect's client.
 function portfolioOrder(rows, media) {
   const subject = new Set(['music', 'musik', 'film', 'films']);
   const hasWork = rows.some(row => row.makers && row.hits.some(h => !subject.has(h)));
   const medium = { film: 'reel', photo: 'contact-sheet', type: 'specimen', ui: 'evidence' }[media];
-
+  // The trade outweighs three subject matches.
   const weight = row => Math.min(row.hits.length, 3) +
     (row.hits.some(h => row.makers?.includes(h)) ? 5 : 0) +
     (row.id === medium ? 2 : 0);
@@ -514,9 +514,9 @@ function portfolioOrder(rows, media) {
     .sort((a, b) => weight(b) - weight(a));
 }
 
-
-
-
+// Rank matches before fallbacks. Break ties by seed.
+// For another opening, exclude the arrangement measured on the earlier page.
+// Only the relative positions choose a prompt. Never interpolate report text.
 function alternate(report, project, variant) {
   const box = a => Array.isArray(a) && a.length === 4 && a.every(n => Number.isSafeInteger(n) && Math.abs(n) < 1e5) && a[2] > 0 && a[3] > 0;
   const shape = report?.format === 'taste-look/1' && Array.isArray(report.views) &&
@@ -526,7 +526,7 @@ function alternate(report, project, variant) {
     throw Error('Use a 1440px look report that locates the heading and a visual or action, or omit --against.');
   const [x, y, w, h] = shape.heading;
   const [l, t, u, v] = subject;
-
+  // Above, below, beside or overlapping. Rounded percentages can meet at an edge.
   const old = y + h <= t + 2 ? 0 : t + v <= y + 2 ? 1 :
     x + w <= l + 3 || l + u <= x + 3 ? 2 : 3;
   const views = [
@@ -565,10 +565,10 @@ export function prepare(kind, brief, { media, against, invent = false, type = fa
   if (!Number.isInteger(frameSeed) || frameSeed < 0 || frameSeed > 0xffffffff) throw new Error('--seed takes an unsigned 32-bit integer.');
   if (typeof brief !== 'string' || brief.length > 2000 || !normalize(brief)) throw new Error('Give a brief summary of the actual job (up to 2000 characters).');
   const facts = ' ' + normalize(intent(brief)) + ' ';
-
+  // A notification feed may have no settings.
   const inherits = kind === 'dashboard' && / (defaults?|overrides?|overridden|inherited|inheritance|standardwerte?) /.test(facts);
   const scoped = inherits || (kind === 'dashboard' && / (exceptions?|per project|per channel|ausnahmen?) /.test(facts));
-
+  // An enquiry draft is not work in progress. Photo credits can name collaborators.
   const subject = kind === 'portfolio' ?
     facts.replace(/ by (?:different|other|several) photographers /g, ' photos ')
       .replace(/ draft (?=(?:an? )?(?:(?:project|short|brief|commission) )?(?:enquiry|inquiry|message|email) )/g, ' ') : facts;
@@ -577,7 +577,7 @@ export function prepare(kind, brief, { media, against, invent = false, type = fa
       row.makers ? [...row.makers, ...row.cues] : row.cues;
     const hits = terms.filter(cue => subject.includes(' ' + cue + ' '));
     if (row.id === 'preferences' && inherits && facts.includes(' alerts ')) hits.push('alerts');
-
+    // Allocation needs a competing claim on stock.
     if (row.actions && hits.length) {
       const action = row.actions.find(cue => facts.includes(' ' + cue + ' '));
       if (!action || / stock (images?|photos?|footage|prices?|market) /.test(facts)) hits.length = 0;
@@ -589,7 +589,7 @@ export function prepare(kind, brief, { media, against, invent = false, type = fa
   const event = session(kind, media, facts);
   const measure = !media && !invent && !event && dimension(kind, facts);
   const focus = event ? (kind === 'site' ? 'live-date' : 'calendar') : exhibit && 'scale';
-
+  // A photo in a queue or review does not turn it into an editor.
   const crop = kind === 'dashboard' && ['work', 'photo'].includes(media) && !matches.some(row => row.hits.length) &&
     / (photos?|photographs?|images?|pictures?|artworks?|fotos?|bilder|bild|bildredaktion) /.test(facts) &&
     !/ (?:of crops?|crop (?:yield|disease|damage|health|forecast)) /.test(facts) &&
@@ -604,25 +604,25 @@ export function prepare(kind, brief, { media, against, invent = false, type = fa
     test: 'Change one unit across a price boundary if known. Check picture, terms, total and enquiry.'
   }] : focus ? [{ ...directions[exhibit ? 'site' : kind].find(r => r.id === focus), hits: [event || exhibit] }] :
     matches.filter(row => relevant(row, matches, facts));
-
+  // Sort cues to survive renaming and reordering.
   const signals = exhibit ? ['works'] : [...new Set(options.flatMap(row => row.hits))].sort();
   const seed = [kind, signals.length ? signals.join('|') : facts, media || ''].join('\n');
-
+  // Settings stay settings across variants.
   const settings = options.find(row => row.id === 'preferences' &&
     row.hits.some(h => h !== 'settings' && h !== 'einstellungen'));
   const sorted = ranked(options, seed, row => row.id);
-
+  // A phrase like "private room" beats a single generic hit like "room".
   const score = r => r.hits.length === 1 && r.hits[0].includes(' ') ? 1.5 : Math.min(3, r.hits.length);
   const order = kind === 'portfolio' ? portfolioOrder(sorted, media) :
     sorted.sort((a, b) => score(b) - score(a));
   const allocation = options.find(row => row.id === 'allocation');
   const choice = settings || allocation || order[variant % order.length];
-
+  // A second idea needs independent evidence.
   const other = !['preferences', 'allocation'].includes(choice.id) && choice.hits.length && order.find(row => row.id !== choice.id &&
     row.hits.some(hit => !choice.hits.some(h => (' ' + h + ' ').includes(' ' + hit + ' ') ||
       (' ' + hit + ' ').includes(' ' + h + ' '))));
-
-
+  // Match once. Cheap trials keep concurrent draws responsive when just one
+  // subject, family and weight combination remains unused.
   if (series) variant += series - 1;
   function sample(value = frameSeed) {
     if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) throw Error('Use an unsigned 32-bit seed.');
@@ -643,11 +643,11 @@ export function prepare(kind, brief, { media, against, invent = false, type = fa
       choice.id === 'resource' ? schedules : choice.id === 'allocation' ? allocations : scopedRules ? rules : visualRevision ? revisions :
       choice.id === 'investigate' && media === 'data' ? readings :
       media === 'photo' && !['dashboard', 'software'].includes(kind) ? photos : studies[kind];
-
+    // Keep these slots stable when their instructions change.
     const frames = ranked(modes, 'view\n' + project, s => modes.indexOf(s));
     const prompt = invent && !choice.studies && invention(kind, project, variant, choice.id, pool, lead);
     const frame = frames[variant % frames.length];
-
+    // Supplied material takes priority.
     const examples = !media && choice.studies;
     const fold = choice.fold && / (?:paper engineer(?:ing|s)?|folded invitations|foldout|gatefold|leporello|faltkarten) /.test(facts);
     const edit = choice.id === 'sequence' && choice.hits.some(t => / editor$|^bildred/.test(t));
@@ -705,7 +705,7 @@ if (import.meta.main ?? (process.argv[1] && existsSync(process.argv[1]) &&
     if (values.series !== undefined && !/^\d+$/.test(values.series)) throw Error('Pass a position to --series.');
     if (values.variant !== undefined && !/^\d+$/.test(values.variant)) throw new Error('--variant takes a non-negative integer.');
     if (values.seed !== undefined && !/^\d+$/.test(values.seed)) throw new Error('--seed takes an unsigned 32-bit integer.');
-
+    // Vary framing by project without recording its path.
     const seed = values.seed === undefined ? hash(values.series ? dirname(process.cwd()) : process.cwd()) : Number(values.seed);
     const result = direct(...positionals, {
       against: values.against === undefined ? undefined : previous(values.against),

@@ -1,4 +1,4 @@
-
+// The art is ornamental. A regular image reserves the same space without script.
 import './help.mjs';
 
 export function artCSS(id,paper,ink,mark,position) {

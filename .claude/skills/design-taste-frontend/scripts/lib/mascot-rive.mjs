@@ -1,5 +1,5 @@
-
-
+// Rive source export. Offline, editable and separate from the SVG runtime.
+// No executable, signing key, runtime binary, remote service or account.
 import './help.mjs';
 import { rig } from './mascot-rig.mjs';
 
@@ -9,8 +9,8 @@ export function riveTools(rig){
   const args=obj=>Object.entries(obj).map(([k,v])=>attr(k,v)).join('');
   const tag=(name,a={},kids='')=>'<'+name+args(a)+(kids?'>'+kids+'</'+name+'>':'/>');
 
-
-
+  // The authored subset uses one contour per path. Preserve control handles,
+  // including the two ends of a closed curve, instead of flattening to lines.
   function contour(d,ox,oy) {
     if(d.replace(/(\d) *, *(?=[\d.-])/g,'$1 ').includes(','))throw Error('Use commas between numbers only.');
     const tokens=d.match(/[MLCQZ]|-?(?:\d+(?:\.\d+)?|\.\d+)/g);
@@ -80,7 +80,7 @@ export function riveTools(rig){
       const fill=item.fill===null?'':tag('Fill',{name:'Paint'},ink(item.fill));
       return tag('Shape',a,geom+edge+fill);
     }).join('\n');
-
+    // RML declares frontmost siblings first. Put the hit area behind the figure.
     return render(art.parts)+'\n'+tag('Shape',{name:'Interaction',id:'0:10',x:art.width/2,y:art.height/2},
       tag('Rectangle',{name:'Target',width:art.width,height:art.height,originX:.5,originY:.5})+
       tag('Fill',{name:'Hit'},tag('SolidColor',{colorValue:'00000000',name:'Clear'})));

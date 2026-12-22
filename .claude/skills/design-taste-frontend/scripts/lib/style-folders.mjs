@@ -1,4 +1,4 @@
-
+// One atomic folder per start or storyboard. Never reuse an edited file.
 import './help.mjs';
 import { ensureDir, lockDir } from './files.mjs';
 

@@ -1,5 +1,5 @@
-
-
+// An original studio light field for rotating the reflections over the
+// relief. Wool grows individual fibers directly from that same surface.
 import './help.mjs';
 
 export function lightStudio() {
@@ -22,8 +22,8 @@ export function lightStudio() {
     return {b:ink.data,finish(){ g.putImageData(ink,0,0); return canvas; }};
   }
 
-
-
+  // Precompute a reflection for each possible surface normal. Sampling
+  // one small image is cheap enough for the interactive version too.
   function sphere({material,color},n=896) {
     const {b,finish}=paper(n,n);
     const [red,green,blue]=rgb(color);
@@ -82,8 +82,8 @@ export function lightStudio() {
     return finish();
   }
 
-
-
+  // Each strand grows out from the local surface, with a second
+  // direction field from a loosely combed pile.
   function pile(map,b){
     const {w,h,nx,ny,nz,px,alpha}=map;
     const size=Math.max(2,Math.min(px/1024*21,28));

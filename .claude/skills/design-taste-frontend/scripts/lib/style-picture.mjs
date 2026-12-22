@@ -1,4 +1,4 @@
-
+// Trusted stills only. Run on a blank offline tab. No project server or app code.
 import './help.mjs';
 import { lstatSync, readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
@@ -13,12 +13,12 @@ export function picture(name) {
   const stat = lstatSync(file, { throwIfNoEntry: false });
   if (!mime || !stat?.isFile() || !stat.size || stat.size > 12 * 2 ** 20)
     throw Error('Use a regular JPEG, PNG, WebP or AVIF file up to 12 MiB.');
-
-
+  // A coarse tie-breaker for reordered shortlists. Never store the size,
+  // filename, path or any picture bytes in style history.
   return { file, mime, bin: 1 + stat.size % 251 };
 }
 
-
+// Check signatures before giving bytes to a decoder, here and in the editor.
 export function isStill(bytes, mime) {
   const match=(offset,...codes)=>codes.every((b,i)=>bytes[offset+i]===b);
   return (mime === 'jpeg' && match(0,255,216)) ||
@@ -34,7 +34,7 @@ function data(name) {
   return 'data:image/' + mime + ';base64,' + bytes.toString('base64');
 }
 
-
+// Strip source metadata. Use the same decoded still for the report and the board.
 export async function preview(uri) {
   const image = new Image();
   image.src = uri;
@@ -51,8 +51,8 @@ export async function preview(uri) {
   return { src: el.toDataURL('image/webp', .96), original: [w, h] };
 }
 
-
-
+// The first preview always belongs to the selected lead. For multi-print
+// layouts, fill the remaining places in input order. Decode each file once.
 export const printCount = id => ({proofs:4,'shelf-life':4,catalogue:4,sampler:4,foldout:2}[id] || 1);
 
 export function proofPhotos(picks, images, files, read) {

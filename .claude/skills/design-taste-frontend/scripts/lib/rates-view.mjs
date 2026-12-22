@@ -1,4 +1,4 @@
-
+// Static values remain available without script. Include rates.js with defer.
 import './help.mjs';
 import {rates} from './rates-model.mjs';
 import {ratesCSS} from './rates-css.mjs';

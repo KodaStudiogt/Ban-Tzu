@@ -1,4 +1,4 @@
-
+// Progressive enhancement of a local still. Nothing to import at runtime.
 import './help.mjs';
 
 export function animate(configs,optics,swatches,arrival){
@@ -52,7 +52,7 @@ export function animate(configs,optics,swatches,arrival){
       function step(now){
         frame=0;
         if(!still.isConnected||media.matches||document.hidden){restore();return}
-
+        // Exact solution of a critically damped spring. Keep velocity on reversal.
         const dt=Math.max(.001,(now-last)/1000);
         const r=target?14:18, decay=Math.exp(-r*dt);
         const residual=value-target, slope=velocity+r*residual;
@@ -79,7 +79,7 @@ export function animate(configs,optics,swatches,arrival){
         node.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){update(true);change()}});
         for(const event of ['pointerleave','pointercancel'])node.addEventListener(event,()=>{update(false);change()});
       }
-
+      // Detail and whole share the gesture in either direction.
       for(const image of root.querySelectorAll('img[data-ts-light]'))watch(image,value=>{over=value});
       if(action){
         watch(action,value=>{on=value});

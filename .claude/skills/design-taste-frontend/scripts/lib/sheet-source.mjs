@@ -1,5 +1,5 @@
-
-
+// Compare the fitted openings from this draw. Use the same offline session
+// and pure renderer as proof.html. Never open an exported or project page.
 import './help.mjs';
 import { join } from 'node:path';
 import { reserve } from './style-folders.mjs';
@@ -25,7 +25,7 @@ export function sheet({title,words,image,embed}) {
         const {review,root}=globalThis.proof;
         review(w,h,true);
         const doc=root.ownerDocument;
-
+        // Let responsive sources change before asking the image to decode.
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         await doc.fonts.ready;
         await Promise.all([...doc.images].map(img=>img.decode()));

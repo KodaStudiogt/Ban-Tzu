@@ -1,5 +1,5 @@
-
-
+// A nocturnal silk moth. Each forewing turns about its own shoulder.
+// Negative scale carries the far half of the design without duplicating paths.
 import './help.mjs';
 import { path as p, line as l, oval as e, joint as g } from './mascot-rig.mjs';
 

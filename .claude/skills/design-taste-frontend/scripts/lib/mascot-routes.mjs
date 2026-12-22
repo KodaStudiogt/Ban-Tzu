@@ -1,4 +1,4 @@
-
+// Draw fresh objects for every editor. A task may need none of these.
 import './help.mjs';
 import { hoopoe } from './mascot-flight.mjs';
 import { shell } from './mascot-swim.mjs';

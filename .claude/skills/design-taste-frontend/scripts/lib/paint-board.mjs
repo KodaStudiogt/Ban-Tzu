@@ -1,5 +1,5 @@
-
-
+// Offline color editor. The only image is a re-encoded preview.
+// Run the very same palette function for manual picks, automatic picks and CSS.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { colorCSS } from './paint-css.mjs';

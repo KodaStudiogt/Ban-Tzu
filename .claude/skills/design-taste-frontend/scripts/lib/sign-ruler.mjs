@@ -1,4 +1,4 @@
-
+// Keep the values as native sliders, including when a pointer draws over them.
 import './help.mjs';
 import { signProfile } from './sign-profile.mjs';
 
@@ -40,7 +40,7 @@ export const rulerHTML=`<details id="edge">
 export function ruler(q,render){
   const area=q('draw'),flat=q('straight'),profile=signProfile();
   const inputs=[];
-
+  // On narrow screens the controls sit just under the artwork.
   const edge=q('edge'),main=area.closest('main'),first=q('name').closest('.field');
   function place(){
     const anchor=getComputedStyle(main.parentElement).display==='block'?q('area'):first;

@@ -33,13 +33,14 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     assert.equal(await p.locator('#profPlanos .prof-plano').count(),7);
     assert.equal(await p.textContent('#profN'),'01');assert.match(await p.textContent('#profNom'),/Zambra/);
     assert.ok(await p.evaluate(()=>{const i=document.querySelector('#profPlanos img');return i.complete&&i.naturalWidth>0}),'la foto no cargó');
-    /* tercer mueble: la galería llega con su tope de velocidad */
-    const paso=await p.evaluate(()=>{const e=document.querySelector('#inicio');return(e.offsetHeight-innerHeight)/6.5});
-    await p.evaluate(y=>scrollTo(0,y),top+Math.round(paso*2));await p.waitForTimeout(3500);
+    /* tercer mueble: la galería sigue al scroll y muestra uno a la vez */
+    const paso=await p.evaluate(()=>{const e=document.querySelector('#inicio');return(e.offsetHeight-innerHeight)/6});
+    await p.evaluate(y=>scrollTo(0,y),top+Math.round(paso*2));await p.waitForTimeout(1500);
+    assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#profPlanos .prof-plano')].filter(e=>getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.5).length),1,'debe verse un solo mueble');
     assert.equal(await p.textContent('#profN'),'03');assert.match(await p.textContent('#profNom'),/Arsenio/);
     assert.match(await p.getAttribute('#profAcc a[href*="comercialeden.com"]','href'),/closeth-arsenio/);
     /* el mapa lleva a Soloma, que abre el 3D de la sala */
-    await p.click('#profMapa button[data-i="1"]');await p.waitForTimeout(2500);
+    await p.click('#profMapa button[data-i="1"]');await p.waitForTimeout(2000);
     assert.equal(await p.textContent('#profN'),'02');await p.click('#profSala');await p.waitForTimeout(400);
     assert.match(await p.textContent('#sName'),/Soloma/);await p.click('#sClose');
     await p.evaluate(()=>scrollTo(0,0));

@@ -1,4 +1,4 @@
-
+// An optional top contour in units of one capital. The baseline stays put.
 import './help.mjs';
 
 export function signProfile(){
@@ -8,7 +8,7 @@ export function signProfile(){
     if(!points||points.some(n=>n<72||n>144))throw Error('Use 2 to 9 comma-separated heights from 72 to 144.');
     return points.some(n=>n!==100)?points:undefined;
   }
-
+  // Match slopes across knots without turning between two rising points.
   function shape(points){
     const count=points.length-1;
     const tangent=points.map((n,i)=>{
@@ -33,8 +33,8 @@ export function signProfile(){
     const spline=shape(points);
     const height=x=>mean+gain*(spline(Math.max(0,Math.min(count,(x-start)/width*count)))-mean);
     function path(d,shift) {
-
-
+      // All parts share a continuous vertical map. The two sides of an
+      // opening, and the two ends of a shared post, see the same local height.
       const warp=(x,y)=>y+Math.max(0,Math.min(1,1-y/100))*(100-height(x+shift));
       let out='',x=0,y=0,m=0,n=0;
       for(const [,cmd,coords]of d.matchAll(/([MLHVQCZ])([.0-9\- ]*)/g)){
@@ -50,8 +50,8 @@ export function signProfile(){
           const q=at(t,x,a,c,u);
           return [q,warp(q,at(t,y,b,e,v))];
         }
-
-
+        // Fit a cubic through both ends and both thirds, subdividing
+      // curved edges when the new outline drifts by over .16 cap units.
       function slice(i,j,left,right,depth){
           const w=j-i,third=sample(i+w/3),two=sample(i+2*w/3);
           const mid=(k,reverse)=>((reverse?two:third)[k]*54-27*(reverse?third:two)[k]-15*(reverse?right:left)[k]+6*(reverse?left:right)[k])/18;
@@ -83,8 +83,8 @@ export function signProfile(){
         }
         return 'translate('+offset+' 0)" d="'+extra+'"';
       });
-
-
+      // The stems get closer on a steep descent. Reopen narrow gaps after
+      // drawing. A paired A and U must continue to share the same stem.
       if(previous&&!g.link){
         let dx=-Infinity;
         const gap=stroke?5.8:4.7;

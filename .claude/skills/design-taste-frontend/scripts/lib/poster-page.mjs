@@ -1,5 +1,5 @@
-
-
+// Real text once, in source order. The unmeasured state is an ordinary
+// wrapping headline and a picture, including with JS off or a missing font.
 import './help.mjs';
 import { signature } from './mascot-stage.mjs';
 

@@ -1,5 +1,5 @@
-
-
+// Fit the action to the job. A topic alone never adds a shopping bag,
+// envelope, photograph, waveform or ticket to an unrelated link.
 import './help.mjs';
 
 export const buttonNames=['solid','quiet','key','cuff','print','ticket','fold','oval','cut',
@@ -54,7 +54,7 @@ export function buttonFit(kind,facts='',label=''){
   };
 }
 
-
+// Serialize for the local word editor with its own purpose() function.
 export function proofAction(data,panes,label,purpose){
   const css=purpose(label)===data.button?data.css:data.css.replace(...data.pair);
   for(const {base}of panes)if(base.textContent!==css)base.textContent=css;

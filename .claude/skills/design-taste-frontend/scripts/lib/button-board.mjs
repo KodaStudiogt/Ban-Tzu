@@ -1,5 +1,5 @@
-
-
+// Compare the native control in context, then seek through the browser's
+// transitions. Only the small fragment and its CSS leave the workbench.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { actionPress } from './button-actions.mjs';

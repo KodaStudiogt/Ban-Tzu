@@ -1,4 +1,4 @@
-
+// Sample the exit as well as the opening. Keep the sheet bounded even with infinite scrolling.
 export function positions(height, scroll, phone, strip) {
   const max = strip ? (phone ? 12 : 21) : (phone ? 6 : 9);
   const step = strip ? 0.5 : 0.8;
@@ -7,9 +7,9 @@ export function positions(height, scroll, phone, strip) {
   return Array.from({ length: count }, (_, n) => Math.round(n * scroll / (count - 1)));
 }
 
-
-
-
+// Text covers part of its own background. Flag long stretches with little
+// supporting tone in the finished image. Neither JPEG color nor a line box
+// is an exact background measurement. Never report a ratio from this test.
 export async function inspectType({ data, swatches }) {
   const img = new Image();
   img.src = 'data:image/jpeg;base64,' + data;
@@ -38,8 +38,8 @@ export async function inspectType({ data, swatches }) {
   })).map(s => s.where);
 }
 
-
-
+// The three common openings fit across a single 1536 px sheet. Keep the
+// individual files for type, focus, clipping and small controls.
 export async function overview(images) {
   const height = 600, gap = 8, label = 23;
   const canvas = document.createElement('canvas');
@@ -64,7 +64,7 @@ export async function overview(images) {
   return canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
 }
 
-
+// Serialized into about:blank. Only the script's captures and their measured positions arrive here.
 export async function sheet(frames) {
   const canvas = document.createElement('canvas');
   const g = canvas.getContext('2d');
@@ -74,9 +74,9 @@ export async function sheet(frames) {
   tile.width = 32;
   tile.height = 24;
   const pixels = tile.getContext('2d', { willReadFrequently: true });
-
-
-
+  // A solid CSS ancestor may be covered by a photograph, a canvas or a moving layer.
+  // Look for nearly flat patches where text should have ink. This is a visual
+  // review hint. A contrast audit needs the actual foreground and background colors.
   const checking = frames.some(f => f.ink?.length);
   const patch = document.createElement('canvas');
   patch.width = 52;
@@ -90,8 +90,8 @@ export async function sheet(frames) {
   const flat = (image, [x, y, w, h]) => {
     probe.drawImage(image, x * image.width, y * image.height, w * image.width, h * image.height, 0, 0, 52, 24);
     const rgb = probe.getImageData(0, 0, 52, 24).data;
-
-
+    // Either end of a word can cross a light edge. Exclude the empty top and
+    // bottom of the line box. A few dark specks in a photo cannot rescue a word.
     for (const start of [0, 20]) {
       let n = 0;
       for (let j = 3; j < 21; j++) for (let i = (j * 52 + start) * 4, stop = i + 128; i < stop; i += 4)
@@ -102,8 +102,8 @@ export async function sheet(frames) {
     }
     return false;
   };
-
-
+  // Join only forward progress. Trim overlaps halfway between shots. Keep a
+  // dark gap for missing pixels on long pages instead of inventing a seam.
   const page = document.createElement('canvas'), strips = [];
   let left = gap, depth = 0;
   let top = gap, opening;
@@ -204,9 +204,9 @@ const alike = (a, b, delta, min = 4) => Array.isArray(a) && Array.isArray(b) &&
   a.length === b.length && a.length >= min && a.length <= 6 &&
   a.every((v, i) => Number.isFinite(v) && Number.isFinite(b[i]) && Math.abs(v - b[i]) <= delta);
 
-
-
-
+// Compare the visible pixels inside a large pinned subject. Captions scrolling beside it are
+// intentionally outside the sample. Ignore blank fields, repeated positions and discontinuities.
+// Compare to the first sample as well as the last to retain slow accumulated movement.
 export function quietHolds(samples, height) {
   function similar(a, b) {
     if (!alike(a.box, b.box, 0.018)) return false;
@@ -243,8 +243,8 @@ export function quietHolds(samples, height) {
   return spans;
 }
 
-
-
+// Coarse value pattern and, only when one hue dominates, an accent class. Values are
+// averages over 1/24 of the view. No image bytes or headline copy go to the report.
 export function lightPattern(bytes) {
   const tones = Array(24).fill(0);
   const hues = Array(12).fill(0);
@@ -278,8 +278,8 @@ function sameLight(a, b, flip, middle = false, min = middle ? .82 : .5) {
 }
 
 function opening(a, b) {
-
-
+  // Check only strong combinations. Shared CTA positions, white backgrounds or
+  // a brand color on their own are common across very different pages.
   const sameAccent = Number.isInteger(a.accent) && a.accent === b.accent;
   const valid = (row, len) => Array.isArray(row) && row.length === len && row.every(Number.isFinite);
   if (!valid(a.heading, 4) || !valid(b.heading, 4)) return;
@@ -291,15 +291,15 @@ function opening(a, b) {
     if (a.numbered === true && b.numbered === true) return 'Both openings ask a numerical question in the same position.';
     if (sameAccent) return 'Similar headline question, position and accent color.';
   }
-
-
+  // A photograph or drawing can occupy the same plane even when the title
+  // has been cut in half. Here the tones, title origin and frame must agree.
   if ([a, b].every(s => valid(s.media, 4) && s.media[2] >= 85 && s.media[3] >= 78 &&
       s.media[1] <= 15 && s.media[1] + s.media[3] >= 75 && s.heading[3] >= 6) &&
       alike(a.media, b.media, 9) && alike(a.heading.slice(0, 2), b.heading.slice(0, 2), 8, 2) &&
       sameLight(a.tones, b.tones, false, false, .78))
     return 'Both titles start at the same point over large scenes with a similar pattern of light.';
   if (!sameAccent) return;
-
+  // Copy length can move the far edge while the opening stays on the same grid.
   if (alike(a.heading.slice(0, 2), b.heading.slice(0, 2), 4, 2) &&
       Math.abs(a.heading[3] - b.heading[3]) <= 4 && alike(a.media, b.media, 7) && alike(a.rhythm, b.rhythm, 12, 3))
     return 'Similar title alignment, main visual, accent and section rhythm.';
@@ -310,14 +310,14 @@ function opening(a, b) {
   }
 }
 
-
-
+// Compare the relation between the title and the visual at two sizes. A different
+// line break or a change of paint can leave this entire composition intact.
 function responsiveOpening([a, b], [c, d]) {
   const shapes = [a, b, c, d];
   const valid = box => Array.isArray(box) && box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0;
   if (!shapes.every(s => valid(s?.heading))) return;
-
-
+  // A demo made with HTML often has no media element. Compare the largest
+  // control below the title. On a phone its position shifts as the copy wraps.
   const row = ({ heading: [x, y, w, h], action: r, media }, i) => {
     const phone = i >= 2;
     return media === null && valid(r) && x >= 0 && x <= 15 && y >= 0 && y <= 28 &&
@@ -328,8 +328,8 @@ function responsiveOpening([a, b], [c, d]) {
   if (shapes.every(row) && alike(anchor(a), anchor(b), 5, 3) && alike(anchor(c), anchor(d), 5, 3) &&
       alike(a.action.slice(0, 2), b.action.slice(0, 2), 9, 2))
     return 'Same large title above a wide control at both sizes. Compare what people see before they interact.';
-
-
+  // A gradient drawing has no image rectangle. Tall headings and the action
+  // below them can still describe the same placement at both breakpoints.
   if (shapes.some(s => s.media === null) && shapes.every((s, i) => valid(s.action) &&
       (s.media === null || valid(s.media)) &&
       s.heading[3] >= (i < 2 ? 14 : 9) && s.action[1] >= s.heading[1] + s.heading[3] + 4 &&
@@ -338,16 +338,16 @@ function responsiveOpening([a, b], [c, d]) {
       alike(a.action, b.action, 4) && alike(c.action, d.action, 5))
     return 'Same large title and action underneath at both sizes. For a different opening, put the result between the two.';
   if (!shapes.every(s => valid(s.media))) return;
-
-
+  // A full-size drawing can contain a lot of empty space next to its subject. Use
+  // the actual light distribution under the title when the outer boxes disagree.
   if (Math.max(a.media[2], b.media[2]) >= 85 && Math.max(c.media[2], d.media[2]) >= 85 &&
       shapes.every(s => s.media[2] >= 45 && s.media[3] >= 25 && s.media[1] < 55 && s.media[1] + s.media[3] >= 45) &&
       Math.min(a.heading[3], b.heading[3]) >= 20 && Math.min(c.heading[3], d.heading[3]) >= 10 &&
       alike(a.heading, b.heading, 6) && alike(anchor(c), anchor(d), 4, 3) && sameLight(a.tones, b.tones, false, true))
     return 'Same large title placement at both sizes and similar light across the center. Check the composition inside the frame.';
   const center = ([x, y, w, h]) => [x + w / 2, y + h / 2];
-
-
+  // A wide title split around a narrow exhibit can sit higher or lower on
+  // the same composition. The phone then puts both parts above the work.
   const across = ({ heading: [x, y, w, h], media: [left, top, width, tall] }) =>
     left - x >= 15 && x + w - left - width >= 15 && width >= 20 && tall >= 50 &&
     Math.abs(left + width / 2 - 50) <= 8 && y >= top && y + h <= top + tall;
@@ -355,8 +355,8 @@ function responsiveOpening([a, b], [c, d]) {
       h[2] >= 60 && m[2] >= 60 && m[3] >= 26 && m[1] >= h[1] + h[3]) &&
       alike(c.heading, d.heading, 8) && alike(c.media, d.media, 10))
     return 'A title spans a central work on both desktops and sits above the same large frame on both phones.';
-
-
+  // A central picture and its neighbors can stay in place while the title
+  // moves into a corner. Require the same lead on a phone as well.
   const panelRow = r => Array.isArray(r) && r.length >= 2 && r.length <= 5 && r.every(valid);
   if (panelRow(a.spread) && panelRow(b.spread) && a.spread.length === b.spread.length &&
       a.spread.every((box, i) => {
@@ -365,8 +365,8 @@ function responsiveOpening([a, b], [c, d]) {
       }) && Math.min(c.media[2], d.media[2]) >= 70 && Math.min(c.media[3], d.media[3]) >= 25 &&
       alike(center(c.media), center(d.media), 6, 2) && Math.abs(c.media[3] - d.media[3]) <= 8)
     return 'Same large visuals in a row on desktop and a single lead in the same place on a phone. Compare the sequence before changing the type.';
-
-
+  // A tighter crop can move the phone picture off-center. Keep the two
+  // title boxes and the top edges of both pictures as independent anchors.
   const split = ({ heading: [x, , w, h], media: [left, top, width, height] }) =>
     h >= 14 && left <= 55 && left + width >= 45 && width >= 45 && width <= 70 && height >= 50 && top <= 20 && top >= -10 &&
     (left + width <= x + 5 ? 'right' : x + w <= left + 5 && 'left');
@@ -391,8 +391,8 @@ function responsiveOpening([a, b], [c, d]) {
     return 'A large title over a wide visual recurs at both sizes. Compare how the scene unfolds.';
 }
 
-
-
+// Compare observable relationships. Never count two missing observations as evidence of similarity.
+// No promise about the quality of a design. A shared product system will quite properly match itself.
 export function compareLayouts(views, previous) {
   const matches = [];
   let reason, desktop, phone;
@@ -404,7 +404,7 @@ export function compareLayouts(views, previous) {
       reason = opening(a, b);
     }
     if (width === 390) phone = [a, b];
-
+    // A linked photo contributes one box. Give titles on the same origin room to wrap.
     const links = Number(alike(a.action, a.media, 1)) + Number(alike(b.action, b.media, 1));
     const parts = links ? ['heading', 'media'] : ['heading', 'media', 'action'];
     const matchesAtWidth = parts.filter(k => alike(a[k], b[k], 7) || (links === 2 && k === 'heading' &&

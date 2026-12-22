@@ -1,5 +1,5 @@
-
-
+// A pop-up atlas. Each layer stands on a different fold in the page.
+// The sun and smoke trail follow after the house reaches its stop.
 import './help.mjs';
 import { path as p, line as l, oval as e, joint as g } from './mascot-rig.mjs';
 

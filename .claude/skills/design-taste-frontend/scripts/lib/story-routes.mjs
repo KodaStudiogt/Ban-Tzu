@@ -1,9 +1,9 @@
-
-
+// Editor's questions, never suggested page copy. A route is a set of
+// decisions in order. Change any unsupported step to a real one.
 import './help.mjs';
 
-
-
+// The task matcher already knows the visitor's intent. Changing visual styles
+// should not turn an exhibition into a venue or an application into its ad.
 const paths = {
   product: {
     use: 'consequence cut fit opening environment objection outline',
@@ -39,8 +39,8 @@ const paths = {
   }
 };
 
-
-
+// Independent editors can use the lines directly. Each key before a line
+// selects a spatial arrangement for that evidence, not a component theme.
 const arcs = {
   use: [
     'open|Object|Identify the product and its use in one view. Keep the price and its terms together.',
@@ -236,7 +236,7 @@ const arcs = {
   ]
 };
 
-
+// These are states in the same tool. Keep them on the same surface.
 const changes = {
   triage: ['Pending queue and active case','Inspect the reason and current owner','Assign with only the owner field changing','Verify queue membership and recover a failed assignment'],
   investigate: ['Finding with its time range and units','Open the contributing rows','Narrow scope and recalculate counts and rates','Restore the original filters and row position'],

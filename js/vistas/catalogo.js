@@ -17,6 +17,9 @@ const etiqueta=p=>`${p.n}, ${Q(p.p)}. Abrir y personalizar`;
    Cada tarjeta muestra una imagen fija del mueble (assets/img/muebles, ver tests/generar-miniaturas.mjs): dibujar
    ocho muebles 3D a la vez era lo que trababa la página al bajar. El 3D real se monta solo al pasar el mouse o
    enfocar la tarjeta, abre sus puertas, y al salir se desmonta y vuelve la imagen. */
+/* Desmonta ya los muebles 3D de las tarjetas (al abrir la hoja de un mueble, para que no se sigan dibujando detrás). */
+const sueltas=new Set();
+export const soltarTarjetas=()=>sueltas.forEach(f=>f());
 export function pintarCatalogo(stockDe){
   $('#rail').innerHTML=P.map(p=>{const[t]=etiquetaStock(stockDe(p.id));return `<article class="cardp" style="--tint:${TINT[p.id]}" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(etiqueta(p))}">
    <div class="stage"><img class="foto" src="assets/img/muebles/${p.id}.webp" alt="" width="300" height="250" loading="lazy" decoding="async"></div>${sello(p)}
@@ -32,10 +35,12 @@ export function pintarCatalogo(stockDe){
       if(!m&&foto.isConnected){m=mount(stage,p.m,{...matOf(p),k:.94,relief:true,ry:30,rx:-18});m.vis=true;follow(card,m,60);m.hover=true;m.base=m.rest;m.tx=m.rest;card.classList.add('vivo')}
       if(m)requestAnimationFrame(()=>toggleDoors(m,true));
     };
+    const quitarYa=()=>{clearTimeout(quitar);if(!m)return;card.classList.remove('vivo');m.el.remove();M.delete(m);stage.__m=null;m=null};
     const salir=()=>{
       if(!m)return;toggleDoors(m,false);m.hover=false;
-      quitar=setTimeout(()=>{if(!m)return;card.classList.remove('vivo');m.el.remove();M.delete(m);stage.__m=null;m=null},1100);
+      quitar=setTimeout(quitarYa,1100);
     };
+    sueltas.add(quitarYa);
     card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')entrar()});
     card.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')salir()});
     card.addEventListener('focus',entrar);card.addEventListener('blur',salir);

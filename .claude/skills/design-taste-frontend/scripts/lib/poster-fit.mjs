@@ -1,10 +1,10 @@
-
-
-
+// Fit a short title against the measured ink, including ascenders, accents,
+// descenders and the travel of moving parts. All coordinates here are in
+// picture-mask pixels. Only the final composition is scaled to its container.
 import './help.mjs';
 
-
-
+// For each column find the top and bottom edge. Repeat across rows for the
+// left and right edge. Dilate both ways, so diagonal corners keep their gap.
 export function guard(shape) {
   function fence(slices) {
     const pad=Math.ceil(Math.max(shape.w,shape.h)*.046);
@@ -23,9 +23,9 @@ export function guard(shape) {
   return {rows:fence(shape.rows),cols:fence(shape.cols)};
 }
 
-
-
-
+// Translate a line along one axis until its first contact with a fence.
+// x = left of the text for a vertical move, y = top for a horizontal move.
+// With zero shared slices there is no constraint from that edge.
 export function contact(fence,line,scale,offset,before,vertical) {
   const edge=before?fence.start:fence.end;
   const along=vertical?'cols':'rows';
@@ -50,8 +50,8 @@ export function contact(fence,line,scale,offset,before,vertical) {
   return limit;
 }
 
-
-
+// Each word is also a separate DOM span. Keep native advances, ink bearings
+// and actual space width. All words on one poster use one axis pair.
 function run(parts,space,i,k) {
   let advance=0,l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
   const list=[];
@@ -66,8 +66,8 @@ function run(parts,space,i,k) {
   return {w:r-l,h:b-t,parts:list};
 }
 
-
-
+// Try nearby phrase breaks before fitting the ink. Avoid separating a
+// number from its unit, stranding a small joiner, or leaving a tiny line.
 function breakCost(words,cut) {
   const a=words[cut-1],b=words[cut];
   if(/^\d[.,\d]*$/.test(a)&&/^(?:[$%€£]|km|kg|mm|cm|m|g|ml|l|bpm|pm|am|uhr)$/i.test(b))return 4;

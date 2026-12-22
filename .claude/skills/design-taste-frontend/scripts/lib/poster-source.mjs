@@ -1,6 +1,6 @@
-
-
-
+// Read the silhouette of a still or every 60 Hz frame of one bundled rig.
+// Measure real letters in a blank offline browser at the same axis values
+// as the exported CSS. No title, project URL or file path becomes code.
 import './help.mjs';
 import { readFileSync } from 'node:fs';
 import { draw } from './mascot-svg.mjs';
@@ -14,8 +14,8 @@ export function face() {
   };
 }
 
-
-
+// A pair of half-open intervals per row and column. The inner gap of a
+// letter never counts as room for a picture. Preserve spaces between words.
 function ink(ctx) {
   const {width:w,height:h}=ctx.canvas;
   const pixels=ctx.getImageData(0,0,w,h).data;
@@ -118,8 +118,8 @@ export function measuringCode() {
   return [ink,alphabet].join('\n');
 }
 
-
-
+// The editor's ZIP writer has an 8 MB limit per text file. Leave room
+// for the face, controls and CSP in an HTML page with a large alpha image.
 async function smaller(src) {
   const img=new Image();
   img.src=src;

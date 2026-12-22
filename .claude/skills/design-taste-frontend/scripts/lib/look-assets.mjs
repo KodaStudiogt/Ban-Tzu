@@ -1,5 +1,5 @@
-
-
+// Optional proof sheet for supplied artwork, short films and fonts. Only direct children of the named
+// directory are considered. Files stay local and are decoded one at a time.
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeFile, writeJson } from './files.mjs';
@@ -43,8 +43,8 @@ export function collectAssets(folder, cover) {
   return { images, films, fonts, omitted };
 }
 
-
-
+// Run only in a fresh blank document. No navigation or HTML insertion. In
+// particular, SVGs load through Image rather than becoming part of the DOM.
 function init({ count, films }) {
   const canvas = document.createElement('canvas');
   const columns = count === 1 ? 1 : count <= 4 ? 2 : count <= 9 ? 3 : 4;
@@ -93,8 +93,8 @@ async function draw({ i, type, label }) {
   return ok;
 }
 
-
-
+// Seek while paused. A time on the proof is a requested position in seconds,
+// not an assertion about a particular frame number or exact cut.
 async function drawFilm({ i, name, type }) {
   const { g, stills, rowHeight } = window.proof;
   const top = stills + i * rowHeight;
@@ -121,8 +121,8 @@ async function drawFilm({ i, name, type }) {
     await loaded;
     const { videoWidth: width, videoHeight: height, duration } = video;
     if (!width || !height || !Number.isFinite(duration) || duration <= 0) throw Error('No finite video');
-
-
+    // Five evenly spaced seeks can miss the whole event. Keep both ends,
+    // then fill three slots by distance in color, composition and time.
     const make = (w, h) => {
       const canvas = document.createElement('canvas');
       canvas.width = w;
@@ -155,8 +155,8 @@ async function drawFilm({ i, name, type }) {
       return delta / a.pixels.length + 20 * Math.abs(a.time - b.time) / duration;
     };
     const selected = [frames[0], frames.at(-1)];
-
-
+    // When the view disappears and returns, show what led into the dark
+    // interval too. Limit the extra work to one seek per film.
     const drop = frames.findIndex((f, j) => f.black && j && !frames[j - 1].black && frames.slice(j + 1).some(l => !l.black));
     if (drop > 0) selected.push(await sample((frames[drop - 1].time * 2 + frames[drop].time) / 3));
     while (selected.length < 5) {
@@ -195,9 +195,9 @@ async function drawFilm({ i, name, type }) {
   return result;
 }
 
-
-
-
+// Load the actual web font, including compressed WOFF2. Chromium already
+// decodes this format, checks the file and reports supported variation axes.
+// Blob URLs keep font bytes out of the protocol's font metadata.
 async function loadFace({ family, type }) {
   const url = window.assetURL('font/' + type);
   try {
@@ -211,8 +211,8 @@ async function loadFace({ family, type }) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-
-
+// Use native text. Canvas does not expose custom OpenType variation settings.
+// Exercise just one axis per row, keeping the others at their default values.
 function typeset(rows) {
   const add = (parent, css, text) => {
     const el = document.createElement('div');
@@ -237,7 +237,7 @@ function typeset(rows) {
       const el = add(parent, 'font-synthesis:none;font-optical-sizing:none;white-space:nowrap;line-height:1.28', text);
       el.style.fontFamily = family;
       el.style.fontSize = size + 'px';
-
+      // A CSS default weight of 400 may differ from the actual default in the file.
       if (axes.length) el.style.fontVariationSettings = axes.map(a =>
         '"' + a.tag + '" ' + (a.tag === axis ? value : a.defaultValue)).join(', ');
       return el;
@@ -263,7 +263,7 @@ function typeset(rows) {
         add(cell, 'color:#58595d;font-size:15px;font-variant-numeric:tabular-nums', ['Min ', 'Default ', 'Max '][i] + value);
         return sample(cell, 'Page 26', 44, axis.tag, value);
       });
-
+      // Keep width differences visible. Never shrink just the expanded face.
       const fit = Math.min(1, ...examples.map(el => el.clientWidth / Math.max(1, el.scrollWidth)));
       if (fit < 1) for (const el of examples) el.style.fontSize = 44 * fit + 'px';
     }
@@ -312,9 +312,9 @@ async function proofFonts(tab, browser, fonts, out, select) {
   return { data, failed: rows.filter(r => !r.ok).length };
 }
 
-
-
-
+// An optional crop study, on a fresh offline tab. One human-selected rectangle
+// in the original, in percent. Compare centered cover with CSS that keeps it in
+// frame. If no offset works, reduce one frame dimension and show the free space.
 async function studyCover({ name, type, keep, sizes }) {
   const img = new Image(), url = window.assetURL('image/' + type);
   img.src = url;
@@ -335,8 +335,8 @@ async function studyCover({ name, type, keep, sizes }) {
     const v = i / 255;
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
-
-
+  // Find a recurrent color inside the selected subject. Nearest-neighbor
+  // sampling avoids blending across edges. Skip near-grays and flecks.
   function sampleInk() {
     screen.width = screen.height = 32;
     ctx.imageSmoothingEnabled = false;
@@ -363,8 +363,8 @@ async function studyCover({ name, type, keep, sizes }) {
     g.fillStyle = swatch.ink;
     g.fillText('Subject color   ' + swatch.fill + '    Aa   ' + swatch.ink + ' on solid fill', 30, 942);
   }
-
-
+  // Reject transparency. Try solid black or white against every pixel of
+  // a clear rectangle at this size. Recheck the rendered words separately.
   function space(w, h, [x1, y1, x2, y2]) {
     const letter = w < 600 ? .84 : w < h ? .52 : .36;
     const bw = Math.round(letter * w), bh = Math.round((w < h ? .16 : .22) * h);
@@ -469,8 +469,8 @@ export async function proofAssets(tab, { images, films, fonts, omitted, cover },
   await tab.call('Network.emulateNetworkConditions', {
     offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
   });
-
-
+  // Use native file handles in this isolated, offline blank document. This
+  // avoids serializing up to 48 MiB as JavaScript strings through the pipe.
   await tab.call('DOM.enable');
   await tab.evaluate(() => {
     if (location.href !== 'about:blank' || document.body.childElementCount) throw Error('Expected a blank preview');

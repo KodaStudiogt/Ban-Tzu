@@ -1,4 +1,4 @@
-
+// Self-contained controls. All edits stay in this document until the user saves a scene.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { aperture } from './aperture-mask.mjs';

@@ -1,4 +1,4 @@
-
+// Seeded shuffles used by both the art director and the style selector.
 import './help.mjs';
 import { hash as digest } from 'node:crypto';
 

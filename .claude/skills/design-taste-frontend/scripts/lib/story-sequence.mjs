@@ -1,5 +1,5 @@
-
-
+// Layouts for the middle and end of a page. An opening belongs to --start.
+// No generated public text. Each row says how a piece of evidence is viewed.
 import './help.mjs';
 
 export const patterns = {
@@ -45,7 +45,7 @@ export const patterns = {
   signature:['finish','Give the last heading room. Keep the action close.','.TTTTT/.CCC../.AAA..','T/C/A']
 };
 
-
+// Draw whole pages. Compare the image span and neighbors at both sizes.
 const layouts=Object.create(null);
 for(const [id,[part,,wide,phone]] of Object.entries(patterns)) {
   const scale=Math.max(...Array.from(wide.matchAll(/W+|D+/g),m=>m[0].length),0);
@@ -67,7 +67,7 @@ export function composition(parts,source,seed=0) {
       const options=layouts[p.part];
       if(!options)return {...p};
       const pick=options[Math.floor(next()*options.length)];
-
+      // Check the seam between sections even if their first rows differ.
       if(last?.id===pick.id)cost+=6;
       if(last?.order===pick.order)cost+=3;
       if(/[TLC]/.test(pick.order[0])&&last?.order.endsWith(pick.order[0]))cost+=4;
@@ -85,8 +85,8 @@ export function composition(parts,source,seed=0) {
   return best;
 }
 
-
-
+// Serialized into the editor too. Notes are only written to plain text.
+// HTML and CSS are built entirely from the library's named patterns.
 export function pageFiles(book,patterns) {
   const {kind,steps}=book;
   const intro=kind==='dashboard'?
@@ -159,7 +159,7 @@ export function pageFiles(book,patterns) {
       step.pattern==='facingPage'?'\n  align-items: end;':
       part==='rows'||part==='work'?'\n  align-items: start;':'';
     styles.push(root+' > .'+cls+' {\n  margin-block-start: '+space+';\n  grid-template-areas: '+areas(wide)+';'+extras+'\n}');
-
+    // The image spans two tracks. Keep a short title, note or action near its partner.
     const meet={inspector:'TA',gutter:'TC',return:'CA',lens:'DC',proof:'TC',match:'WC'}[step.pattern];
     if(meet){
       const on=root+' > .'+cls+' > .';

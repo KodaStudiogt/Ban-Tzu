@@ -1,4 +1,4 @@
-
+// The report fits its parent and inherits the host's reading face.
 import './help.mjs';
 export const ratesCSS=`.ts-rates{
   --ink:#142131;--accent:var(--rates-color,#134bc6);--low:#44596d;--tint:#eff4fa;

@@ -1,5 +1,5 @@
-
-
+// Static stills and sibling links work without a project server.
+// Keep the two columns independent when replacing one candidate.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 

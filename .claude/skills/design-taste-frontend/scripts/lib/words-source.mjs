@@ -1,4 +1,4 @@
-
+// Read only the text the caller supplies. Keep labels out of the style log.
 import './help.mjs';
 import { lstatSync, readFileSync } from 'node:fs';
 import { printCount } from './style-picture.mjs';

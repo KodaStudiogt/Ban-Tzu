@@ -1,4 +1,4 @@
-
+// Public, additive counts for the same groups in two periods.
 import './help.mjs';
 
 export function checkRates(input){
@@ -30,8 +30,8 @@ export function checkRates(input){
   return data;
 }
 
-
-
+// Keep integer arithmetic until the final rounding step. A difference of
+// two rounded percentages can give a different answer. Charts use raw ratios.
 export function rates(data){
   const de=data.lang==='de',locale=de?'de-DE':'en-US';
   const whole=new Intl.NumberFormat(locale);
@@ -76,8 +76,8 @@ export function rates(data){
   const add=rows=>rows.reduce((s,r)=>s.map((n,j)=>n+r[j+1]),[0,0,0,0]);
   const all=add(data.rows);
   const max=Math.max(1,all[0],all[2]);
-
-
+  // Compare changes, not group sizes. Ignore exclusions that would remove
+  // a denominator. Keep input order for ties. Never infer a cause.
   function preview(){
     function fraction(counts){
       const [a,b,c,d]=counts.map(BigInt);

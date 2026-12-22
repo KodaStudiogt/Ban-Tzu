@@ -1,5 +1,5 @@
-
-
+// A scallop in a painted toy theatre. The front rim stays in place.
+// The ribs share a hinge, the pearl and the two pupils have different timing.
 import './help.mjs';
 import { path as p, line as l, oval as e, joint as g } from './mascot-rig.mjs';
 

@@ -1,5 +1,5 @@
-
-
+// Set new type, compare the actual line endings at three sizes, try the
+// moving artwork and download the same files locally. No project requests.
 import './help.mjs';
 import { signature } from './mascot-stage.mjs';
 import { bundle } from './style-export.mjs';
@@ -69,8 +69,8 @@ function workbench(input,actor) {
     }
     enable();
   }
-
-
+  // Real letters and artwork, scaled together. These controls have a
+  // separate accessible name. Only the main preview is a heading.
   function mini(row) {
     const v=row.views[0],button=document.createElement('button');
     const box=document.createElement('span'),tile=document.createElement('span');

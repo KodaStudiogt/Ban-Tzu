@@ -1,5 +1,5 @@
-
-
+// An offline editor for the same joints, stops and paths in both exports.
+// Keep the original drawings immutable. The inspector edits one copy at a time.
 import './help.mjs';
 import { keys,stops,rig,checkArt } from './mascot-rig.mjs';
 import { pose,draw } from './mascot-svg.mjs';
@@ -201,8 +201,8 @@ function run(bank,initial){
     };
     f.onblur=()=>{f.value=round(value(k,nearest(target))*scale);};
   }
-
-
+  // Only grab a pointer inside the active artwork. A phone keeps native
+  // scrolling until the user explicitly enables manipulation on the drawing.
   artbox.onpointerdown=e=>{
     if(e.button||!e.isPrimary||!el('pivot').checked)return;
     const j=e.target.closest('[data-joint]');

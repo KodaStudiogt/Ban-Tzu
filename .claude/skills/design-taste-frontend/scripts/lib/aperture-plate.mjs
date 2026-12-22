@@ -1,4 +1,4 @@
-
+// Files written into the project. The ordinary image is also the fallback.
 import './help.mjs';
 
 export const plateCSS=`

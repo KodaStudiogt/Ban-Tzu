@@ -1,5 +1,5 @@
-
-
+// An accordion on wheels. Bellows extend by the exact displacement of
+// the front axle. The wheel's arc length equals the distance it travels.
 import './help.mjs';
 import { path as p, line as l, oval as e, joint as g } from './mascot-rig.mjs';
 

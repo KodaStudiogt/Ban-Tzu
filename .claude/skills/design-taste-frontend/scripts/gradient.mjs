@@ -59,8 +59,8 @@ function settings() {
     {wide:[2560,1600],phone:[1170,2532]} : {wide:[1440,900],phone:[780,1688]} };
 }
 
-
-
+// Opaque 8-bit sRGB. Predict each byte from its left neighbor to keep smooth
+// fields small. The HTML editor uses the browser's own encoder on demand.
 function png({width,height,bytes}) {
   const u32 = n => { const b=Buffer.alloc(4); b.writeUInt32BE(n); return b; };
   const chunk = (id, data=Buffer.alloc(0)) => {

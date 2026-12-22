@@ -1,5 +1,5 @@
-
-
+// Render in the tab without network, clipboard or project access. On export
+// regenerate the exact field at its target size. Preview labels stay in HTML.
 import { createHash } from 'node:crypto';
 
 function run(initial, sizes, forms, positions, paint, focusPoint, surfaceCSS) {

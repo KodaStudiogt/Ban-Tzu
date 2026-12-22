@@ -1,11 +1,11 @@
-
+// Share the drawing and export path with the offline editor.
 import './help.mjs';
 import { signProfile } from './sign-profile.mjs';
 
 export function signTools(maker,paint,motion) {
   const tones={arch:['#412116','#fbf3e7'],block:['#132f26','#ffea4e'],loop:['#45162b','#ff9476'],stamp:['#15140f','#ffdf40']};
   const cuts=Object.keys(tones);
-
+  // Type remains the fallback when the box would reduce the lettering to a label.
   const steps=[7,10,14,19,26,34,48];
   const css=`.ts-sign {
   container: ts-sign / inline-size;

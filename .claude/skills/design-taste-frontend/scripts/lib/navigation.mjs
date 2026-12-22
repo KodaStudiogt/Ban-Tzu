@@ -1,11 +1,11 @@
-
-
+// Optional on a static public page. Use native links including their real
+// fragment targets. No synthetic copy of the navigation or extra tab stops.
 import './help.mjs';
 
 export function routes(nav,preview=false) {
   const items=[...nav.children], links=items.slice();
   const home=items[0]?.matches('[data-ts-home],a[rel~=home],a[data-ts-keep]')?links.shift():null;
-
+  // A priority link can stay outside the disclosure if there is space.
   const keep=links.length>2 && links.at(-1).matches('a[data-ts-keep]')?links.at(-1):null;
   const doc=nav.ownerDocument, win=doc.defaultView;
   if(items.length<2)return;
@@ -69,8 +69,8 @@ export function routes(nav,preview=false) {
       }
     }
   }
-
-
+  // A portrait or a short index can leave a clear strip under the
+  // trigger. Use that space first. Opaque paper protects a busy view.
   function place() {
     const r=rect(trigger), h=doc.documentElement.clientHeight, w=doc.documentElement.clientWidth;
     const down=h-r.bottom>=r.top, left=r.left+r.width/2<w/2;

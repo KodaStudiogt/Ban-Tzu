@@ -1,5 +1,5 @@
-
-
+// Serialized into a Chrome isolated world by look.mjs. Return geometry and small closed-vocabulary
+// findings. No project copy, data values, URLs or browser code become commands or report paths.
 export function inspectPage({ width, kind, full = false, opening = full, offline = false, checkpoint = false }) {
   const page = document.scrollingElement || document.documentElement;
   const height = innerHeight;
@@ -51,8 +51,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
   if (innerWidth > width + 1 && page.scrollWidth <= page.clientWidth + 2)
     fail('viewport', null, 'Layout is ' + innerWidth + 'px at ' + width + 'px. Check the viewport meta tag and fixed widths.');
   if (page.scrollWidth > page.clientWidth + 2) {
-
-
+    // A mobile viewport can expand to the widest box. The root client width
+    // stays at the requested size. Stay outside clipped images and scrollers.
     const rtl = css(page).direction === 'rtl';
     const over = list('body *').slice(0, 3000).find(el => {
       const r = rect(el);
@@ -103,8 +103,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       } else if (href === '#' || !href || /^javascript:/i.test(href))
         review('placeholder', a, 'Check the link. Use a button for a local action.');
     }
-
-
+    // A positioned illustration can cover the entire menu even when every box
+    // fits. Probe only controls in full view. A label can also receive the tap.
     const hit = (el, x, y) => {
       const top = document.elementFromPoint(x, y);
       if (!top) return;
@@ -144,9 +144,9 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     const s = val / 255;
     return sum + [0.2126, 0.7152, 0.0722][i] * (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4);
   }, 0);
-
-
-
+  // A sibling photograph can sit between the text and the first solid CSS color.
+  // Collect just the initial visible line boxes. The isolated renderer will read
+  // the existing screenshot instead. Never pass the words themselves.
   const swatches = [];
   const layers = media.slice(0, 240).map(el => [el, rect(el)]).filter(([, r]) =>
     r.width > 40 && r.height > 32 && r.bottom > 0 && r.top < height);
@@ -195,7 +195,7 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     return true;
   };
   const copy = document.createRange();
-
+  // Compare the actual letters. Padding and a wide parent can hide a lost gap.
   const menu = [];
   const checkMenu = (el, nodes) => {
     if (menu.length >= 60 || !el.closest('header,nav,[role="banner"],[role="navigation"]')) return;
@@ -233,8 +233,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
         r.left < innerWidth - 5 && r.right > 5 && (r.left < -4 || r.right > innerWidth + 4));
     });
   };
-
-
+  // Overlay two glyphs using their actual advance on this line. Check only
+  // tightly tracked Latin display type. Known ligatures can join on purpose.
   let ink, pairs = 72;
   const lettering = (el, nodes) => {
     const s = css(el), size = parseFloat(s.fontSize);
@@ -300,14 +300,14 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
 
   if (checkpoint) return findings;
 
-
-
-
+  // Taste is advisory. Measure visible patterns, never infer visual quality from a pass count.
+  // A pre-title is sometimes the only h1, with the real display line in a paragraph.
+  // Read the hierarchy people see. Leave data, buttons and navigation out of this heuristic.
   const typeSize = el => parseFloat(css(el).fontSize);
   const display = [...headings];
   const data = 'table,time,nav,form,pre,code,output,data,meter,kbd,svg,[role="img"],[role="grid"],[role="listbox"],[role="timer"],[role="spinbutton"]';
-
-
+  // A brand and a heading may each own the entire row while the words
+  // sit at opposite ends. Measure text nodes, including nested lines.
   const extent = el => {
     const tree = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let left = Infinity, right = -Infinity;
@@ -325,12 +325,12 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
   const label = (el, h) => {
     if (!el || el.closest('label')?.control || el.closest(data + ',button,a,address,[role="button"],[role="navigation"]') ||
         el.matches('header,svg') || el.querySelector('a,button,input,time,img,[role="button"]') || !visible(el)) return;
-
+    // Small icons are often part of the pre-title. Preserve actual wordmarks and artwork.
     if (list('svg', el).some(icon => visible(icon) && Math.max(rect(icon).width, rect(icon).height) > 28)) return;
     const words = clean(el.innerText || '');
     if (!headings.includes(h) && (el.matches('figcaption') ||
         [words, text(h)].every(s => /\p{Sc}\s*\d|\d\s*\p{Sc}/u.test(s)))) return;
-
+    // A description between a heading and a price can look like a pre-title.
     if (!headings.includes(h) && el.matches('p') && /[.!?。！？]$/.test(words) &&
         el.previousElementSibling?.matches('h1,h2,h3,[role="heading"]')) return;
     if (rect(el).right <= rect(h).left || rect(el).left >= rect(h).right || !/\p{L}/u.test(words)) return;
@@ -342,8 +342,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     review('eyebrow', el, 'Remove the label over the heading. Move useful facts beside the decision.');
   };
   if (!ui) {
-
-
+    // A heading with display:contents has no box of its own. Its two lines
+    // can wrap a third grid item, such as a full-width photograph.
     for (const h of list('h1,h2,[role="heading"]').slice(0, 60)) {
       if (css(h).display !== 'contents') continue;
       for (const part of [...h.children].slice(0, 12)) {
@@ -359,7 +359,7 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       if (s.length > 160 || !/\p{L}{2}/u.test(s) || display.some(parent => parent.contains(el))) continue;
       if (/^[\p{Sc}\p{P}\s]*\p{N}[\p{N}\p{P}\s]*\p{L}{0,3}$/u.test(s)) continue; // large reading with a unit
       if (/^(?:\d{1,2}[\p{L}\s]{0,16}:\s*){2}\d{2}/u.test(s)) continue; // timecode with field names
-
+      // A large paragraph explaining a section can take several lines.
       if (el.matches('p') && s.length > 72 && /[.!?。！？]\s+\S.*[.!?。！？]$/.test(s)) {
         const h = el.closest('section,article')?.querySelector('h2,h3,[role="heading"]');
         if (h && visible(h) && (h.compareDocumentPosition(el) & 4)) continue;
@@ -373,8 +373,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     const range = document.createRange();
     const ys = [];
     const size = typeSize(el);
-
-
+    // CSS tracking applies twice between words. Measure the actual advance between carets,
+    // ignoring line breaks. This is a prompt to inspect the ink, not a font prescription.
     let tight = false;
     const checkGap = node => {
       const s = css(node.parentElement), em = parseFloat(s.fontSize);
@@ -403,11 +403,11 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       return boxes.some(r => Math.abs(r.top - boxes[0].top) > size * .55);
     };
     let at = el.textContent.search(/\d\s*(?:[mck]?m[²³]?|[km]?g|m[lL]|ms|px|ft|oz|mph|km\/h|Uhr|[€£%°]|°[CF])[.!?]?\s*$/u);
-
+    // A wrapping span contributes an extra box of its own. Count visible lines of ink only.
     const tree = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     nodes: for (let node = tree.nextNode(); node; node = tree.nextNode()) {
-
-
+      // The accessible name of a drawn wordmark can wrap at every letter
+      // in a clipped 1px box. Keep real text in inline and contents spans.
       for (let p = node.parentElement; p !== el; p = p.parentElement) {
         if (p.clientHeight > 2) continue;
         const s = css(p);
@@ -442,8 +442,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       }
       for (const r of lines) {
         if (r.height <= em * .55 || r.width < 1) continue;
-
-
+        // A product name can dwarf its heading's base font. Reuse the text
+        // boxes and avoid promoting a lone initial or a line below the fold.
         if (em > inkSize(el) && r.right > 0 && r.left < innerWidth &&
             r.bottom > .5 * em && r.top < height - .5 * em && /[\p{L}\p{N}]{2}/u.test(node.data) &&
             node.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
@@ -453,8 +453,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
         else ys.push({ y: r.top, em });
       }
     }
-
-
+    // A heading may contain both a two-line title and small booking details.
+    // Use the second largest line so a single drop cap cannot hide a long title.
     const ref = ys.map(l => l.em).sort((a, b) => b - a)[1] || 0;
     return ys.filter(l => l.em >= ref * .65).length;
   };
@@ -482,8 +482,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       if ((el.children.length > 1 && !el.matches('h1,h2,p')) ||
           el.closest(data)) continue;
       const s = text(el);
-
-
+      // Catch paragraphs squeezed beside a picture or a grid track. A pair
+      // of short captions can stay side by side even on a narrow phone.
       if (el.matches('p') && s.length > 47 && rect(el).width < typeSize(el) * 9.5 &&
           !el.querySelector('br') && css(el).writingMode === 'horizontal-tb' &&
           !display.includes(el) && lineCount(el) >= 6)
@@ -515,10 +515,10 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     if (!actions.length) review('static', null, 'No visible controls. Test the main task.');
   }
 
-
-
-
-
+  // A full page needs distinct destinations in the scroll. Approximate their
+  // positions from the rendered layout, never by counting section tags. A
+  // row of cards, one purchase form or a group of disclosures reads together.
+  // Keep the result advisory. A visual sequence may have no headings at all.
   const bands = [];
   if (full && !ui) {
     const skip = 'nav,footer,dialog,[role="navigation"],[role="contentinfo"],[role="dialog"],[aria-hidden="true"],[hidden]';
@@ -527,8 +527,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     const levels = 'h1,h2,[role="heading"][aria-level="2"]';
     const blocks = new Set(), within = new Set();
     const markers = list(scope + ',form,' + levels + ',main > figure,main > video').slice(0, 480);
-
-
+    // One pinned preview with several control panels is still one builder.
+    // Keep an independent comparison, article or price explanation alongside it.
     const setting = 'input:not([type="hidden"]),select,[aria-pressed],[role="slider"],[role="radio"]';
     for (const el of markers) {
       if (!el.matches(scope) || el.closest(skip + ',' + group) || !visible(el) || css(el).position !== 'sticky') continue;
@@ -551,7 +551,7 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       const region = el.closest(scope);
       let block = owner || region || el;
       if (!owner && el === region && el.querySelector(scope + ',form')) {
-
+        // Count a form, named output or set of articles under one heading once.
         if (!el.querySelector('section')) {
           const titles = el.querySelectorAll(levels);
           if (titles.length === 1 && titles[0].closest(scope) === el && visible(titles[0])) {
@@ -588,8 +588,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     for (const top of starts.sort((a, b) => a - b)) {
       if (!bands.length || top - bands.at(-1) >= Math.min(140, height * .18)) bands.push(top);
     }
-
-
+    // Three similar text / picture rows survive many palette changes and
+    // left-right swaps. Count independent rows, not parallel cards or a list.
     if (width >= 1024) {
       const pairs = [];
       for (const h of headings.slice(0, 100)) {
@@ -618,8 +618,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
   }
 
   const nav = performance.getEntriesByType('navigation')[0];
-
-
+  // Interception for offline checks can fetch a static image once per use.
+  // Keep the raw request count in bytes and review the distinct file weight.
   const seen = new Set();
   let bytes = nav?.encodedBodySize || 0, loaded = bytes;
   for (const { name, encodedBodySize: size } of performance.getEntriesByType('resource')) {
@@ -633,7 +633,7 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
   const prominent = el => Math.min(inkSize(el), height - rect(el).top, rect(el).bottom);
   const visibleTitles = display.filter(el => firstView(el) && el.checkVisibility({ opacityProperty: true }));
   let title = ui ? headings.find(firstView) : visibleTitles.sort((a, b) => prominent(b) - prominent(a))[0];
-
+  // On a phone the next section can have a slightly larger heading.
   if (!ui && title && rect(title).top > height / 2) {
     title = visibleTitles.find(h => h.closest('h1,[aria-level="1"]') && rect(h).top < height / 3 &&
       prominent(h) >= .8 * prominent(title)) || title;
@@ -641,12 +641,12 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
   const area = (el, r = rect(el)) => {
     return Math.max(0, Math.min(height, r.bottom) - Math.max(0, r.top)) * Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left));
   };
-
-
-
+  // A wide, full site can put a framed preview beside a pitch and shrink
+  // its useful content to fit. Check the visible ink, including inside a hero
+  // header. Keep the labels of real grids and controls out of the count.
   if (opening && !ui && document.body) {
     const desk = width >= 1024 && height >= 600;
-
+    // A taller next heading can enter a short viewport. Only group the opening.
     const primary = visibleTitles.find(h => h.matches('h1,[aria-level="1"]')) || title;
     const hero = primary?.closest('section,article') || primary?.closest('header,main');
     let total = 0, small = 0, left = width, top = height, right = 0, bottom = 0;
@@ -681,7 +681,7 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
       const px = typeSize(el);
       if (!parts.has(item)) {
         parts.set(item, px);
-
+        // Use the glyph position. A full-width container can hold a single short word.
         if (hero?.contains(item)) {
           total++;
           if (px < 20) {
@@ -701,8 +701,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
         }
       }
     }
-
-
+    // Compare each line with separate, smaller text. The heading box can
+    // fill a column even when the words end far from the next paragraph.
     if (lines.some(a => nearby.some(b =>
       Math.max(a.left - b.right, b.left - a.right) < 8 &&
       Math.min(a.bottom - a.height * .12, b.bottom) - Math.max(a.top + a.height * .12, b.top) > .3 * b.height)))
@@ -743,8 +743,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     else if (total >= 9 && small >= 5 && right - left > width / 4 && bottom - top > height / 4)
       review('scattered-copy', hero, small + ' small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view.');
   }
-
-
+  // A small magnifier can contain a greatly enlarged duplicate of the work.
+  // Compare the visible frame, keeping ordinary edge-to-edge art unchanged.
   const crops = new Map();
   const crop = el => {
     if (crops.has(el)) return crops.get(el);
@@ -771,8 +771,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     .reduce((best, el) => area(el, crop(el)) > (best ? area(best, crop(best)) : 0) ? el : best, null);
   const visual = largest([...media, ...list('main,header,section,figure,div').slice(0, 400)
     .filter(el => visible(el) && css(el).backgroundImage.includes('url('))]);
-
-
+  // Keep the first navigation group and any short header controls on its row.
+  // A header may also hold a full product demo. Never collect its text or IDs.
   const navigation = 'nav,[role="navigation"]';
   const landmark = ui ? null : actions.find(el => el.closest(navigation) && firstView(el) &&
     el.checkVisibility({ opacityProperty: true }))?.closest(navigation);
@@ -790,8 +790,8 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     const r = crop(el);
     return [r.left / innerWidth, r.top / height, r.width / innerWidth, r.height / height].map(v => Math.round(100 * v));
   };
-
-
+  // In a broad row, the largest image alone can miss the relation between the pieces.
+  // Merge image wrappers. Skip overlays, thumbnail strips and partial slivers at edges.
   const row = [];
   if (width === 1440 && !ui) for (const [el] of layers) {
     const r = crop(el);
@@ -806,9 +806,9 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
     Math.min(...row.map(r => r[1] + r[3])) - Math.max(...row.map(r => r[1])) >= 20;
   const sections = rendered('main > section, body > section, main > article');
   const headline = title && text(title);
-
-
-
+  // Compare treatments across projects, without recording copy or font names.
+  // A large clickable image can be the main action. Look for filled text
+  // controls separately. Only solid RGB fills have a meaningful hue here.
   const font = !ui && title && css(face.get(title) || title);
   const em = font && parseFloat(font.fontSize);
   if (em >= 30 && parseFloat(font.letterSpacing) < -.03 * em) {
@@ -844,7 +844,7 @@ export function inspectPage({ width, kind, full = false, opening = full, offline
   };
 }
 
-
+// Completed async images can reach the screen as blank tiles while they decode.
 export async function move({ to, track, checkInk, entry, last }) {
   const page = document.scrollingElement || document.documentElement;
   const end = () => Math.max(0, page.scrollHeight - page.clientHeight);
@@ -860,7 +860,7 @@ export async function move({ to, track, checkInk, entry, last }) {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     const start = performance.now();
     if (items.length) await Promise.race([Promise.allSettled(items.map(img => img.decode())), sleep(900)]);
-
+    // Slow decodes can finish several paints before the compositor swaps in the pixels.
     const settle = items.length || entry === undefined;
     if (settle) await sleep(performance.now() - start > 32 ? 250 : 36);
     if (entry === undefined || document.fonts.status === 'loading' || document.getAnimations().some(a => {
@@ -869,14 +869,14 @@ export async function move({ to, track, checkInk, entry, last }) {
       const r = a.effect?.target?.getBoundingClientRect?.();
       return !r || (r.bottom > 0 && r.top < innerHeight);
     })) await sleep(settle ? 74 : 110);
-
+    // Unsized lazy images can move the exit. Follow it once.
     if (last && to !== end()) {
       window.scrollTo({ top: end(), left: 0, behavior: 'instant' });
       await sleep(110);
     }
   }
   const y = Math.round(window.scrollY);
-
+  // Return positions of glyph runs. Skip clipped edges and fades.
   const ink = [];
   if (checkInk) {
     const range = document.createRange();
@@ -885,14 +885,14 @@ export async function move({ to, track, checkInk, entry, last }) {
         const s = getComputedStyle(p);
         if (+s.opacity < 0.94 || s.visibility !== 'visible' || s.mixBlendMode !== 'normal' ||
             p.matches('svg,[aria-hidden="true"],[inert]')) return false;
-
+        // A hidden name can still have a full-size Range next to its visible logo.
         if (s.clip !== 'auto' || s.clipPath !== 'none' ||
             (p.clientHeight <= 2 && ['hidden', 'clip'].includes(s.overflowY))) return false;
       }
       return true;
     };
-
-
+    // A heading passing behind ordinary sticky navigation is expected. Check
+    // the initial frame even there, especially on deep links.
     const underBar = (el, x, y) => {
       if (entry) return false;
       for (let p = document.elementFromPoint(x, y); p && !p.contains(el); p = p.parentElement) {
@@ -901,7 +901,7 @@ export async function move({ to, track, checkInk, entry, last }) {
         const r = p.getBoundingClientRect();
         if (r.width < innerWidth * .6 || (r.top > 4 && r.bottom < innerHeight - 4)) continue;
         if (r.height <= innerHeight / 4) return true;
-
+        // A temporary pass behind an opaque pinned editor is expected too.
         if (bar.position === 'sticky' && r.height <= innerHeight * .55 && bar.opacity === '1' &&
             bar.backgroundColor.startsWith('rgb(') && p.querySelector('input,button[aria-pressed]')) return true;
       }
@@ -912,7 +912,7 @@ export async function move({ to, track, checkInk, entry, last }) {
       let budget = 160;
       for (let i = 0; i < Math.min(blocks.length, 80) && budget > 0 && ink.length < limit; i++) {
         const el = blocks[i], box = el.getBoundingClientRect();
-
+        // Chromium can give closed disclosure contents a full Range and box.
         if (box.bottom < 0 || box.top > innerHeight || box.height < size || box.width < 24 ||
             !el.checkVisibility()) continue;
         const tree = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

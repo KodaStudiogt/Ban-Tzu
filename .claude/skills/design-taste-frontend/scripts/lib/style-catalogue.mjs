@@ -1,4 +1,4 @@
-
+// Shared vocabulary for the style selector and the local layout tool.
 import './help.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -21,7 +21,7 @@ export const menus = {
   within: 'Local actions by their targets. Keep the existing shell.'
 };
 
-
+// Place words relative to the work. Protect faces. Recompose on phones.
 export const positions = {
   'low-left': ['Title low left. Action across the bottom on the right.', 'corner'],
   'low-right': ['Right-align the title low right. Action on its short edge.', 'inset'],

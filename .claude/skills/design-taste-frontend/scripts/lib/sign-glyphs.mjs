@@ -1,11 +1,11 @@
-
-
+// Four original alphabets for short names. Only absolute M, L, C, Q,
+// H, V and Z commands with explicit coordinates are used.
 import './help.mjs';
 import { stamp } from './sign-stamp.mjs';
 
 export function alphabet(cut) {
-
-
+  // Original centre lines for a round arch and its reflection.
+  // H and A share the spring line. AU and UA can share one short stem.
   if(cut==='arch')return {
     A:'M0 100V36 C0 16 15 1 35 1 C55 1 70 16 70 36 V100 M0 59H70',
     B:'M0 98V2H34 C51 2 61 11 61 25 C61 38 51 48 36 48 C54 48 66 57 66 73 C66 88 55 98 37 98 Z M0 48H36',
@@ -55,8 +55,8 @@ export function alphabet(cut) {
     '!':'M0 0V70 M0 91V100',
     '?':'M0 28 C1 11 13 1 30 1 C47 1 59 12 59 27 C59 53 30 47 30 69 V73 M30 91V100'
   };
-
-
+  // An angled sports face. Wide posts, short corners and cuts into the joins.
+  // Inner contours use the even-odd rule. The slant comes after spacing.
   if(cut==='block')return {
     A:'M0 100L15 0H50L65 100H42L40 82H25L23 100Z M27 63H38L33 17Z',
     B:'M0 0H48L60 12V39L52 47L62 57V87L49 100H0Z M23 18V39H34L38 35V22L34 18Z M23 57V82H35L39 78V61L35 57Z',
@@ -106,7 +106,7 @@ export function alphabet(cut) {
     '!':'M0 0H26L22 69H4Z M2 78H24V100H2Z',
     '?':'M0 13L13 0H47L60 13V42L39 58V69H17V50L38 33V22L34 18H26L22 22V33H0Z M17 78H39V100H17Z'
   };
-
+  // Large round tips, soft corners and a low waist. Leave the openings clear.
   if(cut==='loop')return {
     A:'M0 89L23 22 C26 14 29 11 35 11 C41 11 44 14 47 22 L70 89 M14 62H56',
     B:'M0 88V12H33 C51 12 60 19 60 31 C60 42 50 49 34 49 C54 49 65 56 65 68 C65 80 54 88 36 88 Z M0 49H34',

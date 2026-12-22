@@ -2,7 +2,7 @@
 
 import {estado} from './estado.js';
 import {$,$$,toast} from '../vistas/dom.js';
-import {hoja,pintarHoja,desmontarModelo,pintarMuestras,marcarMuestra,pintarMedidas,pintarPrecio,pintarCantidad,marcarFavorito,estadoPuertas,pintarEncaje} from '../vistas/producto.js';
+import {hoja,pintarHoja,revelarModelo,desmontarModelo,pintarMuestras,marcarMuestra,pintarMedidas,pintarPrecio,pintarCantidad,marcarFavorito,estadoPuertas,pintarEncaje} from '../vistas/producto.js';
 import {setMat,toggleDoors,despertar} from '../vistas/motor3d.js';
 import {Q} from '../vistas/formato.js';
 import {WOODS,DOORS,MESSENGER,sizeOf,matOf,unitPrice} from '../modelos/catalogo.js';
@@ -10,6 +10,9 @@ import {Store} from '../modelos/almacen.js';
 import {agregar} from '../modelos/carrito.js';
 import {actualizarBarra} from './navegacion.js';
 import {abrirCuenta} from './autenticacion.js';
+import {soltarTarjetas} from '../vistas/catalogo.js';
+
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const refrescarPrecio=()=>pintarPrecio(estado.cur.p,estado.cur.cm,estado.vm);
 
@@ -23,21 +26,25 @@ function medidas(sz){
   const r=$('#szR');r.oninput=()=>{estado.cur.cm=+r.value;refrescarPrecio()};
 }
 
-let temporizador=null;
+let temporizador=null,revelar=null;
 /* wood (opcional): abre la hoja con ese acabado ya elegido. */
 export function abrirProducto(p,wood){
-  clearTimeout(temporizador);
+  clearTimeout(temporizador);clearTimeout(revelar);
+  /* el mueble 3D de la tarjeta que se tocó deja de dibujarse detrás del diálogo */
+  soltarTarjetas();
   const sz=sizeOf(p),{user}=estado;
   estado.cur={p,...matOf(p),cm:sz?sz.base:0};estado.qty=1;
   estado.vm=pintarHoja(p,Store.stock(p.id),!!(user&&Store.favs(user.email).includes(p.id)));
   if(wood){estado.cur.wood=wood;setMat(estado.vm.el,{...matOf(p),wood})}
   muestras('#swW',WOODS,'wood');muestras('#swF',DOORS,'door',true);medidas(sz);refrescarPrecio();
   hoja.showModal();estado.vm.sc=null;despertar();
-  temporizador=setTimeout(()=>{if(estado.vm)estadoPuertas(toggleDoors(estado.vm,true))},1500);
+  /* primero se abre el diálogo y, ya quieto, aparece el mueble; las puertas se abren un momento después */
+  revelar=setTimeout(revelarModelo,reduce?0:260);
+  temporizador=setTimeout(()=>{if(estado.vm)estadoPuertas(toggleDoors(estado.vm,true))},reduce?600:1300);
 }
 
 export function iniciarProducto(){
-  hoja.addEventListener('close',()=>{if(hoja.open)return;clearTimeout(temporizador);if(estado.vm){desmontarModelo(estado.vm);estado.vm=null}});
+  hoja.addEventListener('close',()=>{if(hoja.open)return;clearTimeout(temporizador);clearTimeout(revelar);if(estado.vm){desmontarModelo(estado.vm);estado.vm=null}});
   $('#sClose').onclick=()=>hoja.close();
   $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
   $('#qM').onclick=()=>{estado.qty=Math.max(1,estado.qty-1);pintarCantidad(estado.qty)};

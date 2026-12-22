@@ -1,5 +1,5 @@
-
-
+// Called both in the offline measurement tab and in an exported local study.
+// Work in CSS pixels throughout. The marked areas always outrank the type.
 export async function makeStudy({ src, face, input, serialize, ready }) {
   const img = new Image();
   img.src = src;
@@ -27,7 +27,7 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
     ctx.letterSpacing = space * size + 'px';
     ctx.textBaseline = 'alphabetic';
   }
-
+  // Prefer one clean line or a balanced break. Never split a name inside a word.
   const breaks = str => {
     const result = [[str]];
     for (let i = 1; i < str.length; i++) if (str[i] === ' ') result.push([str.slice(0, i), str.slice(i + 1)]);
@@ -41,7 +41,7 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
       const lengths = lines.map(s => measure.measureText(s).width);
       const widest = max(...lengths);
       const size = min(cap, Math.floor(98 * width / max(1, widest)));
-
+      // A balanced, readable wrap wins over an undersized single line.
       const score = size < (space ? 29 : 15) ? 0 : size * (lines.length < 2 ? 1 : (split ? 1.16 : .69) * (.8 + .2 * min(...lengths) / widest));
       if (!best || score > best.score) best = { score, size, lines };
     }
@@ -81,8 +81,8 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
       }))
     };
   }
-
-
+  // [title, navigation, action]. Attach a missing third point to the title.
+  // An entry also determines line break, scale and orientation of the menu.
   const layout = {
     'low-left':    [[0, 1], [1, 0], [1, 1], .34, .093, true, true],
     'low-right':   [[1, 1], [0, 0], null, .43, .111, false, false],
@@ -153,8 +153,8 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
     }
     return { groups, zone: [0, 0, w, h] };
   }
-
-
+  // Determine the legal range of object-position in each axis, then sample
+  // both ends and the centered crops. If necessary, reduce the picture area.
   const extent = [min(...locked.map(r => r[0])), min(...locked.map(r => r[1])),
     max(...locked.map(r => r[2])), max(...locked.map(r => r[3]))];
   function crops([ox, oy, width, height]) {
@@ -207,8 +207,8 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
     if (sample?.y >= .28 || sample?.y <= .12) return { fill: sample.hex, ink: sample.y >= .28 ? '#000' : '#fff' };
     return light ? { fill: '#f5f6f7', ink: '#000' } : { fill: '#1b1c1e', ink: '#fff' };
   };
-
-
+  // Sample the contours of the actual words. Large and small type have
+  // different contrast targets. Confirm the final composite at native size.
   function letter(ctx, row, x = 0, y = 0) {
     set(ctx, row.size, row.weight, row.space);
     ctx.fillText(row.text, row.x - x, row.y - y);
@@ -273,8 +273,8 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
         const side = edge === 'left' || edge === 'right';
         const lo = min(...list.map(({ g }) => side ? g.box[1] / h : g.box[0] / w));
         const hi = max(...list.map(({ g }) => side ? g.box[3] / h : g.box[2] / w));
-
-
+        // Taper across the group as well as away from its edge. In particular,
+        // a mid-height title need not tint the sky and the whole foreground.
         const first = lo < .19 ? 0 : two(lo - .025);
         const last = hi > .81 ? 1 : two(hi + .025);
         const cross = [max(0, two(first - .24)), first, last, min(1, two(last + .24))];
@@ -391,8 +391,8 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
       if (study.loss > 1.13) break;
       delete study.loss;
       if (check(study, proof)) return study;
-
-
+      // The export uses the actual full-size composite for the last check.
+      // Keep any correction local to the edge that needs it.
       for (const g of study.groups.filter(g => g.weakSamples)) {
         const fade = study.fades.find(f => f.edge === g.edge);
         if (fade && !fade.adjusted) {
@@ -402,8 +402,8 @@ export async function makeStudy({ src, face, input, serialize, ready }) {
       }
       if (check(study, proof)) return study;
     }
-
-
+    // A solid surface is a real option. The picture never sacrifices the
+    // selected object just to satisfy an anchor or to fill a phone.
     for (const f of [1, .77, .61, .48]) {
       const set = arrange(width, height, id, f, true);
       if (!set) continue;

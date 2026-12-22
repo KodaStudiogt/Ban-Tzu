@@ -1,5 +1,5 @@
-
-
+// An optional example for the story editor. The rig has just two markers
+// and no reference to this illustration. Authors supply their own scene.
 import './help.mjs';
 
 export const carryTemplate=`<!-- Keep both sections in normal flow. Mark up to twelve separate

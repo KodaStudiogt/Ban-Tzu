@@ -1,5 +1,5 @@
-
-
+// An original scene for the editor only. The site export carries no artwork.
+// The lantern at (756,176) is the same registration point in every view.
 import './help.mjs';
 
 export const crossing='M339 632 C481 674 716 626 616 582 S378 549 449 519 Q474 502 588 495';
@@ -30,7 +30,7 @@ export function coast(mode='day') {
     graduate('sea',night?'#47799d':'#93cebe',night?'#0c254f':'#197180')+
     graduate('wall',night?'#a7c7da':'#fffae4',night?'#436087':'#eed6a5',true)
   }<radialGradient id="glimmer"><stop stop-color="#fff5a5" stop-opacity=".64"/><stop offset="1" stop-color="#ffdd70" stop-opacity="0"/></radialGradient></defs>`;
-
+  // A low ridge cuts across the sun. Keep the span under the lamp clear.
   const sky=path('M0 0H1200V484H0Z','url(#sky)')+(night?
     repeat(73,()=>circle(Math.round(random()*1200),Math.round(random()*341),random()>.84?1.9:.9,paper))+
     path('M247 99a41 41 0 1 0 58 52 43 43 0 0 1-58-52',sun):
@@ -81,7 +81,7 @@ export function coast(mode='day') {
     (night?path('M815 422 807 431H849L834 422Z',gold,' opacity=".56"'):'')+
     path('M776 433 842 422 854 418 836 427 872 427 810 434Z',paper)+
     path('M775 432 836 421 943 410 993 423 852 423Z',shade);
-
+  // Light from the left. The lantern and balcony overhang the tapered wall.
   const tower=path('M702 438H808L874 430 792 419Z',shade)+
     path('M730 210 712 434Q756 447 800 434L782 210Z','url(#wall)')+
     path('M773 213 783 438 800 434 782 211Z',slate)+

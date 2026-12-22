@@ -1,5 +1,5 @@
-
-
+// A single-file lettering bench. Form controls stay on the main thread.
+// The renderer works on the newest complete request and skips stale ones.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { castEngine,castFonts,printHTML } from './cast-source.mjs';

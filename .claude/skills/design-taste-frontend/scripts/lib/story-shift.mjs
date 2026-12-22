@@ -1,5 +1,5 @@
-
-
+// Effects are pure poses. They touch wrapper variables only. They never
+// change app data, set a focus target or depend on receiving every frame.
 import './help.mjs';
 
 export const moves = {
@@ -21,7 +21,7 @@ export const poses = {
     return {top:'translateX('+((x>50?1:-1)*t*102)+'%)'};
   },
   reveal: function reveal(t,x,y) {
-
+    // 150% of the normalized diagonal covers every point from any corner.
     return {top:'none',mask:'circle('+(150*t)+'% at '+x+'% '+y+'%)'};
   },
   dock: function dock(t,x,y) {
@@ -59,8 +59,8 @@ export function position(scene,pose,progress,x,y) {
     scene.style.setProperty('--shift-'+key,value);
 }
 
-
-
+// Used only when a project supplies GSAP and explicitly asks for it. Scope
+// and dispose our own timeline without touching other scroll triggers.
 export function animateGSAP(root,render,gsap,ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
   const state={progress:0};
@@ -105,8 +105,8 @@ export function animateNative(root,render) {
   };
 }
 
-
-
+// A dashboard uses a real state change. Keep control labels, focus, live
+// announcements and business rules in the host, outside this illustration.
 export function animateState(root,render,gsap) {
   const state={progress:root.dataset.state==='before'?0:1};
   let frame,tween;
@@ -135,7 +135,7 @@ export function animateState(root,render,gsap) {
   return ()=>{stop();observer.disconnect()};
 }
 
-
+// Serialized as ordinary site code. mount() returns cleanup for route changes.
 export function mount(root,pose,x,y,useGSAP,driver) {
   const scene=root.querySelector('.ts-scene');
   if(!scene||root.hasAttribute('data-mounted'))return ()=>{};
@@ -183,8 +183,8 @@ export function mount(root,pose,x,y,useGSAP,driver) {
   };
 }
 
-
-
+// The template keeps every button, label and text equivalent outside the
+// moving illustration. No third-party library or sample drawing is bundled.
 export function motionFiles(book,drivers,source=poses) {
   const {move,focus:[x,y],gsap,kind}=book;
   if(!Object.hasOwn(drivers.pose,move)||typeof move!=='string'||

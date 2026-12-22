@@ -1,5 +1,5 @@
-
-
+// An offline pair of real viewports. Run the same measurement after edits.
+// Only HTML and CSS go in the project. Test the final art and controls there.
 import './help.mjs';
 import { createHash } from 'node:crypto';
 import { makeProof, openingWords, checkWords } from './words-fit.mjs';

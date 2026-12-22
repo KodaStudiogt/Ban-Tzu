@@ -1,5 +1,5 @@
-
-
+// An original hoopoe. The bill pivots about the neck. At contact its tip is
+// the letter's upper edge, so a second joint can follow that exact radius.
 import './help.mjs';
 import { path as p, line as l, oval as e, joint as g } from './mascot-rig.mjs';
 
@@ -9,7 +9,7 @@ export function hoopoe(){
     id:'hoopoe',name:'Hoopoe',width:600,height:462,
     colors:['#1b2024','#f39b67','#ffefd3','#1267c4','#d45636','#ffcd57'],
     parts:[
-
+      // Fixed legs. The back foot takes the bird's weight on the downstroke.
       p(ink,'M238 326 L252 325 L229 381 L221 401 L248 409 L249 413 L218 410 L199 418 L196 415 L210 405 L188 405 L184 401 L213 398 Z'),
       p(ink,'M278 326 L292 324 L308 395 L339 400 L346 409 L334 406 L312 405 L328 414 L325 418 L303 408 L278 414 L273 411 L297 399 Z'),
       l(shade,3,'M232 356 L218 391'),
@@ -38,7 +38,7 @@ export function hoopoe(){
         )
       ),
       g('neck',288,220,{r:[9,28,-6,2,-1]},
-
+        // Each quill changes its angle separately, folding against the head.
         g('crestLow',296,132,{r:[-5,-16,10,-4,1]},
           p(buff,'M321 123 C222 100 130 102 119 133 C115 159 174 124 302 151 Z'),
           p(ink,'M162 113 C132 117 115 126 119 139 C123 152 156 139 171 138 Z'),
