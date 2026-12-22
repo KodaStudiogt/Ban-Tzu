@@ -50,3 +50,5 @@ jobs:
           grep -q "cliente ve gastos |     0" salida.txt
           grep -q "precio con descuento |     3600.00 |         4500.00 | −20%" salida.txt
           grep -q "precio koda |     1250.00" salida.txt
+      - name: Revisar qué ve y qué puede hacer cada rol
+        run: psql -v ON_ERROR_STOP=1 -q -f database/pruebas/02_roles.sql

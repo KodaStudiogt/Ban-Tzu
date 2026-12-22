@@ -30,15 +30,3 @@ export function partir(el,modo='palabras'){
   el.__piezas=piezas;
   return piezas;
 }
-
-/* Texto que gira al pasar el mouse: cada letra sube y la reemplaza una copia que viene de abajo. Solo toca el texto
-   suelto del enlace o botón; los íconos de adentro se quedan como están. */
-export function girable(el){
-  if(el.__gira)return;el.__gira=true;
-  const t=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!t)return;
-  const txt=t.textContent,lim=txt.trimEnd(),cola=txt.slice(lim.length),ini=lim.length-lim.trimStart().length;
-  if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());
-  const caja=nuevo('flip');caja.setAttribute('aria-hidden','true');
-  [...lim.trimStart()].forEach((c,i)=>{const s=nuevo('fl',c);s.style.setProperty('--i',i);caja.append(s)});
-  t.replaceWith(document.createTextNode(txt.slice(0,ini)),caja,document.createTextNode(cola));
-}

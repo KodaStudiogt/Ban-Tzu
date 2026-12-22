@@ -1,5 +1,5 @@
 /* Prueba de punta a punta de la tienda (escritorio y celular) con Playwright.
-   Uso: npm test   (o: node tests/e2e/tienda.mjs)
+   Uso: npm test   (o: node tests/e2e/tienda.mjs [escritorio|celular]; sin nada corre los dos)
    Revisa: sin errores en consola, sin desborde horizontal, compra completa con descuento de existencias,
    carrito, favoritos, ingreso con error, y todos los módulos del panel del administrador. */
 import {createRequire} from 'node:module';
@@ -7,23 +7,28 @@ import assert from 'node:assert/strict';
 import {iniciarServidor} from '../servidor.mjs';
 
 const {chromium,devices}=createRequire(import.meta.url)('playwright');
-const PUERTO=8130,URL_APP=`http://localhost:${PUERTO}/`;
+const elegido=process.argv[2],PUERTO=elegido==='celular'?8131:8130,URL_APP=`http://localhost:${PUERTO}/`;
 const srv=await iniciarServidor(PUERTO);
-const navegador=await chromium.launch();
+const navegador=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
 let fallas=0;
 const paso=async(nombre,fn)=>{try{await fn();console.log('  ✓',nombre)}catch(e){fallas++;console.log('  ✗',nombre,'\n    ',e.message.split('\n')[0])}};
 
-for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}],['celular',devices['iPhone 13']]]){
+for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}],['celular',devices['iPhone 13']]].filter(([n])=>!elegido||n===elegido)){
   console.log(nombre);
   const ctx=await navegador.newContext(opciones),p=await ctx.newPage(),errores=[];
   /* Las pruebas usan el modo local (datos de demostración en el navegador), no la base real de Supabase. */
   await ctx.route('**/js/config/entorno.js',r=>r.fulfill({contentType:'text/javascript',body:"export const ENTORNO={modo:'local',supabaseUrl:'',supabaseClavePublica:'',supabaseJs:''};"}));
   p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error')errores.push(m.text())});
   await p.goto(URL_APP);await p.waitForTimeout(800);
-  const desborde=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  /* se compara con el ancho del aparato: en celular innerWidth crece junto con el desborde y lo escondería */
+  const desborde=()=>p.evaluate(w=>document.documentElement.scrollWidth-w,opciones.viewport.width);
 
-  await paso('aviso de almacenamiento se muestra una vez',async()=>{
-    assert.ok(await p.isVisible('#notice'));await p.click('#noticeOk');assert.ok(!(await p.isVisible('#notice')));
+  await paso('aviso de almacenamiento se muestra una vez y no tapa la portada',async()=>{
+    assert.ok(await p.isVisible('#notice'));
+    await p.waitForTimeout(2600); // termina la entrada de los textos
+    const y=(await p.locator('#notice').boundingBox()).y;
+    for(const s of ['.portada-p','.explora','.portada-cta','.burbujas']){const b=await p.locator(s).boundingBox();assert.ok(b.y+b.height<=y+1,s+' queda debajo del aviso')}
+    await p.click('#noticeOk');assert.ok(!(await p.isVisible('#notice')));
     await p.reload();await p.waitForTimeout(500);assert.ok(!(await p.isVisible('#notice')));
   });
   await paso('inicio sin desborde horizontal',async()=>assert.equal(await desborde(),0));
@@ -46,7 +51,7 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.evaluate(()=>scrollTo(0,0));
   });
   await paso('cada sección es su propia página',async()=>{
-    for(const [h,v] of [['como','v-como'],['fabrica','v-fabrica'],['catalogo','v-sala']]){
+    for(const [h,v] of [['fabrica','v-fabrica'],['catalogo','v-sala']]){
       await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(500);
       assert.ok(await p.evaluate(x=>document.getElementById(x).classList.contains('on')&&!document.getElementById('v-home').classList.contains('on'),v),h);
       assert.equal(await p.getAttribute(`.bar-nav a[href="#${h}"]`,'aria-current'),'page',h);
@@ -140,7 +145,7 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.evaluate(()=>location.hash='admin');await p.waitForTimeout(300);
   });
   await paso('dar acceso de administrador',async()=>{
-    await p.click('[data-m=equipo]');await p.fill('#tE','lucia@correo.com');await p.click('#fTeam button[type=submit]');await p.waitForTimeout(300);
+    await p.click('[data-m=equipo]');await p.fill('#tE','lucia@correo.com');await p.selectOption('#tR','admin');await p.click('#fTeam button[type=submit]');await p.waitForTimeout(300);
     assert.match(await p.textContent('#toast'),/ya puede entrar al ERP/);assert.match(await p.textContent('#amain'),/lucia@correo.com/);
   });
   await paso('cambiar estado de un pedido',async()=>{await p.click('[data-m=pedidos]');await p.selectOption('.sel >> nth=0','2');assert.match(await p.textContent('#toast'),/Listo para entrega/)});

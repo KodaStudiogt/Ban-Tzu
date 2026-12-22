@@ -8,7 +8,7 @@
    Todo se dispara al entrar en pantalla o con el scroll: con la página quieta no corre nada. */
 
 import {$,$$} from '../vistas/dom.js';
-import {partir,girable} from '../vistas/partir.js';
+import {partir} from '../vistas/partir.js';
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const raiz=document.documentElement;
@@ -111,19 +111,15 @@ function prepararScroll(){
   addEventListener('scroll',pedir,{passive:true});addEventListener('resize',pedir);addEventListener('hashchange',()=>setTimeout(pedir,60));
 }
 
-/* ---------- Texto que gira en menú y botones ---------- */
-function prepararGiros(){
-  $$('.bar-nav a,.bar-cot,.explora,.historia-t .caja,#heroQuote,.foot-in nav a,.made-links a').forEach(girable);
-}
-
 /* ---------- Cambio de página ---------- */
 /* Envuelve el cambio de vista en una transición: la página que sale sube y la nueva entra con una cortina. */
 export function conTransicion(cambiar){
   if(reduce||!document.startViewTransition||!raiz.classList.contains('listo')){cambiar();return}
-  document.startViewTransition(cambiar);
+  /* si el navegador cancela la cortina (por ejemplo, al girar el teléfono) la página igual cambia: no es un error */
+  const t=document.startViewTransition(cambiar);t.ready.catch(()=>{});t.finished.catch(()=>{});
 }
 
 export function iniciarAnimaciones(){
-  prepararTitular();prepararRevelados();prepararGiros();prepararScroll();
+  prepararTitular();prepararRevelados();prepararScroll();
   precarga(()=>raiz.classList.add('listo'));
 }

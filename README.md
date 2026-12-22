@@ -1,7 +1,7 @@
 # Bán-Tzu — Tienda en línea + ERP
 
 Aplicación web para **Muebles Bán-Tzu** (Guatemala), desarrollada por **KodaStudio**.
-Al ingresar, el **cliente** ve la tienda en línea (catálogo 3D, carrito, sus pedidos) y el **administrador** entra al **ERP**
+Al ingresar, el **cliente** ve la tienda en línea (catálogo 3D, carrito, sus pedidos) y el **equipo** entra al **ERP**
 (resumen de ventas y gastos, inventario con movimientos, gastos, pedidos, clientes y equipo).
 Usuarios y datos viven en **Supabase** (ver [`docs/MIGRACION-BASE-DE-DATOS.md`](docs/MIGRACION-BASE-DE-DATOS.md)). El punto de venta se integrará después.
 

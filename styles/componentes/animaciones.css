@@ -70,11 +70,6 @@ html:not(.listo) .explora{translate:0 1.5em}
 /* js/controladores/animaciones.js mueve cada línea con transform desde el borde de la sección */
 @media (prefers-reduced-motion:no-preference){.cierre .reticula i:nth-child(-n+2){left:0}.cierre .reticula i:nth-child(n+3){top:0}}
 
-/* ============ Texto que gira en menú y botones ============ */
-.flip{display:inline-block;overflow:hidden;vertical-align:top;height:1.25em;line-height:1.25}
-.fl{display:inline-block;white-space:pre;text-shadow:0 1.25em currentColor;transition:transform .5s cubic-bezier(.76,0,.24,1) calc(var(--i)*.018s)}
-:is(a,button):is(:hover,:focus-visible)>.flip .fl{transform:translateY(-1.25em)}
-
 /* ============ Cambio de página ============ */
 #bar{view-transition-name:barra}
 ::view-transition-old(root){animation:vt-sale .5s cubic-bezier(.76,0,.24,1) both}
@@ -87,7 +82,6 @@ html:not(.listo) .explora{translate:0 1.5em}
   #precarga{display:none}
   #titulo .pc,[data-anim] .pc,[data-anim] .pw,.portada-p,.explora,.reticula i{transform:none!important;translate:none!important;opacity:1!important;transition:none!important}
   .marco::before{transform:none;transition:none}.marco i{opacity:1;transition:none}
-  .fl{transition:none}
   .cierre>.reticula{opacity:.6}.cierre>.cierre-fondo{transform:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
