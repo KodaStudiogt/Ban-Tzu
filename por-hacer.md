@@ -28,10 +28,10 @@ La tienda usa el proyecto `dglmtxbkfwjchxigmavc` (ver `js/config/entorno.js`). Q
 
 ## 2. Cuentas de acceso
 
-- **Administrador del cliente:** `ban-tzu@gmail.com`. Pasos (la contraseña se la entrega KodaStudio al cliente por un canal privado):
+- **Administrador del cliente:** el correo que indique el cliente (se entrega por fuera del repo). Pasos (la contraseña se la entrega KodaStudio al cliente por un canal privado):
   1. Entrar a la tienda › usuario › "Crear cuenta" con ese correo y aceptar la política de privacidad.
   2. Confirmar el correo con el enlace que llega.
-  3. En el SQL Editor de Supabase: `select bt_cambiar_rol('ban-tzu@gmail.com','admin');` (si da error de permisos, `update bt_perfiles set rol='admin' where correo='ban-tzu@gmail.com';`).
+  3. En el SQL Editor de Supabase: `select bt_cambiar_rol('CORREO_DEL_CLIENTE','admin');` (si da error de permisos, `update bt_perfiles set rol='admin' where correo='CORREO_DEL_CLIENTE';`).
 - **Administradores de KodaStudio (2):** mismo procedimiento con sus correos.
 - Cómo saber que quedó: al ingresar con esa cuenta el login lleva directo a "Sistema de administración".
 - Cambiar la contraseña inicial en el primer ingreso. No guardar contraseñas en el repo, en `docs/` ni en mensajes de commit.
