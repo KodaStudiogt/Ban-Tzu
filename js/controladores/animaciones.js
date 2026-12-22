@@ -81,20 +81,33 @@ function prepararScroll(){
   });
   agregar($('.historia-img img'),(r,el)=>{el.style.transform=`scale(${fit(paso(r),0,.7,1.14,1).toFixed(3)})`});
   agregar($('#galImg'),(r,el)=>{el.style.transform=`scale(${fit(paso(r),0,.8,1.12,1).toFixed(3)})`});
-  agregar($('.cierre'),(r,el)=>{
-    const p=paso(r),t=el.querySelector('#cTitulo').getBoundingClientRect(),g=fit(p,.1,.5,0,1);
-    el.style.setProperty('--z',fit(p,0,.55,1.6,1).toFixed(3));
-    /* la retícula parte del centro y se abre hasta enmarcar el titular */
-    const w=r.width,h=r.height,cx=w/2,cy=h/2,x1=t.left-r.left-24,x2=t.right-r.left+24,y1=t.top-r.top-16,y2=t.bottom-r.top+16;
-    const s=el.style;s.setProperty('--x1',(cx+(x1-cx)*g).toFixed(0)+'px');s.setProperty('--x2',(cx+(x2-cx)*g).toFixed(0)+'px');
-    s.setProperty('--y1',(cy+(y1-cy)*g).toFixed(0)+'px');s.setProperty('--y2',(cy+(y2-cy)*g).toFixed(0)+'px');s.setProperty('--g',g.toFixed(3));
-  });
+  /* Cierre: el fondo se acerca y la retícula se abre desde el centro hasta enmarcar el titular.
+     Se mueven directamente el fondo y cada línea (transform y opacity). Antes se cambiaban variables CSS en toda la
+     sección, y eso obligaba al navegador a recalcular el estilo de cada letra del titular en cada cuadro: por eso se trababa. */
+  const cierre=$('.cierre');
+  if(cierre){
+    const fondo=cierre.querySelector('.cierre-fondo'),ret=cierre.querySelector('.reticula'),[v1,v2,h1,h2]=ret?[...ret.children]:[],tit=cierre.querySelector('#cTitulo');
+    let caja=null; /* posición del titular dentro de la sección: se mide al entrar en pantalla y al cambiar el tamaño, no en cada cuadro */
+    const medirCaja=()=>{const r=cierre.getBoundingClientRect(),t=tit.getBoundingClientRect();
+      caja={w:r.width,h:r.height,x1:t.left-r.left-24,x2:t.right-r.left+24,y1:t.top-r.top-16,y2:t.bottom-r.top+16}};
+    addEventListener('resize',()=>{caja=null});document.fonts?.ready.then(()=>{caja=null});
+    agregar(cierre,r=>{
+      if(!caja)medirCaja();
+      const p=paso(r),g=fit(p,.1,.5,0,1),{w,h,x1,x2,y1,y2}=caja,cx=w/2,cy=h/2;
+      fondo.style.transform=`scale(${fit(p,0,.55,1.6,1).toFixed(3)})`;
+      if(!ret)return;
+      ret.style.opacity=g.toFixed(3);
+      v1.style.transform=`translate3d(${(cx+(x1-cx)*g).toFixed(0)}px,0,0)`;v2.style.transform=`translate3d(${(cx+(x2-cx)*g).toFixed(0)}px,0,0)`;
+      h1.style.transform=`translate3d(0,${(cy+(y1-cy)*g).toFixed(0)}px,0)`;h2.style.transform=`translate3d(0,${(cy+(y2-cy)*g).toFixed(0)}px,0)`;
+    });
+  }
   agregar($('#mundo .enfoca svg'),(r,el)=>{el.style.transform=`rotate(${(scrollY*.12).toFixed(1)}deg)`});
 
   const io=new IntersectionObserver(es=>es.forEach(en=>{const f=fijos.find(x=>x.el===en.target);if(f)f.vis=en.isIntersecting;pedir()}));
   fijos.forEach(f=>io.observe(f.el));
   let pendiente=false;
-  const pintar=()=>{pendiente=false;for(const f of fijos)if(f.vis)f.fn(f.el.getBoundingClientRect(),f.el)};
+  /* primero se leen todas las posiciones y después se escribe: leer y escribir intercalado obliga a recalcular el diseño */
+  const pintar=()=>{pendiente=false;const L=fijos.filter(f=>f.vis).map(f=>[f,f.el.getBoundingClientRect()]);for(const [f,r] of L)f.fn(r,f.el)};
   const pedir=()=>{if(!pendiente){pendiente=true;requestAnimationFrame(pintar)}};
   addEventListener('scroll',pedir,{passive:true});addEventListener('resize',pedir);addEventListener('hashchange',()=>setTimeout(pedir,60));
 }

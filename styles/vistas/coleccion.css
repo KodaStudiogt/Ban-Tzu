@@ -1,0 +1,72 @@
+/* "Los más elegidos": galería con profundidad (#inicio). La sección mide lo que dura el recorrido y su contenido queda fijo.
+   Cada mueble es una lámina de papel con su foto; js/vistas/coleccion.js la mueve con transform y opacity. El fondo toma el
+   color de cada mueble con un fundido entre dos capas. Va después de editorial.css. */
+
+.profundo{--paso:78svh;height:calc(6*var(--paso) + 100svh);margin-top:0!important}
+.prof-fija{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#fbf5ec}
+
+/* Ambiente: luz del color del mueble sobre crema. Las dos capas solo cambian de opacidad (y la de arriba solo mientras
+   se pasa de un mueble a otro), así el fondo no se vuelve a pintar al bajar. */
+.prof-atm{position:absolute;inset:0;z-index:0;pointer-events:none}
+.prof-atm i{--c:#d9b48a;position:absolute;inset:0;
+  background:radial-gradient(closest-side at 60% 50%,color-mix(in srgb,var(--c) 72%,#fbf5ec),transparent),
+    radial-gradient(closest-side at 32% 60%,color-mix(in srgb,var(--c) 38%,#fbf5ec),transparent 92%),#fbf5ec}
+.prof-atm i+i{opacity:0;will-change:opacity}
+/* grano fino, fijo */
+.prof-fija::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.2;background:url(../../assets/img/grano.webp)}
+
+/* escena 3D: la perspectiva hace que la lámina que se acerca crezca y se abra hacia su lado */
+.prof-escena{position:absolute;inset:0;z-index:2;perspective:1400px;perspective-origin:50% 50%}
+#profPlanos{position:absolute;inset:0;transform-style:preserve-3d}
+.prof-plano{--w:min(31vw,52svh);position:absolute;left:calc(50% - var(--w)/2);top:calc(50% - var(--w)*2/3);width:var(--w);aspect-ratio:3/4;margin:0;
+  display:grid;place-items:center;padding:calc(var(--w)*.08);isolation:isolate;
+  background:color-mix(in srgb,var(--c) 16%,#fbf7f1);box-shadow:0 40px 80px -40px rgba(60,32,18,.35);
+  backface-visibility:hidden;will-change:transform,opacity;cursor:pointer;opacity:0;transform:translate3d(0,0,-2000px)}
+/* la foto tiene fondo blanco: al multiplicarla con el papel, el mueble queda sobre el tono de su lámina */
+.prof-plano img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
+.prof-plano figcaption{position:absolute;left:calc(var(--w)*.06);bottom:calc(var(--w)*.045);font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#2b1712)}
+
+/* textos encima de la escena */
+.prof-cab,.prof-chip,.prof-ficha,.prof-mapa,.prof-pista{position:absolute;z-index:3}
+.prof-cab{left:var(--gut);top:calc(var(--bar) + 10px);max-width:30ch;pointer-events:none}
+#v-home .prof-cab h2{margin-top:.5rem;font-size:clamp(1.3rem,2.1vw,2rem);line-height:1.02;color:var(--ink)}
+.prof-chip{left:7.5vw;top:50%;display:flex;flex-direction:column;gap:.5rem;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.prof-n{color:var(--soft);font-variant-numeric:tabular-nums}.prof-n b{color:var(--ink);font-weight:600}
+.prof-nom{font-size:.82rem;max-width:15ch;line-height:1.25}
+.prof-punto{width:18px;height:18px;border-radius:50%;background:#d9b48a;box-shadow:inset 0 0 0 1px rgba(43,23,18,.12)}
+.prof-ficha{right:6vw;top:50%;width:min(290px,23vw)}
+.prof-datos{display:grid;gap:.5rem;font-size:.8rem}
+.prof-datos div{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:baseline}
+.prof-datos dt{font-size:.6rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.prof-datos dd{margin:0;color:var(--ink);line-height:1.35}
+.prof-datos div:nth-child(2) dd{font-size:1.15rem;font-weight:600;letter-spacing:-.02em}
+.prof-acc{display:flex;flex-direction:column;gap:6px;margin-top:1.3rem}
+.prof-acc .caja{width:100%;min-height:40px;font-size:.7rem}
+.prof-vista{align-self:flex-start;margin-top:.3rem;font-size:.66rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){.prof-vista:hover{color:var(--ink)}}
+/* mapa: un número por mueble; el de enfrente se subraya */
+.prof-mapa{left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:2px;list-style:none}
+.prof-mapa button{position:relative;padding:.55rem .5rem;font-size:.66rem;font-weight:600;letter-spacing:.04em;color:var(--soft);font-variant-numeric:tabular-nums}
+.prof-mapa button::after{content:'';position:absolute;left:.5rem;right:.5rem;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.prof-mapa button[aria-current=true]{color:var(--ink)}
+.prof-mapa button[aria-current=true]::after{transform:none}
+@media (hover:hover){.prof-mapa button:hover{color:var(--ink)}}
+.prof-pista{right:var(--gut);bottom:26px;font-size:.62rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+
+@media (max-width:900px){
+  .profundo{--paso:70svh}
+  .prof-plano{--w:min(62vw,30svh);top:calc(45% - var(--w)*2/3)}
+  .prof-cab{max-width:none;right:var(--gut)}
+  .prof-chip{left:var(--gut);top:calc(var(--bar) + 84px);flex-direction:row;align-items:center;gap:.6rem}
+  .prof-nom{max-width:none}
+  .prof-punto{width:12px;height:12px}
+  .prof-ficha{left:var(--gut);right:var(--gut);top:auto;bottom:56px;width:auto;padding:12px;background:color-mix(in srgb,#fbf5ec 90%,transparent)}
+  .prof-datos{grid-template-columns:1fr 1fr;gap:.4rem 12px}
+  .prof-datos div{grid-template-columns:1fr;gap:2px}
+  .prof-datos div:nth-child(n+3){display:none}
+  .prof-acc{flex-direction:row;flex-wrap:wrap;margin-top:.8rem}
+  .prof-acc .caja{width:auto;flex:1 1 120px;min-height:38px;padding-inline:12px;font-size:.62rem;white-space:nowrap}
+  .prof-vista{margin:0;align-self:center}
+  .prof-mapa{bottom:10px}
+  .prof-pista{display:none}
+}
