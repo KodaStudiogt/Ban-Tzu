@@ -8,6 +8,7 @@ Nada de aquí lleva contraseñas: las credenciales se entregan por fuera del rep
 ## Ya hecho
 
 - **Catálogo real en Supabase:** migraciones `20261215000001` y `20261215000002` aplicadas. Las existencias son de referencia, no un conteo.
+- **Roles y módulos del ERP en Supabase:** migraciones `20261222000001` y `20261222000002` aplicadas el 22 dic 2026.
 - **Roles por sección** (`js/modelos/permisos.js` y RLS): Administrador, Ventas, Taller, Bodega y Finanzas. Equipo permite elegir el rol y quitar el acceso.
 - **ERP:** Cotizaciones, Cobros (anticipos, saldo y recibo), Materiales y proveedores, Entregas, Reportes para Excel y Alertas en Inicio.
 - **Tienda:** aviso de cookies como barra delgada, titular alineado a la retícula y con sombra para el contraste, galería con más jerarquía, botón en la portada, 44 px en móvil, movimiento reducido, descripción, Open Graph y favicon.
@@ -15,13 +16,10 @@ Nada de aquí lleva contraseñas: las credenciales se entregan por fuera del rep
 
 ## 1. Urgente: base de datos (Supabase, proyecto `dglmtxbkfwjchxigmavc`)
 
-1. **Aplicar las migraciones de roles y módulos ANTES de publicar esta versión:** `20261222000001_roles_por_seccion.sql` y, en otra ejecución, `20261222000002_permisos_y_modulos_erp.sql`.
-   - Sin ellas, los módulos nuevos no guardan y solo se puede dar acceso de administrador.
-   - Cómo saber que quedó: `select count(*) from bt_cotizaciones` responde 0 y en Equipo se puede asignar "Ventas".
-2. **Contar y cargar las existencias reales** desde el ERP (Inventario › ajuste).
-3. **Volver a correr los *advisors*** después de aplicarlas. Lo que marcaron el 22 dic en tablas `bt_` se corrige en la segunda migración. Falta encender *Leaked password protection* en Authentication (es un ajuste del panel).
-4. **Auth › URL Configuration:** poner la dirección pública de la tienda como *Site URL* y agregarla en *Redirect URLs*. Sin esto el enlace de "olvidé mi contraseña" y el de confirmar correo no vuelven a la tienda.
-5. **Auth › Email:** plantillas en español con el logo y remitente propio (SMTP) antes de abrir al público; el de Supabase tiene límite bajo.
+1. **Contar y cargar las existencias reales** desde el ERP (Inventario › ajuste).
+2. **Encender *Leaked password protection*** en Authentication (es un ajuste del panel). Es lo único que los *advisors* siguen pidiendo para Bán-Tzu; los avisos de funciones `SECURITY DEFINER` son a propósito (cada una revisa el rol).
+3. **Auth › URL Configuration:** poner la dirección pública de la tienda como *Site URL* y agregarla en *Redirect URLs*. Sin esto el enlace de "olvidé mi contraseña" y el de confirmar correo no vuelven a la tienda.
+4. **Auth › Email:** plantillas en español con el logo y remitente propio (SMTP) antes de abrir al público; el de Supabase tiene límite bajo.
 
 ## 2. Cuentas de acceso
 
@@ -42,7 +40,7 @@ Nada de aquí lleva contraseñas: las credenciales se entregan por fuera del rep
 
 ## 4. Pruebas
 
-- Probar recuperar contraseña contra Supabase real (después del punto 1.4).
+- Probar recuperar contraseña contra Supabase real (después del punto 1.3).
 - Revisar en un teléfono de verdad; hasta ahora solo se probó en un navegador que simula 360 y 390 px.
 
 ## 5. Publicación y orden del repositorio

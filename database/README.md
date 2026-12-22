@@ -10,7 +10,7 @@
 
 ## Tablas
 
-`bt_perfiles` (rol: cliente, admin, ventas, taller, bodeguero, finanzas; `cajero` existe pero no se usa) · `bt_productos` · `bt_existencias` · `bt_pedidos` (empiezan en 1001, se muestran como BT-1001) · `bt_pedido_items` · `bt_favoritos` · **ERP:** `bt_gastos` · `bt_movimientos_inventario` · `bt_cotizaciones` · `bt_cotizacion_items` · `bt_pagos` · `bt_proveedores` · `bt_materiales` · `bt_movimientos_material` · `bt_entregas` (las siete últimas llegan con las migraciones `20261222…`, **pendientes de aplicar en Supabase**).
+`bt_perfiles` (rol: cliente, admin, ventas, taller, bodeguero, finanzas; `cajero` existe pero no se usa) · `bt_productos` · `bt_existencias` · `bt_pedidos` (empiezan en 1001, se muestran como BT-1001) · `bt_pedido_items` · `bt_favoritos` · **ERP:** `bt_gastos` · `bt_movimientos_inventario` · `bt_cotizaciones` · `bt_cotizacion_items` · `bt_pagos` · `bt_proveedores` · `bt_materiales` · `bt_movimientos_material` · `bt_entregas` (las siete últimas llegaron con las migraciones `20261222…`).
 
 ## Reglas de seguridad
 
