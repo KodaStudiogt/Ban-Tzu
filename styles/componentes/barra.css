@@ -4,12 +4,17 @@
 .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none}
 .brand svg{display:block;height:24px;width:auto}
 .brand span{font-size:1.25rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);line-height:1}
-.bar-nav{display:none;gap:4px;margin-left:1.2rem}
-.bar-nav a,.bar-nav button{font-weight:600;font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;padding:.35rem .55rem;border:1px solid var(--borde);color:var(--ink)}
-.bar-nav a:hover,.bar-nav button:hover{border-color:var(--ink);background:rgba(255,250,242,.5)}
-.bar-nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--hueso)}
+.bar-nav{display:none;gap:1.8rem;margin-left:2rem}
+.bar-nav a{position:relative;display:inline-flex;align-items:baseline;gap:.45rem;padding:.4rem 0;font-weight:600;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+.bar-nav a i{font-style:normal;font-size:.62rem;letter-spacing:.1em;color:var(--nogal)}
+.bar-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.bar-nav a:is(:hover,:focus-visible)::after,.bar-nav a[aria-current]::after{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){.bar-nav a::after{transition:none}}
 .bar-r{margin-left:auto;display:flex;align-items:center;gap:.1rem}
-.bar-cot{min-height:32px;padding:.35rem .8rem;margin-right:.4rem}
+.bar-cot{min-height:32px;padding:.35rem .8rem;margin-right:.4rem;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1),background .25s,border-color .25s}
+.bar-cot:is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:0 8px 16px rgba(43,23,18,.22)}
+.bar-cot:active{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){.bar-cot{transition:none}.bar-cot:is(:hover,:focus-visible){transform:none}}
 @media (min-width:900px){.bar-nav{display:flex}}
 @media (max-width:560px){.bar-cot{display:none}}
 .ico{position:relative;width:42px;height:42px;display:grid;place-items:center}

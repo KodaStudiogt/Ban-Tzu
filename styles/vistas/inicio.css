@@ -37,13 +37,6 @@
 .why-list p{color:var(--soft);max-width:32ch}
 
 /* ===== cómo comprar ===== */
-.how{padding:4.5rem clamp(1rem,5vw,4rem);background:var(--ivory)}
-.how h2{font-size:clamp(2.6rem,6vw,4.2rem);margin-bottom:2rem}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.6rem;max-width:1000px}
-.steps li{padding-top:1rem;border-top:2px solid var(--tan)}
-.steps b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--deep);color:var(--ivory);font-family:var(--disp);font-size:1.3rem;margin-bottom:.7rem}
-.steps h3{font-size:1.9rem;margin-bottom:.3rem}
-.steps p{color:var(--soft);max-width:30ch}
 
 /* ===== contacto ===== */
 .contact{padding:4.5rem 1.2rem;text-align:center;background:var(--cafe-d);color:var(--ivory)}

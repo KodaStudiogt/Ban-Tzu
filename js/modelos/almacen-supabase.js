@@ -99,6 +99,8 @@ export const StoreSupabase=(()=>{
     pronto=pronto||(async()=>{
       const {createClient}=await import(ENTORNO.supabaseJs);
       sb=createClient(ENTORNO.supabaseUrl,ENTORNO.supabaseClavePublica,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bt_auth'}});
+      /* Al abrir el enlace de "olvidé mi contraseña", Supabase avisa con PASSWORD_RECOVERY. */
+      sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recuperando=true;if(cbRecuperar)setTimeout(cbRecuperar,0)}});
       await Promise.all([cargarSesion(),cargarPublico()]);await cargarPrivado();
     })();
     return pronto;
@@ -123,6 +125,25 @@ export const StoreSupabase=(()=>{
     await cargarSesion();
     if(!c.perfil)return{error:'Ese correo no tiene cuenta en Bán-Tzu. Crea una con "Crear cuenta".'};
     await cargarPrivado();return{user:c.perfil};
+  }
+  let recuperando=false,cbRecuperar=null;
+  function alRecuperar(cb){cbRecuperar=cb;if(recuperando)setTimeout(cb,0)}
+  async function recuperar(email){
+    email=(email||'').trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email))return{error:'Escribe un correo válido.'};
+    try{await listo()}catch(e){return{error:mensaje(e)}}
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(error)return{error:mensaje(error)};
+    /* Siempre el mismo mensaje, exista o no la cuenta, para no revelar quién tiene cuenta. */
+    return{mensaje:'Si ese correo tiene cuenta, te enviamos un enlace para elegir una contraseña nueva.'};
+  }
+  async function nuevaContrasena(pass){
+    if(!pass||pass.length<REGLAS.largoMinContrasena||!/[A-Za-z]/.test(pass)||!/\d/.test(pass))return{error:`La contraseña necesita al menos ${REGLAS.largoMinContrasena} caracteres, con letras y números.`};
+    try{await listo()}catch(e){return{error:mensaje(e)}}
+    const {error}=await sb.auth.updateUser({password:pass});
+    if(error)return{error:mensaje(error)};
+    recuperando=false;await cargarSesion();await cargarPrivado();
+    return c.perfil?{user:c.perfil}:{error:'No pudimos abrir tu sesión. Ingresa con tu nueva contraseña.'};
   }
   async function logout(){await listo();await sb.auth.signOut();c.perfil=null;await cargarPrivado()}
   async function setRole(email,rol){
@@ -186,7 +207,7 @@ export const StoreSupabase=(()=>{
   }
 
   return{
-    modo:'supabase',init,refresh,register,login,logout,setRole,place,setStatus,setStock,moverStock,cambiarPrecio,addGasto,delGasto,toggleFav,stock,
+    modo:'supabase',init,refresh,register,login,logout,recuperar,nuevaContrasena,alRecuperar,setRole,place,setStatus,setStock,moverStock,cambiarPrecio,addGasto,delGasto,toggleFav,stock,
     user:()=>c.perfil,users:()=>c.users,orders:()=>c.orders,
     mine:email=>c.orders.filter(o=>o.email===email),
     favs:()=>c.favs,gastos:()=>c.gastos,movimientos:()=>c.movs,cambiosPrecio:()=>c.cambiosPrecio,

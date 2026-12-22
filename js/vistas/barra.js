@@ -9,9 +9,9 @@ export function pintarBarra(user,piezas){
 }
 /* links: [[título, subtítulo], ...] */
 export function pintarMenu(user,links){
-  $('#drUser').innerHTML=user?`Sesión iniciada<b>${esc(user.name)}</b>`:`Bienvenido<b>Conoce Bán-Tzu</b>`;
-  $('#drLinks').innerHTML=links.map(([t,s],i)=>`<button style="--i:${i}">${t}<small>${s}</small></button>`).join('');
-  $('#drFoot').innerHTML=user?`<button class="btn line" id="dLogout">Cerrar sesión</button>`:`<button class="btn line" id="dIn">Ingresar</button><button class="btn tan" id="dReg">Crear cuenta</button>`;
+  $('#drUser').innerHTML=user?`<small>Sesión iniciada</small><b>${esc(user.name)}</b>`:`<small>Bienvenido</small><b>Muebles a tu medida, hechos en Guatemala</b>`;
+  $('#drLinks').innerHTML=links.map(([t,s],i)=>`<button style="--i:${i}"><em>${String(i+1).padStart(2,'0')}</em><span>${t}<small>${s}</small></span><i aria-hidden="true">→</i></button>`).join('');
+  $('#drFoot').innerHTML=user?`<button class="btn line" id="dLogout">Cerrar sesión</button>`:`<button class="btn deep" id="dIn">Ingresar</button><button class="btn line" id="dReg">Crear cuenta</button>`;
 }
 export function mostrarMenu(abierto){
   $('#drawer').classList.toggle('on',abierto);$('#scrim').classList.toggle('on',abierto);

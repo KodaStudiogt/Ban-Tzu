@@ -46,7 +46,7 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     await p.evaluate(()=>scrollTo(0,0));
   });
   await paso('cada sección es su propia página',async()=>{
-    for(const [h,v] of [['como','v-como'],['fabrica','v-fabrica'],['catalogo','v-sala']]){
+    for(const [h,v] of [['fabrica','v-fabrica'],['catalogo','v-sala']]){
       await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(500);
       assert.ok(await p.evaluate(x=>document.getElementById(x).classList.contains('on')&&!document.getElementById('v-home').classList.contains('on'),v),h);
       assert.equal(await p.getAttribute(`.bar-nav a[href="#${h}"]`,'aria-current'),'page',h);

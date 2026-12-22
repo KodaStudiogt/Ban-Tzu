@@ -1,4 +1,4 @@
-/* Vista: panel del administrador (ERP). Módulos: resumen, inventario, gastos, pedidos, clientes y equipo.
+/* Vista: panel del administrador (ERP). Módulos: inicio, producción, pedidos, inventario, finanzas (gastos), clientes y equipo.
    Recibe los datos ya leídos por el controlador:
    d = {orders, users, stock(id), gastos, movimientos, cambiosPrecio, mes} (mes = 'AAAA-MM' elegido en Gastos). */
 
@@ -9,18 +9,22 @@ import {hydrateThumbs} from './miniaturas.js';
 import {REGLAS,CATEGORIAS_GASTO,TIPOS_MOVIMIENTO,APP} from '../config/app.js';
 import {hoyISO} from '../modelos/validaciones.js';
 
-export const GRUPOS=[
-  ['ERP',[['resumen','Resumen'],['inventario','Inventario'],['gastos','Gastos']]],
-  ['Tienda en línea',[['pedidos','Pedidos'],['clientes','Clientes']]],
-  ['Ajustes',[['equipo','Equipo']]],
+export const MODULOS=[
+  ['resumen','Inicio'],['produccion','Producción'],['pedidos','Pedidos'],['inventario','Inventario'],
+  ['gastos','Finanzas'],['clientes','Clientes'],['equipo','Equipo'],
 ];
 
 export function pintarAdmin(user,mod,d){
+  if(!ADM[mod])mod='resumen';
   const v=$('#v-admin');
-  v.innerHTML=`<div class="adm"><aside class="aside"><div class="lg"><img src="assets/img/logo.png" alt="Bán-Tzu" width="236" height="88"></div>
-   ${GRUPOS.map(([g,ms])=>`<h4>${g}</h4>${ms.map(([k,l])=>`<button class="${k===mod?'on':''}" data-m="${k}" ${k===mod?'aria-current="page"':''}>${l}</button>`).join('')}`).join('')}
-   <h4>Cuenta</h4><button data-m="_store">Ver la tienda</button><button data-m="_out">Cerrar sesión</button>
-   <div class="me"><b>${esc(user.name)}</b>Administrador</div></aside><main class="amain" id="amain"></main></div>`;
+  v.innerHTML=`<div class="adm">
+   <header class="a-top">
+    <div class="a-marca"><svg viewBox="0 0 36 26" aria-hidden="true"><path d="M2 20 Q16 6 34 3 L34 8 Q18 11 5 24Z" fill="#fffaf2"/><path d="M8 24 Q20 11 34 9 L34 14 Q22 16 12 25Z" fill="#c9ae80"/><path d="M15 25 Q26 16 34 15 L34 20 Q27 21 19 26Z" fill="#e2d6c3"/></svg><div><b>Bán-Tzu</b><small>Sistema de administración</small></div></div>
+    <div class="a-der"><span class="a-user"><b>${esc(user.name)}</b><small>Administrador</small></span><button class="a-btn" data-m="_store">Ver la tienda</button><button class="a-btn" data-m="_out">Cerrar sesión</button></div>
+   </header>
+   <nav class="a-mods" aria-label="Módulos del sistema">${MODULOS.map(([k,l])=>`<button class="${k===mod?'on':''}" data-m="${k}" ${k===mod?'aria-current="page"':''}>${l}</button>`).join('')}</nav>
+   <main class="amain" id="amain"></main>
+   <footer class="a-pie">Bán-Tzu X KodaStudio</footer></div>`;
   $('#amain').innerHTML=ADM[mod](d);
   hydrateThumbs($('#amain'));
 }
@@ -74,6 +78,23 @@ const ADM={
   <div class="pan"><h2>Gastos del mes por categoría</h2>${porCat.length?`<table class="tbl">${porCat.map(([l,v])=>`<tr><td>${esc(l)}</td><td class="r">${Q(v)}</td></tr>`).join('')}</table>`:vacio('Aún no hay gastos este mes.')}</div></div>
   <div class="two"><div class="pan"><h2>Pedidos por atender</h2>${(()=>{const ab=os.filter(o=>o.status<3);return ab.length?`<table class="tbl">${ab.slice(0,6).map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.name)}</td><td><span class="tag s${o.status}">${STEPS[o.status]}</span></td><td class="r">${Q(o.total)}</td></tr>`).join('')}</table>`:vacio('No hay pedidos pendientes.')})()}</div>
   <div class="pan"><h2>Por reponer</h2>${low.length?`<table class="tbl">${low.map(p=>{const[t,l]=etiquetaStock(d.stock(p.id));return `<tr><td>${esc(p.n)}</td><td><span class="tag ${t}">${l}</span></td></tr>`}).join('')}</table>`:vacio('Todo con buen stock.')}</div></div>`},
+
+ produccion(d){
+  const os=d.orders.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const col=i=>os.filter(o=>o.status===i);
+  const dias=o=>Math.max(0,Math.floor((Date.now()-new Date(o.date))/864e5));
+  const entregadosMes=col(3).filter(o=>mesLocal(o.date)===mesActual()).length;
+  const tarjeta=o=>`<article class="kcard"><header><b>${o.id}</b><small>${o.status<3?(dias(o)?`hace ${dias(o)} d`:'hoy'):fdate(o.date)}</small></header>
+   <p class="kn">${esc(o.name)}</p><ul>${o.items.map(i=>`<li>${esc(prod(i.pid)?.n||i.pid)}${i.cm?' · '+i.cm+' cm':''} ×${i.qty}</li>`).join('')}</ul>
+   <footer><b>${Q(o.total)}</b><select class="sel" data-id="${o.id}" aria-label="Estado de ${o.id}">${STEPS.map((s,i)=>`<option value="${i}" ${i===o.status?'selected':''}>${s}</option>`).join('')}</select></footer></article>`;
+  return ab('Producción','Cada pedido pasa por el taller. Cambia su estado y el comprador lo ve en su panel.')+`
+  <div class="akpi">
+   <div class="kpi"><small>Recibidos (por empezar)</small><strong>${col(0).length}</strong></div>
+   <div class="kpi c"><small>En fabricación</small><strong>${col(1).length}</strong></div>
+   <div class="kpi"><small>Listos para entrega</small><strong>${col(2).length}</strong></div>
+   <div class="kpi d"><small>Entregados este mes</small><strong>${entregadosMes}</strong></div>
+  </div>
+  <div class="kanban">${STEPS.map((s,i)=>{const xs=i===3?col(3).slice(-6).reverse():col(i);return `<section class="kcol k${i}"><h2>${s}<b>${col(i).length}</b></h2>${xs.length?xs.map(tarjeta).join(''):'<p class="empty">Sin pedidos</p>'}</section>`}).join('')}</div>`},
 
  inventario(d){
   const movs=d.movimientos.slice(0,30);

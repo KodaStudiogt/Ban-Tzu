@@ -111,5 +111,6 @@ export const StoreLocal=(()=>{
   async function toggleFav(email,id){const f=favs(email);const n=f.includes(id)?f.filter(x=>x!==id):[...f,id];set(CLAVES.favoritos+email,n);return n.includes(id)}
   const cart=()=>get(CLAVES.carrito,[]);const setCart=c=>set(CLAVES.carrito,c);
   async function refresh(){}
-  return{modo:'local',init,refresh,users,user,register,login,logout,setRole,orders,mine,place,setStatus,stock,setStock,moverStock,movimientos,cambiarPrecio,cambiosPrecio,gastos,addGasto,delGasto,favs,toggleFav,cart,setCart};
+  const recuperar=async()=>({error:'En la maqueta de demostración no se envían correos.'});
+  return{modo:'local',init,refresh,users,user,register,login,logout,recuperar,setRole,orders,mine,place,setStatus,stock,setStock,moverStock,movimientos,cambiarPrecio,cambiosPrecio,gastos,addGasto,delGasto,favs,toggleFav,cart,setCart};
 })();
