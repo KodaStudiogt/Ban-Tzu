@@ -6,6 +6,7 @@
 
 import {$,$$} from './dom.js';
 import {esc,Q} from './formato.js';
+import {enlaceCotizar,canalCotizar} from '../modelos/contacto.js';
 import {COLECCION,EDEN,fotoDe} from '../modelos/coleccion.js';
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -28,7 +29,7 @@ export function pintarColeccion(){
    e = intensidad del movimiento (0 quieto, 1 bajando rápido): la lámina "respira", crece un poco y se inclina hacia el mouse.
    mx, my = mouse de -1 a 1. deriva = hacia dónde va el scroll, de -1 a 1. */
 export function colocar(planos,c,e,mx,my,deriva,ancho){
-  const movil=ancho<900,abre=movil?ancho*.035:ancho*.14,P=movil?900:1400;
+  const movil=ancho<900,abre=movil?ancho*.035:ancho*.02,P=movil?900:1400;
   for(let i=0;i<planos.length;i++){
     const pl=planos[i],d=c-i;
     if(d<=-1||d>=1){if(!pl.oculto){pl.el.style.visibility='hidden';pl.oculto=true}continue}
@@ -62,7 +63,7 @@ export function mostrarMueble(i,conSala){
   $('#profDatos').innerHTML=`<div><dt>Tipo</dt><dd>${esc(m.tipo)}</dd></div><div><dt>Precio</dt><dd>${Q(m.p)}</dd></div>
     <div><dt>Material</dt><dd>${esc(m.mat)}</dd></div><div><dt>Detalle</dt><dd>${esc(m.det)}</dd></div><div><dt>Estilo</dt><dd>${esc(m.estilo)}</dd></div>`;
   $('#profAcc').innerHTML=(conSala?`<button class="caja clara" type="button" id="profSala">Personalizar en 3D <i aria-hidden="true">↗</i></button>`:
-    `<a class="caja clara" href="https://m.me/mueblesbantzugt" target="_blank" rel="noopener">Cotizar por Messenger <i aria-hidden="true">↗</i></a>`)+
+    `<a class="caja clara" href="${esc(enlaceCotizar(`Hola Bán-Tzu, quiero cotizar: ${m.n}`))}" target="_blank" rel="noopener">Cotizar por ${canalCotizar} <i aria-hidden="true">↗</i></a>`)+
     `<a class="caja" href="${esc(m.url)}" target="_blank" rel="noopener">Ver en ${esc(EDEN.nombre)} <i aria-hidden="true">↗</i></a>`+
     (m.fotos.length>1?`<button class="prof-vista" type="button" id="profVista">Otra vista</button>`:'');
   $$('#profMapa button').forEach((b,j)=>b.setAttribute('aria-current',j===i?'true':'false'));

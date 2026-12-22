@@ -19,17 +19,22 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 
 /* ============ Portada ============ */
 .portada{height:100svh;min-height:560px}
+/* La retícula se define una vez (--x1, --x2, --y1, --y2) y el titular se acomoda en sus casillas: así ninguna línea lo cruza. */
+.cielo{--x1:22%;--x2:78%;--y1:28%;--y2:54%;--raya:rgba(255,250,242,.35)}
 .reticula{position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(90deg,transparent calc(22% - .5px),rgba(255,250,242,.35) 22%,transparent calc(22% + .5px)),
-  linear-gradient(90deg,transparent calc(78% - .5px),rgba(255,250,242,.35) 78%,transparent calc(78% + .5px)),
-  linear-gradient(180deg,transparent calc(34% - .5px),rgba(255,250,242,.35) 34%,transparent calc(34% + .5px)),
-  linear-gradient(180deg,transparent calc(64% - .5px),rgba(255,250,242,.35) 64%,transparent calc(64% + .5px))}
-.escalon{position:absolute;left:22%;right:var(--gut);top:34%;font-size:clamp(2.8rem,6.4vw,6rem);line-height:.88;letter-spacing:-.045em;text-transform:uppercase;color:var(--hueso)}
-.escalon>span{display:block;max-width:9ch}
-.escalon>span+span{margin:.55em 0 0 30%;max-width:10ch}
-.portada-p{position:absolute;left:22%;bottom:28px;font-size:.8rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso)}
-.explora{position:absolute;right:22%;bottom:28px;font-size:.75rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso);text-decoration:none;opacity:.9}
-.explora:hover{opacity:1}
+  linear-gradient(90deg,transparent calc(var(--x1) - .5px),var(--raya) var(--x1),transparent calc(var(--x1) + .5px)),
+  linear-gradient(90deg,transparent calc(var(--x2) - .5px),var(--raya) var(--x2),transparent calc(var(--x2) + .5px)),
+  linear-gradient(180deg,transparent calc(var(--y1) - .5px),var(--raya) var(--y1),transparent calc(var(--y1) + .5px)),
+  linear-gradient(180deg,transparent calc(var(--y2) - .5px),var(--raya) var(--y2),transparent calc(var(--y2) + .5px))}
+/* sombra bajo los textos claros: la madera sola no da contraste suficiente. Arriba no, porque el menú es oscuro. */
+.portada .reticula::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 10%,rgba(43,23,18,.5) 30%,rgba(43,23,18,.58))}
+.escalon{position:absolute;inset:0;font-size:min(clamp(2.8rem,6.4vw,6rem),12svh);line-height:.88;letter-spacing:-.045em;text-transform:uppercase;color:var(--hueso);pointer-events:none}
+.escalon>span{position:absolute;left:var(--x1);top:var(--y1);padding:.2em 0 0 .14em;width:max-content;max-width:6.5em}
+.escalon>span+span{left:auto;right:calc(100% - var(--x2));top:var(--y2);padding:.2em .1em 0 0;max-width:7.2em}
+.portada-cta{position:absolute;left:calc(var(--x1) + 14px);bottom:calc(64px + var(--aviso))}
+.portada-p{position:absolute;left:calc(var(--x1) + 14px);bottom:calc(28px + var(--aviso));font-size:.8rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso)}
+.explora{position:absolute;right:calc(100% - var(--x2) + 14px);bottom:calc(28px + var(--aviso));font-size:.75rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--hueso);text-decoration:none}
+.explora:hover{text-decoration:underline;text-underline-offset:4px}
 
 /* Rótulo pequeño en mayúsculas sobre los titulares de las escenas */
 .proceso-k{font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--crema)}
@@ -41,7 +46,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 #v-home .vuelo-t h2{font-size:clamp(2.6rem,5.2vw,5rem);line-height:.92;margin:1rem 0 1.2rem}
 .vuelo-t p:last-child{color:var(--soft);line-height:1.55;max-width:38ch}
 .vuelo-c{width:min(78svh,100%);height:auto;aspect-ratio:1;justify-self:center;will-change:transform;filter:drop-shadow(0 30px 30px rgba(43,23,18,.18))}
-.vuelo-datos{list-style:none;position:absolute;right:var(--gut);bottom:var(--gut);display:flex;gap:28px}
+.vuelo-datos{list-style:none;position:absolute;right:var(--gut);bottom:calc(var(--gut) + var(--aviso));display:flex;gap:28px}
 .vuelo-datos li{min-width:150px;padding-top:12px;border-top:1px solid var(--ink);opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
 .vuelo.datos .vuelo-datos li{opacity:1;transform:none}
 .vuelo.datos .vuelo-datos li:nth-child(2){transition-delay:.12s}.vuelo.datos .vuelo-datos li:nth-child(3){transition-delay:.24s}
@@ -96,6 +101,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 .mundo-cols p{margin-top:.6rem;color:var(--soft);line-height:1.5;font-size:.95rem}
 
 /* ============ Cierre ============ */
+.cielo.cierre{--x1:6%;--x2:94%;--y1:16%;--y2:84%}
 .cierre{min-height:86svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;text-align:center;padding:var(--sec) var(--gut)!important}
 .cierre h2{font-size:clamp(3rem,8.4vw,8rem);line-height:.9;letter-spacing:-.055em;color:var(--hueso)}
 
@@ -141,15 +147,15 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:var(--track);col
 
 /* ============ Celulares ============ */
 @media (max-width:900px){
-  .escalon{left:var(--gut);top:30%;font-size:clamp(2.4rem,11vw,3.6rem)}
-  .escalon>span+span{margin-left:18%}
-  .portada-p{left:var(--gut);bottom:64px}
-  .explora{right:var(--gut)}
-  .reticula{opacity:.6}
+  .cielo{--x1:6%;--x2:94%;--y1:26%;--y2:50%;--raya:rgba(255,250,242,.22)}
+  .escalon{font-size:min(clamp(2.3rem,11vw,4.6rem),10.5svh)}
+  .portada-cta{bottom:calc(118px + var(--aviso))}
+  .portada-p{bottom:calc(84px + var(--aviso));font-size:.68rem}
+  .explora{bottom:calc(16px + var(--aviso))}
   .historia{grid-template-columns:1fr;padding:0 var(--gut)!important}
   .vuelo-fija{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start}
   .vuelo-c{width:min(92vw,52svh);align-self:center}
-  .vuelo-datos{left:var(--gut);gap:12px}.vuelo-datos li{min-width:0;flex:1}
+  .vuelo-datos{left:var(--gut);bottom:calc(78px + var(--aviso));gap:12px}.vuelo-datos li{min-width:0;flex:1}
   .vuelo-datos span{display:none}
   .mundo-cols{grid-template-columns:1fr;margin-top:48px}
   .foot-in{grid-template-columns:1fr 1fr}

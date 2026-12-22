@@ -36,5 +36,6 @@
   --pad:24px;          /* relleno de tarjetas */
   --bar:76px;          /* alto reservado para la barra */
   --pop:none;
+  --aviso:0px;         /* alto del aviso de almacenamiento mientras se ve (js/controladores/efectos.js) */
 }
 @media (max-width:700px){:root{--sec:72px;--pad:18px;--bar:68px}}

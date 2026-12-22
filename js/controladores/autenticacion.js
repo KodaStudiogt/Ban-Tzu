@@ -7,6 +7,7 @@ import {dialogoCuenta,prepararDialogo,pintarPestana,recordarCorreo,mostrarError,
 import {dialogoCarrito} from '../vistas/carrito.js';
 import {hoja} from '../vistas/producto.js';
 import {Store} from '../modelos/almacen.js';
+import {esEquipo} from '../modelos/permisos.js';
 import {cargar} from '../modelos/carrito.js';
 import {RUTAS} from '../config/app.js';
 import {nav,actualizarBarra,actualizarMenu} from './navegacion.js';
@@ -22,15 +23,17 @@ export function abrirCuenta(tab='in',msg){
 /* Después de ingresar (un solo acceso para todos): el equipo va directo al sistema (ERP); el cliente a la tienda o a lo que estaba haciendo. */
 function despuesDeIngresar(u,creada){
   estado.user=u;estado.cart=cargar();dialogoCuenta.close();actualizarBarra();actualizarMenu();actualizarStockCatalogo();
-  toast(creada?`Cuenta creada. ¡Bienvenido, ${first(u.name)}!`:u.role==='admin'?`Entrando al sistema ERP, ${first(u.name)}`:`Hola de nuevo, ${first(u.name)}`);
-  if(u.role==='admin'){estado.pendingNav=null;estado.pendingCheckout=false;estado.admMod='resumen';return nav(RUTAS.admin)}
+  toast(creada?`Cuenta creada. ¡Bienvenido, ${first(u.name)}!`:esEquipo(u.role)?`Entrando al sistema ERP, ${first(u.name)}`:`Hola de nuevo, ${first(u.name)}`);
+  if(esEquipo(u.role)){estado.pendingNav=null;estado.pendingCheckout=false;estado.admMod='resumen';estado.cotLineas=[];return nav(RUTAS.admin)}
   if(estado.pendingCheckout){estado.pendingCheckout=false;return abrirCarrito()}
   if(estado.pendingNav){const n=estado.pendingNav;estado.pendingNav=null;return nav(n===RUTAS.admin?RUTAS.cuenta:n)}
   nav(RUTAS.catalogo);
 }
 
 export async function cerrarSesion(){
-  await Store.logout();estado.user=null;actualizarBarra();actualizarMenu();actualizarStockCatalogo();nav(RUTAS.inicio);toast('Cerraste sesión');
+  await Store.logout();estado.user=null;
+  /* los datos del panel no se quedan en la página después de salir */
+  $('#v-admin').innerHTML=$('#v-account').innerHTML='';actualizarBarra();actualizarMenu();actualizarStockCatalogo();nav(RUTAS.inicio);toast('Cerraste sesión');
 }
 
 /* Desactiva el botón mientras responde el servidor, para no mandar dos veces. */

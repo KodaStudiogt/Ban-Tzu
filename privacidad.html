@@ -8,7 +8,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Cómo Muebles Bán-Tzu recoge, usa y protege tus datos personales.">
 <meta name="theme-color" content="#f6efe6">
-<link rel="icon" href="assets/img/logo.png" type="image/png">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles/base/fuentes.css">
 <link rel="stylesheet" href="styles/base/variables.css">
 <link rel="stylesheet" href="styles/base/reset.css">
@@ -20,8 +20,7 @@
   NOTA PARA KODASTUDIO / BÁN-TZU: antes de publicar en producción
   1. Completar los datos marcados entre corchetes [ ... ] (razón social, NIT, dirección, correo de privacidad).
   2. Pedir a un abogado guatemalteco que revise el texto final.
-  3. Actualizar la sección "Dónde se guardan tus datos" cuando se migre a una base de datos real
-     (nombre del proveedor y país donde están los servidores) y subir la versión (versión y fecha al inicio de este documento).
+  3. Si cambia el proveedor o la región de la base de datos, actualizar la sección 5 y la fecha del inicio.
 -->
 <main class="legal-page">
   <header>
@@ -30,7 +29,7 @@
   </header>
 
   <h1>Política de privacidad</h1>
-  <p class="meta">Versión 2026-12 · Última actualización: 12 de diciembre de 2026</p>
+  <p class="meta">Versión 2026-12 · Última actualización: 22 de diciembre de 2026</p>
 
   <div class="box">
     <p><b>En resumen:</b> pedimos solo los datos necesarios para venderte y entregarte tus muebles. No vendemos tus datos, no los usamos para publicidad de terceros y no usamos cookies de rastreo. Puedes pedirnos una copia de tus datos o que eliminemos tu cuenta cuando quieras.</p>
@@ -46,7 +45,7 @@
     <tr><td>Nombre completo</td><td>Identificarte y preparar tu pedido y factura.</td><td>Sí</td></tr>
     <tr><td>Correo electrónico</td><td>Tu acceso a la cuenta y avisos sobre tus pedidos.</td><td>Sí</td></tr>
     <tr><td>Teléfono o WhatsApp</td><td>Coordinar pago, fabricación y entrega.</td><td>No</td></tr>
-    <tr><td>Contraseña</td><td>Proteger tu cuenta. Nunca la guardamos legible: solo guardamos una huella cifrada (PBKDF2).</td><td>Sí</td></tr>
+    <tr><td>Contraseña</td><td>Proteger tu cuenta. Nunca la guardamos legible: el servicio de cuentas solo guarda una huella cifrada.</td><td>Sí</td></tr>
     <tr><td>Pedidos, favoritos y carrito</td><td>Mostrarte tu historial, el estado de tus pedidos y los muebles que guardaste.</td><td>—</td></tr>
   </table>
   <p>No pedimos datos sensibles (salud, religión, opiniones políticas, etc.) ni datos de tarjetas. Hoy el pago se coordina directamente con nuestro equipo.</p>
@@ -58,7 +57,7 @@
     <li><b>Obligaciones legales</b>: por ejemplo, conservar registros de ventas por motivos fiscales y de protección al consumidor.</li>
     <li><b>Seguridad</b>: evitar accesos no autorizados (por ejemplo, limitar intentos fallidos de ingreso).</li>
   </ul>
-  <p>Al crear tu cuenta nos das tu <b>consentimiento</b> expreso para este uso; guardamos la fecha y la versión de esta política que aceptaste. No usamos tus datos para decisiones automatizadas ni para crear perfiles publicitarios.</p>
+  <p>Al crear tu cuenta nos das tu <b>consentimiento</b> expreso para este uso. No usamos tus datos para decisiones automatizadas ni para crear perfiles publicitarios.</p>
 
   <h2 id="compartir">4. Con quién los compartimos</h2>
   <p>No vendemos, alquilamos ni cedemos tus datos. Solo los compartimos, en la medida necesaria, con:</p>
@@ -69,13 +68,12 @@
   </ul>
 
   <h2 id="almacenamiento">5. Dónde se guardan tus datos, almacenamiento local y cookies</h2>
-  <p>Los datos de tu cuenta y tus pedidos se guardan en una base de datos de <b>Supabase</b> (proveedor de alojamiento de bases de datos) protegida con control de acceso por usuario: cada cliente solo puede ver sus propios datos. [Completar: país de la región del proyecto en Supabase.]</p>
+  <p>Los datos de tu cuenta y tus pedidos se guardan en una base de datos de <b>Supabase</b> (proveedor de alojamiento de bases de datos) protegida con control de acceso por usuario: cada cliente solo puede ver sus propios datos. Los servidores están en <b>Estados Unidos</b> (Ohio).</p>
   <p>En tu propio navegador solo guardamos lo <b>estrictamente necesario</b> para que el sitio funcione:</p>
   <table>
     <tr><th>Clave</th><th>Para qué sirve</th><th>Duración</th></tr>
-    <tr><td><code>sb-…-auth-token</code></td><td>Mantener tu sesión iniciada (la crea el servicio de cuentas).</td><td>Hasta que cierres sesión o expire</td></tr>
+    <tr><td><code>bt_auth</code></td><td>Mantener tu sesión iniciada (la crea el servicio de cuentas).</td><td>Hasta que cierres sesión o expire</td></tr>
     <tr><td><code>bt_cart</code></td><td>Guardar tu carrito.</td><td>Hasta que compres o lo vacíes</td></tr>
-    <tr><td><code>bt_fav_*</code></td><td>Tus muebles favoritos.</td><td>Hasta que los quites</td></tr>
     <tr><td><code>bt_notice</code></td><td>Recordar que ya viste el aviso de almacenamiento.</td><td>Permanente</td></tr>
   </table>
   <p><b>No usamos cookies de publicidad, analítica ni rastreo.</b> Las tipografías y las imágenes se sirven desde nuestro propio sitio. Los videos de fabricación (Facebook e Instagram) solo se cargan si tú presionas el botón de reproducir; en ese momento esos servicios pueden registrar tu visita según sus propias políticas.</p>
@@ -98,11 +96,11 @@
 
   <h2 id="seguridad">8. Cómo protegemos tus datos</h2>
   <ul>
-    <li>Las contraseñas se guardan con una función de derivación de claves (PBKDF2-SHA256, 210 000 iteraciones y sal única por usuario), nunca en texto legible.</li>
-    <li>Las sesiones caducan automáticamente y las cuentas del equipo se cierran por inactividad.</li>
-    <li>Bloqueo temporal tras 5 intentos fallidos de ingreso.</li>
+    <li>Las contraseñas las guarda el servicio de cuentas de Supabase como huella cifrada con sal única (bcrypt), nunca en texto legible.</li>
+    <li>Cada persona del equipo ve solo las secciones que necesita para su trabajo (ventas, taller, bodega o finanzas).</li>
+    <li>Límite de intentos seguidos de ingreso.</li>
     <li>Políticas de seguridad de contenido (CSP) que impiden cargar código de otros sitios, y conexión cifrada (HTTPS) en producción.</li>
-    <li>Las cuentas del equipo solo las crea un administrador; nadie puede darse permisos de administrador al registrarse.</li>
+    <li>El acceso al sistema solo lo da un administrador; nadie puede darse permisos de administrador al registrarse.</li>
   </ul>
   <p>Ningún sistema es 100 % infalible. Si detectamos un incidente que afecte tus datos, te avisaremos sin demora indebida con lo que sabemos y lo que estamos haciendo.</p>
 

@@ -5,8 +5,10 @@
 
 import {prod,matOf,aplicarPrecio,conDescuento,selloCon} from './catalogo.js';
 import {CLAVES,REGLAS} from '../config/app.js';
+import {ROLES} from './permisos.js';
 import {USUARIOS_DEMO,PEDIDOS_DEMO,GASTOS_DEMO} from '../datos/demo.js';
 import {validarRegistro,validarGasto,validarMovimiento,validarPrecio} from './validaciones.js';
+import {erpLocal} from './erp-local.js';
 
 export const StoreLocal=(()=>{
   const mem={};
@@ -46,15 +48,18 @@ export const StoreLocal=(()=>{
     set(CLAVES.sesion,email);return{user:u};
   }
   async function logout(){set(CLAVES.sesion,null)}
-  /* Da o quita acceso de administrador a una cuenta ya registrada. */
+  /* Cambia el rol de una cuenta ya registrada (cliente = sin acceso al sistema). */
   async function setRole(email,rol){
     email=(email||'').trim().toLowerCase();const u=users().find(x=>x.email===email);
     if(!u)return{error:'Ese correo no tiene cuenta en Bán-Tzu. Pídele que se registre primero.'};
+    if(!(rol in ROLES))return{error:'Elige un tipo de acceso.'};
     if(u.email===get(CLAVES.sesion,null)&&rol!=='admin')return{error:'No puedes quitarte tu propio acceso'};
     set(CLAVES.usuarios,users().map(x=>x.email===email?{...x,role:rol}:x));return{user:{...u,role:rol}};
   }
 
   const orders=()=>get(CLAVES.pedidos,[]);
+  /* Igual que en la base: el taller y la bodega reciben los pedidos sin precios. */
+  const pedidosDelRol=()=>['taller','bodeguero'].includes(user()?.role)?orders().map(({total,email,items,...o})=>({...o,email:'',total:null,items:items.map(({price,...i})=>i)})):orders();
   const mine=email=>orders().filter(o=>o.email===email).sort((a,b)=>b.date.localeCompare(a.date));
   async function place(u,cart){
     /* Revisa existencias antes de crear el pedido y las descuenta al confirmarlo (cada mueble queda como venta). */
@@ -112,5 +117,6 @@ export const StoreLocal=(()=>{
   const cart=()=>get(CLAVES.carrito,[]);const setCart=c=>set(CLAVES.carrito,c);
   async function refresh(){}
   const recuperar=async()=>({error:'En la maqueta de demostración no se envían correos.'});
-  return{modo:'local',init,refresh,users,user,register,login,logout,recuperar,setRole,orders,mine,place,setStatus,stock,setStock,moverStock,movimientos,cambiarPrecio,cambiosPrecio,gastos,addGasto,delGasto,favs,toggleFav,cart,setCart};
+  const erp=erpLocal({get,set,user,users,pedidos:orders,guardarPedidos:os=>set(CLAVES.pedidos,os),addGasto});
+  return{...erp,modo:'local',init,refresh,users,user,register,login,logout,recuperar,setRole,orders:pedidosDelRol,mine,place,setStatus,stock,setStock,moverStock,movimientos,cambiarPrecio,cambiosPrecio,gastos,addGasto,delGasto,favs,toggleFav,cart,setCart};
 })();

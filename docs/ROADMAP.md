@@ -3,7 +3,8 @@
 - [ ] Migrar base de datos (ver MIGRACION-BASE-DE-DATOS.md).
 - [ ] Hosting propio (el artifact de claude.ai no permite conexión a backend).
 - [ ] Datos reales: productos, fotos/modelos, precios, medidas de Bán-Tzu.
-- [ ] Roles de equipo adicionales: cajero, bodeguero (hoy todo el equipo es `admin`).
+- [x] Roles por sección: ventas, taller, bodega y finanzas (22 dic 2026).
+- [x] ERP: cotizaciones, cobros, materiales, entregas, reportes y alertas (22 dic 2026).
 - [ ] Pasarela de pago / método de cobro.
 - [x] ERP básico en el panel: inventario con movimientos, gastos, resumen de utilidad (12 dic 2026, Supabase).
 - [ ] Integración con POS (descuenta de inventario desde las máquinas).

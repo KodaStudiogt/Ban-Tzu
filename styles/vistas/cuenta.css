@@ -33,3 +33,5 @@
 .fv b{font-family:var(--disp);font-size:1.15rem;line-height:1.1;display:block}
 .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem}
 
+
+.ac-ent{margin:.9rem 0;padding:.8rem 1rem;background:var(--arena,#efe3d2);line-height:1.45}

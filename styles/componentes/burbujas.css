@@ -1,12 +1,13 @@
 /* Burbujas fijas de contacto (WhatsApp y Messenger), abajo a la izquierda. Debajo del menú y de los diálogos. */
-.burbujas{position:fixed;left:16px;bottom:16px;z-index:35;display:flex;flex-direction:column;gap:12px}
+.burbujas{position:fixed;left:16px;bottom:calc(16px + var(--aviso));z-index:35;display:flex;flex-direction:column;gap:12px}
 .burbuja{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:#fff;box-shadow:0 6px 18px rgba(43,23,18,.28);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1)}
 .burbuja svg{width:30px;height:30px;fill:currentColor}
 .burbuja.wa{background:#25d366}
 .burbuja.ms{background:linear-gradient(135deg,#00b2ff,#006aff)}
 .burbuja:is(:hover,:focus-visible){transform:translateY(-4px);box-shadow:0 12px 24px rgba(43,23,18,.32)}
 .burbuja:active{transform:translateY(-1px)}
-@media (max-width:560px){.burbujas{left:12px;bottom:12px}.burbuja{width:50px;height:50px}.burbuja svg{width:27px;height:27px}}
+@media (max-width:900px){.burbujas{flex-direction:row}.burbujas.aparte{visibility:hidden}}
+@media (max-width:560px){.burbujas{left:12px;bottom:calc(12px + var(--aviso))}.burbuja{width:50px;height:50px}.burbuja svg{width:27px;height:27px}}
 @media (prefers-reduced-motion:reduce){.burbuja{transition:none}}
 /* Dentro del sistema (ERP) no se muestran las burbujas de contacto de la tienda. */
 body:has(#v-admin.on) .burbujas{display:none}

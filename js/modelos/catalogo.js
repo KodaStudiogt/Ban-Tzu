@@ -7,7 +7,6 @@ export const DOORS=[['Espejo','m'],['Madera tallada','p'],['Vidrio','v']];
 export const FABS=DOORS;
 export const CATS={dormitorio:'Dormitorio',cocina:'Cocina',comedor:'Comedor'};
 export const STEPS=['Recibido','En fabricación','Listo para entrega','Entregado'];
-export const MESSENGER='https://m.me/mueblesbantzugt';
 /* Color de fondo de cada mueble en la tienda (tonos de la marca). */
 export const TINT={zambra:'#d9b46c',kala:'#c98b72',toliman:'#b5a07a',soloma:'#d8a98f',tocador:'#c7ad8a',santaelena:'#e0c58f',mabel:'#bf9b7a',galicia:'#cfb07c'};
 
