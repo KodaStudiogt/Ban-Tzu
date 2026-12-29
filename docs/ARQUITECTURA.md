@@ -23,7 +23,7 @@ Carpetas de apoyo: `js/config/` (constantes en `app.js`, conexión en `entorno.j
 
 ## Seguridad y privacidad
 
-La política de contenido (CSP) está en `vercel.json`, `_headers` y en un `<meta>` de `index.html`; permite solo scripts propios y `cdn.jsdelivr.net` (librería de Supabase), conexiones a Supabase y los iframes de Facebook e Instagram (videos, solo al tocar reproducir). Las tipografías están en `assets/fonts/` y se declaran en `styles/base/fuentes.css`. El registro exige aceptar la política (`privacidad.html`) y contraseña de 8+ caracteres con letras y números. Detalle en [`SEGURIDAD.md`](SEGURIDAD.md).
+La política de contenido (CSP) está en `vercel.json`, `_headers` y en un `<meta>` de `index.html`; permite solo scripts propios (la librería de Supabase está en `js/externos/`), conexiones al proyecto de Supabase de la tienda y los iframes de Facebook e Instagram (videos, solo al tocar reproducir). Las tipografías están en `assets/fonts/` y se declaran en `styles/base/fuentes.css`. El registro exige aceptar la política (`privacidad.html`) y contraseña de 8+ caracteres con letras y números. Detalle en [`SEGURIDAD.md`](SEGURIDAD.md).
 
 ## API de `Store` (igual en `almacen-supabase.js` y `almacen-local.js`)
 
@@ -56,7 +56,7 @@ Las lecturas son síncronas (salen de una copia en memoria); las escrituras son 
 
 ## Restricciones de despliegue
 
-- La app publicada habla con Supabase (`*.supabase.co`) y carga `supabase-js` desde `cdn.jsdelivr.net`. Si algún día se agrega una CSP en `vercel.json`, hay que permitir esos dos dominios.
+- La app publicada solo habla con su proyecto de Supabase (`dglmtxbkfwjchxigmavc.supabase.co`). Si cambia de proyecto, hay que cambiar ese dominio en la CSP de `vercel.json`, `_headers` e `index.html`.
 - Las pruebas automáticas reemplazan `entorno.js` por el modo local: no tocan la base real.
 
 ## Rendimiento del 3D

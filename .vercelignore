@@ -7,3 +7,8 @@ package.json
 .editorconfig
 .claude/
 skills-lock.json
+por-hacer.md
+LEEME.md
+_headers
+package-lock.json
+.gitleaks.toml

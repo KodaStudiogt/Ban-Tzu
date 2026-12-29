@@ -80,6 +80,12 @@ for(const [nombre,opciones] of [['escritorio',{viewport:{width:1366,height:850}}
     const stock=await p.evaluate(()=>JSON.parse(localStorage.bt_stock).zambra);assert.equal(stock,3);
   });
   await paso('panel del comprador',async()=>{await p.click('#cSee');await p.waitForTimeout(400);assert.match(await p.textContent('#v-account'),/BT-1004/)});
+  await paso('un acabado con código no se vuelve HTML en la cuenta',async()=>{
+    const malos=await p.evaluate(async()=>{
+      const {pintarCuenta}=await import('/js/vistas/cuenta.js'),antes=document.querySelector('#v-account').innerHTML,x='"><img class="colado" src=x>';
+      pintarCuenta({name:'A',email:'a@b.c',phone:''},[{id:'BT-1',total:1,status:0,date:new Date().toISOString(),items:[{pid:'zambra',qty:1,price:1,cm:0,wood:x,fab:x}]}],[],[]);
+      const n=document.querySelectorAll('.colado').length;document.querySelector('#v-account').innerHTML=antes;return n});
+    assert.equal(malos,0)});
   await paso('favorito',async()=>{await p.goto(URL_APP+'#catalogo');await p.waitForTimeout(400);await p.locator('.cardp').nth(2).click();await p.click('#sFav');assert.match(await p.textContent('#toast'),/favoritos/);await p.click('#sClose')});
   await paso('cerrar sesión',async()=>{await p.click('#burger');await p.waitForTimeout(250);await p.click('#dLogout');await p.waitForTimeout(300);assert.match(await p.textContent('#toast'),/Cerraste sesión/)});
   await paso('el cliente entra a la tienda',async()=>{

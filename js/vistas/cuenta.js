@@ -7,7 +7,7 @@ import {dia} from './erp/ayudas.js';
 import {hydrateThumbs} from './miniaturas.js';
 
 export function track(status){return `<div class="track">${STEPS.map((s,i)=>`<div class="${i<=status?'done':''} ${i===status?'now':''}"><i>${i<status?'✓':i+1}</i>${s}</div>`).join('')}</div>`}
-const itemsHTML=o=>o.items.map(i=>{const p=prod(i.pid);return `<div class="oi"><span class="th" data-pid="${p.id}" data-wood="${i.wood}" data-fab="${i.fab}"></span><div><b>${esc(p.n)}</b><small>${i.cm?i.cm+' cm · ':''}Cantidad ${i.qty} · ${Q(i.price*i.qty)}</small></div></div>`}).join('');
+const itemsHTML=o=>o.items.map(i=>{const p=prod(i.pid);return `<div class="oi"><span class="th" data-pid="${p.id}" data-wood="${esc(i.wood)}" data-fab="${esc(i.fab)}"></span><div><b>${esc(p.n)}</b><small>${i.cm?i.cm+' cm · ':''}Cantidad ${i.qty} · ${Q(i.price*i.qty)}</small></div></div>`}).join('');
 
 const DICHO={programada:'Entrega programada para el',en_ruta:'En camino. Fecha de entrega:',entregada:'Entregado el'};
 const entrega=e=>e?`<p class="ac-ent"><b>${DICHO[e.estado]} ${dia(e.fecha)}</b>${e.instalacion?', con instalación':''}<br><small>${esc(e.direccion)}</small></p>`:'';
