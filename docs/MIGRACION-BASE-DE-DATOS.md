@@ -15,7 +15,7 @@ El modo `local` (todo en el navegador, con datos de demo) sigue existiendo para 
   Nunca va aquí la `service_role`.
 - `js/modelos/almacen.js` elige el almacén: `almacen-supabase.js` o `almacen-local.js`. Los dos tienen la misma API
   (lecturas síncronas desde memoria, escrituras `async` que devuelven `{error}` si algo falla).
-- El cliente de Supabase (`@supabase/supabase-js`, versión fija) se carga como módulo ES desde jsDelivr; el sitio sigue sin build.
+- El cliente de Supabase (`@supabase/supabase-js`, versión fija) se sirve desde `js/externos/`, ya empaquetado; el sitio sigue sin build.
 
 ## Roles
 

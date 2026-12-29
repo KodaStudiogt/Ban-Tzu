@@ -1,7 +1,7 @@
 -- Prueba de seguridad (RLS) y de crear_pedido. Los errores marcados son los ESPERADOS:
--- sin stock, agotado, medida mala, insert directo, subir rol, tocar stock, fav ajeno, anon crear, cliente gasto,
+-- sin stock, agotado, medida mala, insert directo, subir rol, tocar stock, fav ajeno, anon pedidos, anon crear, cliente gasto,
 -- cliente mueve stock, cliente lista usuarios, cliente cambia rol, salida de más, quitarse el rol, descuento de más
--- y cliente cambia precio deben fallar (16). "cliente cambia producto" no da error: RLS no deja tocar ninguna fila.
+-- y cliente cambia precio deben fallar (17). "cliente cambia producto" no da error: RLS no deja tocar ninguna fila.
 \set ON_ERROR_STOP 0
 insert into auth.users(id,email,raw_user_meta_data) values
  ('00000000-0000-0000-0000-00000000000a','admin@ban-tzu.gt','{"nombre":"Admin","app":"ban-tzu"}'),

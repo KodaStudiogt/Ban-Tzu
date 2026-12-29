@@ -5,16 +5,41 @@ on:
   push:
     branches: [develop, main]
 
+permissions:
+  contents: read
+
 jobs:
+  secretos:
+    name: Buscar secretos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar gitleaks (binario con suma verificada)
+        run: |
+          curl -sSL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
+          tar -xzf gitleaks.tgz gitleaks
+      - name: Escanear el historial
+        run: ./gitleaks git . --no-banner --redact --exit-code 1
+
   tienda:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
@@ -35,6 +60,8 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Aplicar migraciones y semillas
         run: |
           for f in database/pruebas/00_simular_supabase.sql database/migraciones/*.sql database/semillas/*.sql; do
@@ -44,7 +71,7 @@ jobs:
         run: |
           psql -q -f database/pruebas/01_seguridad.sql > salida.txt 2>&1 || true
           cat salida.txt
-          test "$(grep -c ERROR salida.txt)" -eq 16
+          test "$(grep -c ERROR salida.txt)" -eq 17
           grep -q "pedido ok | 1001 | 11850.00" salida.txt
           grep -q "admin gastos |     1 | 2500.50" salida.txt
           grep -q "cliente ve gastos |     0" salida.txt
@@ -52,3 +79,5 @@ jobs:
           grep -q "precio koda |     1250.00" salida.txt
       - name: Revisar qué ve y qué puede hacer cada rol
         run: psql -v ON_ERROR_STOP=1 -q -f database/pruebas/02_roles.sql
+      - name: Revisar permisos mínimos y topes de pedidos
+        run: psql -v ON_ERROR_STOP=1 -q -f database/pruebas/03_endurecimiento.sql
