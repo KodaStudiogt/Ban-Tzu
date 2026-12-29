@@ -8,6 +8,6 @@ export const ENTORNO={
   modo:'supabase',         // 'local' | 'supabase'
   supabaseUrl:'https://dglmtxbkfwjchxigmavc.supabase.co',
   supabaseClavePublica:'sb_publishable_Eyifaz3H4XqQMBkM_G_ojQ_qBLJ0dTd',
-  /* Cliente de Supabase como módulo ES desde un CDN, con versión fija (sin build ni npm en el sitio). */
-  supabaseJs:'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm',
+  /* Cliente de Supabase servido desde el propio sitio (js/externos/LEEME.md): ningún CDN ejecuta código aquí. */
+  supabaseJs:new URL('../externos/supabase-js.js',import.meta.url).href,
 };

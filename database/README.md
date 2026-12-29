@@ -14,7 +14,8 @@
 
 ## Reglas de seguridad
 
-- RLS activa en todas las tablas.
+- RLS activa en todas las tablas, y además permisos de tabla mínimos: el visitante solo lee `bt_productos` y `bt_existencias`. Una tabla nueva **no** queda abierta sola: su migración debe dar los `grant` que necesite.
+- Topes de pedido: 30 muebles distintos por pedido y 5 pedidos cada 10 minutos por comprador.
 - Al registrarse, el perfil se crea **siempre** como `cliente` (trigger). Desde la app solo se editan nombre y teléfono; el rol lo cambia IT con la `service_role`.
 - Los pedidos se crean **solo** con `crear_pedido(items)`: calcula el precio en el servidor (ignora el del navegador), valida medidas y descuenta existencias en la misma transacción.
 - El comprador ve solo sus pedidos y favoritos; el admin ve todo y cambia estados.
@@ -33,8 +34,9 @@ createdb bantzu
 for f in database/pruebas/00_simular_supabase.sql database/migraciones/*.sql database/semillas/*.sql; do
   psql -d bantzu -v ON_ERROR_STOP=1 -f "$f"
 done
-psql -d bantzu -f database/pruebas/01_seguridad.sql   # 16 errores esperados, marcados en el archivo
+psql -d bantzu -f database/pruebas/01_seguridad.sql   # 17 errores esperados, marcados en el archivo
 psql -d bantzu -v ON_ERROR_STOP=1 -f database/pruebas/02_roles.sql   # sin errores: qué puede cada rol
+psql -d bantzu -v ON_ERROR_STOP=1 -f database/pruebas/03_endurecimiento.sql   # sin errores: permisos mínimos y topes
 ```
 
 ## Aplicar en Supabase
